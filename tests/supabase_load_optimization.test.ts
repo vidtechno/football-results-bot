@@ -54,7 +54,7 @@ describe('Supabase load optimization', () => {
     const queries = readDbQueries();
     expect(queries).toContain('getCachedPublicWorkBySlug');
     expect(queries).toContain('getCachedPublicChapters');
-    expect(queries).toMatch(/\['public-work-by-slug-v2'\],[\s\S]{0,30}\{ revalidate: 60/);
+    expect(queries).toMatch(/\['public-work-by-slug-v3'\],[\s\S]{0,30}\{ revalidate: 60/);
     expect(queries).toContain('is_preview_free');
   });
 

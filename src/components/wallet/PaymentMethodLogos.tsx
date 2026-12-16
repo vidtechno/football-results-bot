@@ -1,62 +1,54 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { clsx } from 'clsx';
 
-type Method = { key: string; name: string; logo: string | null };
-
-// Ko'rsatiladigan tizimlar tartibi. Logotiplar checkout.uz kassasidan (rasmiy) olinadi;
-// yuklanmasa, nomi brend rangida ko'rsatiladi.
-const WANTED: Array<{ match: RegExp; name: string; color: string }> = [
-  { match: /payme/i, name: 'Payme', color: 'text-[#00b3c7]' },
-  { match: /paynet/i, name: 'Paynet', color: 'text-[#0f9d58]' },
-  { match: /uzcard/i, name: 'Uzcard', color: 'text-[#1b4b9b]' },
-  { match: /humo/i, name: 'Humo', color: 'text-[#e2001a]' },
-  { match: /visa/i, name: 'Visa', color: 'text-[#1a1f71] italic' },
-  { match: /master/i, name: 'Mastercard', color: 'text-[#eb001b]' },
+// checkout.uz orqali qabul qilinadigan 4 ta to'lov tizimi, rasmiy logotiplari bilan.
+// Fayllar: public/payments/*
+const METHODS: Array<{ name: string; logos: Array<{ src: string; alt: string; w: number }> }> = [
+  { name: 'Payme', logos: [{ src: '/payments/payme.svg', alt: 'Payme', w: 58 }] },
+  { name: 'Paynet', logos: [{ src: '/payments/paynet.svg', alt: 'Paynet', w: 64 }] },
+  {
+    name: 'Uzcard / Humo',
+    logos: [
+      { src: '/payments/uzcard.png', alt: 'Uzcard', w: 18 },
+      { src: '/payments/humo.png', alt: 'Humo', w: 36 },
+    ],
+  },
+  {
+    name: 'Visa / Mastercard',
+    logos: [
+      { src: '/payments/visa.svg', alt: 'Visa', w: 44 },
+      { src: '/payments/mastercard.svg', alt: 'Mastercard', w: 34 },
+    ],
+  },
 ];
 
-let cache: Method[] | null = null;
-
 export function PaymentMethodLogos({ className, compact }: { className?: string; compact?: boolean }) {
-  const [methods, setMethods] = useState<Method[]>(cache || []);
-
-  useEffect(() => {
-    if (cache) return;
-    fetch('/api/payments/methods')
-      .then((r) => r.json())
-      .then((j) => {
-        cache = Array.isArray(j.methods) ? j.methods : [];
-        setMethods(cache!);
-      })
-      .catch(() => {
-        cache = [];
-      });
-  }, []);
-
-  const items = WANTED.map((w) => {
-    const found = methods.find((m) => w.match.test(m.key) || w.match.test(m.name));
-    return { ...w, logo: found?.logo || null };
-  });
-
   return (
-    <div className={clsx('flex flex-wrap items-center gap-2', className)}>
-      {items.map((it) => (
-        <span
-          key={it.name}
-          title={it.name}
+    <div className={clsx('grid grid-cols-2 gap-2 sm:grid-cols-4', className)}>
+      {METHODS.map((m) => (
+        <div
+          key={m.name}
+          title={m.name}
           className={clsx(
-            'inline-flex items-center justify-center rounded-lg border border-stone-200 bg-white shadow-sm',
-            compact ? 'h-7 min-w-[52px] px-2' : 'h-9 min-w-[68px] px-2.5',
+            'flex flex-col items-center justify-center gap-1 rounded-xl border border-stone-200 bg-white shadow-sm',
+            compact ? 'h-11 px-2' : 'h-16 px-2.5',
           )}
         >
-          {it.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={it.logo} alt={it.name} className={clsx('w-auto object-contain', compact ? 'h-4' : 'h-5')} loading="lazy" />
-          ) : (
-            <span className={clsx('font-extrabold tracking-tight', compact ? 'text-[11px]' : 'text-xs', it.color)}>{it.name}</span>
-          )}
-        </span>
+          <div className={clsx('flex items-center justify-center gap-2', compact ? 'h-5' : 'h-7')}>
+            {m.logos.map((l) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={l.src}
+                src={l.src}
+                alt={l.alt}
+                width={compact ? Math.round(l.w * 0.72) : l.w}
+                className="h-full w-auto object-contain"
+                loading="lazy"
+              />
+            ))}
+          </div>
+          {!compact && <span className="text-[10px] font-semibold leading-none text-stone-500">{m.name}</span>}
+        </div>
       ))}
     </div>
   );

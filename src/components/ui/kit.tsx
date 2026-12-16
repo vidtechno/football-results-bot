@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { X, Loader2, AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -239,9 +240,14 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  // Modal body'ga portal orqali chiqariladi: aks holda header kabi backdrop-blur/transform'li
+  // ota element ichida `fixed` o'sha elementga nisbatan joylashib, oyna kesilib qoladi.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!open || !mounted) return null;
   const width = { sm: 'sm:max-w-md', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' }[size];
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
       <button aria-label="Yopish" className="absolute inset-0 bg-stone-950/50 backdrop-blur-[2px]" onClick={onClose} />
       <div className={clsx('relative flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl', width)}>
@@ -254,7 +260,8 @@ export function Modal({
         <div className="overflow-y-auto px-5 py-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-stone-100 px-5 py-4">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

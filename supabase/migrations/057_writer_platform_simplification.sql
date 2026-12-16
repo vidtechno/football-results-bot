@@ -168,7 +168,7 @@ ALTER TABLE public.author_profiles
   ADD COLUMN IF NOT EXISTS experience TEXT,
   ADD COLUMN IF NOT EXISTS sample_url TEXT,
   ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS reviewed_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS reviewed_by UUID, -- FK yo'q: profiles embedini noaniq qiladi (062)
   ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 
 -- ---------------------------------------------------------------------------

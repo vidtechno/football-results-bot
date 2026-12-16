@@ -198,7 +198,7 @@ export async function getPublishedWorks(options?: {
 const getCachedPublicWorkBySlug = unstable_cache(
   async (slug: string) => {
     const supabase = createCatalogueClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('works')
       .select(
         `
@@ -216,9 +216,11 @@ const getCachedPublicWorkBySlug = unstable_cache(
       .eq('slug', slug)
       .eq('status', 'published')
       .maybeSingle();
+    // Xatoni keshlamaymiz: aks holda vaqtinchalik baza xatosi 60 soniya "topilmadi" bo'lib qoladi.
+    if (error) throw new Error(`Kitobni yuklab bo'lmadi: ${error.message}`);
     return data || null;
   },
-  ['public-work-by-slug-v2'],
+  ['public-work-by-slug-v3'],
   { revalidate: 60, tags: ['public-catalogue'] },
 );
 

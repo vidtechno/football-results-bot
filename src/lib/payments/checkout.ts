@@ -75,6 +75,10 @@ function pickString(obj: any, keys: string[]): string | null {
 
 export type CreatedPayment = { orderId: string; uuid: string | null; paymentUrl: string; raw: any };
 
+/**
+ * POST /create_payment — javob: { status: "success", payment: { _id, _uuid, _url, _amount, _status, ... } }
+ * (https://checkout.uz/llm.txt)
+ */
 export async function createCheckoutPayment(params: {
   amount: number;
   description: string;
@@ -85,35 +89,34 @@ export async function createCheckoutPayment(params: {
     amount: params.amount,
     description: params.description,
     return_url: params.returnUrl,
-    redirect_url: params.returnUrl,
-    success_url: params.returnUrl,
     webhook_url: params.webhookUrl,
   });
-  const orderId = pickString(raw, ['_id', 'id', 'order_id', 'invoice_id']);
-  const paymentUrl = pickString(raw, ['url', 'payment_url', 'pay_url', 'link', 'payment_link', 'checkout_url', 'redirect_url']);
-  if (!orderId || !paymentUrl) {
+  const payment = raw?.payment ?? {};
+  const orderId = payment._id ?? null;
+  const paymentUrl = typeof payment._url === 'string' ? payment._url : null;
+  if (orderId === null || orderId === undefined || !paymentUrl) {
     throw new Error('checkout.uz javobida to‘lov havolasi topilmadi');
   }
-  return { orderId, uuid: pickString(raw, ['uuid', 'payment_uuid']), paymentUrl, raw };
+  return { orderId: String(orderId), uuid: typeof payment._uuid === 'string' ? payment._uuid : null, paymentUrl, raw };
 }
 
-const PAID_STATUSES = new Set(['paid', 'success', 'succeeded', 'confirmed', 'completed', 'performed', 'done', '2']);
+export type PaymentVerification = { paid: boolean; amount: number | null; status: string | null; raw: any };
 
-export type PaymentVerification = { paid: boolean; amount: number | null; paymentSystem: string | null; status: string | null; raw: any };
-
+/**
+ * POST /status_payment — faqat BITTASI: { id } yoki { uuid }.
+ * Javob: { status: "success", data: { id, amount, status: "pending" | "paid", created_at, paid_at } }.
+ * Muhim: yuqoridagi "status": "success" so'rov muvaffaqiyatini bildiradi, to'lov holatini emas —
+ * to'lov holati faqat data.status dan olinadi.
+ */
 export async function verifyCheckoutPayment(orderId: string, uuid?: string | null): Promise<PaymentVerification> {
-  const body: Record<string, unknown> = { id: isNaN(Number(orderId)) ? orderId : Number(orderId) };
-  if (uuid) body.uuid = uuid;
+  const body = uuid ? { uuid } : { id: Number(orderId) };
   const raw = await call('/status_payment', body);
-  const status = pickString(raw, ['status', 'state', 'payment_status']);
-  const isPaidFlag = pick(raw, ['is_paid', 'paid']);
-  const paid = isPaidFlag === true || (status ? PAID_STATUSES.has(status.toLowerCase()) : false);
-  const amountRaw = pick(raw, ['amount', 'sum', 'total']);
-  const amount = amountRaw === undefined ? null : Math.round(Number(amountRaw));
+  const data = raw?.data ?? {};
+  const status = typeof data.status === 'string' ? data.status.toLowerCase() : null;
+  const amount = Number(data.amount);
   return {
-    paid,
-    amount: Number.isFinite(amount as number) ? amount : null,
-    paymentSystem: pickString(raw, ['payment_system', 'system', 'provider', 'method']),
+    paid: status === 'paid',
+    amount: Number.isFinite(amount) && amount > 0 ? Math.round(amount) : null,
     status,
     raw,
   };
@@ -121,15 +124,15 @@ export async function verifyCheckoutPayment(orderId: string, uuid?: string | nul
 
 export type PaymentMethod = { key: string; name: string; logo: string | null };
 
+/** POST /get_payment_methods — javob: { status: "success", data: [{ key, name, logo_light, logo_dark }] } */
 export async function getCheckoutPaymentMethods(): Promise<PaymentMethod[]> {
   const raw = await call('/get_payment_methods', {});
-  const list: any[] = Array.isArray(raw) ? raw : pick(raw, ['methods', 'payment_methods', 'items', 'list', 'data']) || [];
-  if (!Array.isArray(list)) return [];
+  const list: any[] = Array.isArray(raw?.data) ? raw.data : [];
   return list
     .map((m: any) => ({
-      key: String(m?.key ?? m?.code ?? m?.slug ?? m?.name ?? '').toLowerCase(),
-      name: String(m?.name ?? m?.title ?? m?.key ?? ''),
-      logo: typeof (m?.logo ?? m?.logo_url ?? m?.icon ?? m?.image) === 'string' ? (m.logo ?? m.logo_url ?? m.icon ?? m.image) : null,
+      key: String(m?.key ?? '').toLowerCase(),
+      name: String(m?.name ?? ''),
+      logo: typeof m?.logo_light === 'string' ? m.logo_light : null,
     }))
     .filter((m) => m.key && m.name);
 }
@@ -148,7 +151,10 @@ export function siteUrl(): string {
  * Invoysni checkout.uz orqali tekshiradi va to'langan bo'lsa balansni bir marta to'ldiradi.
  * Webhook, natija sahifasi va admin "qayta tekshirish" tugmasi shu funksiyani chaqiradi.
  */
-export async function reconcileInvoice(invoiceId: string): Promise<{ status: string; credited: boolean; error?: string }> {
+export async function reconcileInvoice(
+  invoiceId: string,
+  paymentSystem?: string | null,
+): Promise<{ status: string; credited: boolean; error?: string }> {
   const db = createAdminClient();
   const { data: inv } = await db.from('payment_invoices').select('*').eq('id', invoiceId).maybeSingle();
   if (!inv) return { status: 'not_found', credited: false, error: 'Invoys topilmadi' };
@@ -163,7 +169,7 @@ export async function reconcileInvoice(invoiceId: string): Promise<{ status: str
   }
 
   if (!verification.paid) {
-    const st = (verification.status || '').toLowerCase();
+    const st = verification.status || '';
     if (['cancelled', 'canceled', 'failed', 'expired', 'rejected'].includes(st)) {
       const mapped = st === 'expired' ? 'expired' : st.startsWith('cancel') ? 'cancelled' : 'failed';
       await db.from('payment_invoices').update({ status: mapped, updated_at: new Date().toISOString() }).eq('id', inv.id).eq('status', 'pending');
@@ -172,11 +178,13 @@ export async function reconcileInvoice(invoiceId: string): Promise<{ status: str
     return { status: 'pending', credited: false };
   }
 
-  const paidAmount = verification.amount ?? Number(inv.amount);
+  // Summa checkout.uz'dan kelmasa, taxmin qilmaymiz — balans to'ldirilmaydi.
+  if (verification.amount === null) return { status: inv.status, credited: false, error: 'checkout.uz to‘lov summasini qaytarmadi' };
+  const paidAmount = verification.amount;
   const { data, error } = await db.rpc('credit_payment_invoice', {
     p_invoice_id: inv.id,
     p_paid_amount: paidAmount,
-    p_payment_system: verification.paymentSystem,
+    p_payment_system: paymentSystem ?? null,
     p_raw: verification.raw ?? {},
   });
   if (error) return { status: inv.status, credited: false, error: error.message };

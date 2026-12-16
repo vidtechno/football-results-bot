@@ -34,7 +34,8 @@ export async function POST(request: Request) {
       .eq('id', invoiceId)
       .eq('status', 'pending');
 
-    const result = await reconcileInvoice(invoiceId);
+    const paymentSystem = typeof body?.payment_system === 'string' ? body.payment_system.slice(0, 32) : null;
+    const result = await reconcileInvoice(invoiceId, paymentSystem);
     if (result.error) console.warn('[checkout.uz webhook]', invoiceId, result.error);
     return NextResponse.json({ ok: true, status: result.status });
   } catch (err: any) {

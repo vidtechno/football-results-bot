@@ -109,17 +109,17 @@ export function HomeHeroCarousel({
     slides.push({
       id: 'discovery',
       type: 'discovery',
-      badge: 'Yangi asarlar maydoni',
+      badge: 'Yangi kitoblar maydoni',
       badgeIcon: Sparkles,
       badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
-      title: fallbackWork ? fallbackWork.title : 'O‘zbek adabiyoti va zamonaviy asarlar',
+      title: fallbackWork ? fallbackWork.title : 'O‘zbek adabiyoti va zamonaviy kitoblar',
       subtitle: fallbackWork
         ? getPublicWorkAuthorName(fallbackWork)
         : 'Mualliflar bilan kitobxonlar birlashgan platforma',
       extraInfo: fallbackWork?.description
         ? fallbackWork.description.slice(0, 120) + '...'
-        : 'Mustaqil mualliflar asarlarini bobma-bob serial mutolaa qiling va yangi boblarni birinchilardan bo‘lib o‘qing.',
-      ctaText: fallbackWork ? 'Asarni o‘qish' : 'Katalogga o‘tish',
+        : 'Mustaqil mualliflar kitoblarini bobma-bob serial mutolaa qiling va yangi boblarni birinchilardan bo‘lib o‘qing.',
+      ctaText: fallbackWork ? 'Kitobni o‘qish' : 'Katalogga o‘tish',
       ctaHref: fallbackWork ? `/asarlar/${fallbackWork.slug}` : '/asarlar',
       coverUrl: fallbackWork?.cover_url || null,
     });
@@ -138,7 +138,7 @@ export function HomeHeroCarousel({
       badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
       title: recentlyUpdatedWork.title,
       subtitle: authorName,
-      extraInfo: `Yaqinda yangilangan davomli asar • So‘nggi yangilanish: ${updateTime}`,
+      extraInfo: `Yaqinda yangilangan davomli kitob • So‘nggi yangilanish: ${updateTime}`,
       timeLabel: `${updateTime} yangilandi`,
       ctaText: 'Yangi bobni o‘qish',
       ctaHref: `/asarlar/${recentlyUpdatedWork.slug}`,
@@ -166,9 +166,9 @@ export function HomeHeroCarousel({
       subtitle: `${authorName} • ${genreName}`,
       extraInfo: editorChoiceWork.description
         ? editorChoiceWork.description.slice(0, 130) + '...'
-        : 'Manbora tahririyati tomonidan mutolaa uchun maxsus tavsiya etilgan asar.',
+        : 'Manbora tahririyati tomonidan mutolaa uchun maxsus tavsiya etilgan kitob.',
       rating: Number(rating).toFixed(1),
-      ctaText: 'Asarni ko‘rish',
+      ctaText: 'Kitobni ko‘rish',
       ctaHref: `/asarlar/${editorChoiceWork.slug}`,
       coverUrl: editorChoiceWork.cover_url,
     });
@@ -184,8 +184,8 @@ export function HomeHeroCarousel({
     title: 'O‘z hikoyangizni millionlab kitobxonlarga taqdim eting',
     subtitle: 'Manbora mualliflik dasturi',
     extraInfo:
-      'Asaringizni bobma-bob nashr qiling, batafsil o‘quvchilar analitikasini kuzating va har bir sotuvdan kafolatlangan daromad oling.',
-    ctaText: isAuthor ? 'Asar yaratishni boshlash' : 'Muallif bo‘lish',
+      'Kitobingizni bobma-bob nashr qiling, batafsil o‘quvchilar analitikasini kuzating va har bir sotuvdan kafolatlangan daromad oling.',
+    ctaText: isAuthor ? 'Kitob yaratishni boshlash' : 'Muallif bo‘lish',
     ctaHref: isAuthor ? '/muallif/asar/yangi' : '/muallif-boling',
     coverUrl: null,
   });
@@ -270,7 +270,7 @@ export function HomeHeroCarousel({
       onTouchEnd={handleTouchEnd}
       className="literary-carousel relative w-full h-[340px] sm:h-[380px] lg:h-[420px] rounded-[2rem] overflow-hidden border border-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 bg-stone-950 select-none"
       aria-roledescription="carousel"
-      aria-label="Manbora asarlar karuseli"
+      aria-label="Manbora kitoblar karuseli"
     >
       {/* Background Layer: Cover Art with Rich Dark Gradient Overlay */}
       {activeSlide.coverUrl ? (

@@ -108,8 +108,8 @@ export function FollowButton({
         title={
           type === 'work'
             ? isFollowing
-              ? 'Asar yangiliklarini kuzatishni to‘xtatish'
-              : 'Asarni kuzatish (yangi boblar bildirishnomasi)'
+              ? 'Kitob yangiliklarini kuzatishni to‘xtatish'
+              : 'Kitobni kuzatish (yangi boblar bildirishnomasi)'
             : isFollowing
               ? 'Muallifni kuzatishni to‘xtatish'
               : 'Muallifni kuzatish'
@@ -117,8 +117,8 @@ export function FollowButton({
         aria-label={
           type === 'work'
             ? isFollowing
-              ? 'Asar kuzatilmoqda'
-              : 'Asarni kuzatish'
+              ? 'Kitob kuzatilmoqda'
+              : 'Kitobni kuzatish'
             : isFollowing
               ? 'Muallif kuzatilmoqda'
               : 'Muallifni kuzatish'
@@ -182,8 +182,8 @@ export function FollowButton({
           ? isFollowing
             ? isHovered
               ? 'Kuzatishni to‘xtatish'
-              : 'Asar kuzatilmoqda'
-            : 'Asarni kuzatish'
+              : 'Kitob kuzatilmoqda'
+            : 'Kitobni kuzatish'
           : isFollowing
             ? isHovered
               ? 'Kuzatishni to‘xtatish'

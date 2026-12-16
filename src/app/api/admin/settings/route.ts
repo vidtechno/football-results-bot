@@ -1,105 +1,51 @@
-import { NextResponse } from 'next/server';
-import { revalidateTag } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
-import { verifyAdminProfile, logAdminAction } from '@/lib/admin/auth';
+import { handle, ok, fail, readJson, requireAdmin, audit, getPlatformSettings } from '@/lib/server/guard';
 
-export async function GET() {
-  try {
-    const supabase = createAdminClient();
-    const { data: settings, error } = await supabase.from('platform_settings').select('*');
+export const dynamic = 'force-dynamic';
 
-    if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
+export const GET = handle(async (request: Request) => {
+  await requireAdmin(request);
+  return ok({ settings: await getPlatformSettings() });
+});
 
-    const map: Record<string, any> = {};
-    (settings || []).forEach((s) => {
-      map[s.key] = s.value;
-    });
+type Body = { commissionPercent?: number; minimumPayout?: number; topupMin?: number; topupMax?: number; telegramSupport?: string };
 
-    return NextResponse.json({ success: true, settings: map });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+export const PATCH = handle(async (request: Request) => {
+  const admin = await requireAdmin(request);
+  const b = await readJson<Body>(request);
+  const rows: Array<{ key: string; value: unknown }> = [];
+  const intIn = (v: unknown, min: number, max: number) => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) && n >= min && n <= max ? n : null;
+  };
+  if (b.commissionPercent !== undefined) {
+    const v = intIn(b.commissionPercent, 0, 90);
+    if (v === null) return fail('Komissiya 0–90% oralig‘ida bo‘lsin');
+    rows.push({ key: 'commission_percentage', value: v });
   }
-}
-
-export async function POST(request: Request) {
-  try {
-    const admin = await verifyAdminProfile(request.headers.get('Authorization'));
-    if (!admin) {
-      return NextResponse.json(
-        { success: false, error: 'Faqat administratorlar sozlamalarni o‘zgartirishi mumkin' },
-        { status: 403 },
-      );
-    }
-
-    const body = await request.json();
-    const { commissionPercentage, minimumPayout, telegramUsername, plusMonthlyPrice } = body;
-
-    const supabase = createAdminClient();
-
-    if (commissionPercentage !== undefined) {
-      await supabase.from('platform_settings').upsert({
-        key: 'commission_percentage',
-        value: Number(commissionPercentage),
-        updated_at: new Date().toISOString(),
-      });
-    }
-
-    if (minimumPayout !== undefined) {
-      await supabase.from('platform_settings').upsert({
-        key: 'minimum_payout',
-        value: Number(minimumPayout),
-        updated_at: new Date().toISOString(),
-      });
-    }
-
-    if (telegramUsername !== undefined) {
-      await supabase.from('platform_settings').upsert({
-        key: 'telegram_support_username',
-        value: String(telegramUsername).replace('@', '').trim(),
-        updated_at: new Date().toISOString(),
-      });
-    }
-    if (plusMonthlyPrice !== undefined) {
-      const plusPrice = Math.floor(Number(plusMonthlyPrice));
-      if (!Number.isFinite(plusPrice) || plusPrice < 1000 || plusPrice > 10_000_000)
-        return NextResponse.json(
-          { success: false, error: 'Plus narxi noto‘g‘ri' },
-          { status: 400 },
-        );
-      const { error } = await supabase
-        .from('platform_settings')
-        .upsert({
-          key: 'plus_monthly_price',
-          value: plusPrice,
-          updated_at: new Date().toISOString(),
-        });
-      if (error)
-        return NextResponse.json(
-          { success: false, error: 'Plus narxini saqlab bo‘lmadi' },
-          { status: 500 },
-        );
-    }
-
-    await logAdminAction(
-      supabase,
-      admin.id,
-      'update_platform_settings',
-      'platform_settings',
-      'global',
-      {
-        commissionPercentage,
-        minimumPayout,
-        telegramUsername,
-        plusMonthlyPrice,
-      },
-    );
-
-    revalidateTag('platform-settings');
-
-    return NextResponse.json({ success: true, message: 'Sozlamalar muvaffaqiyatli saqlandi' });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  if (b.minimumPayout !== undefined) {
+    const v = intIn(b.minimumPayout, 10_000, 100_000_000);
+    if (v === null) return fail('Minimal yechish summasi noto‘g‘ri');
+    rows.push({ key: 'minimum_payout', value: v });
   }
-}
+  if (b.topupMin !== undefined || b.topupMax !== undefined) {
+    const cur = await getPlatformSettings();
+    const min = intIn(b.topupMin ?? cur.topupMin, 1_000, 10_000_000);
+    const max = intIn(b.topupMax ?? cur.topupMax, 1_000, 100_000_000);
+    if (min === null || max === null || min >= max) return fail('To‘ldirish chegaralari noto‘g‘ri');
+    rows.push({ key: 'topup_min', value: min }, { key: 'topup_max', value: max });
+  }
+  if (b.telegramSupport !== undefined) {
+    const t = String(b.telegramSupport).trim().replace(/^@/, '');
+    if (t && !/^[A-Za-z0-9_]{4,32}$/.test(t)) return fail('Telegram username noto‘g‘ri');
+    rows.push({ key: 'telegram_support_username', value: t || null });
+  }
+  if (!rows.length) return fail('O‘zgarish yo‘q');
+  const now = new Date().toISOString();
+  const { error } = await createAdminClient()
+    .from('platform_settings')
+    .upsert(rows.map((r) => ({ ...r, updated_at: now })), { onConflict: 'key' });
+  if (error) return fail('Saqlab bo‘lmadi');
+  await audit(admin.id, 'update_settings', 'platform_settings', 'global', Object.fromEntries(rows.map((r) => [r.key, r.value])));
+  return ok({ settings: await getPlatformSettings() });
+});

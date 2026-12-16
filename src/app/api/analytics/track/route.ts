@@ -39,11 +39,21 @@ export async function POST(req: NextRequest) {
       if (visitor) await admin.rpc('touch_user_seen', { p_user_id: visitor.id });
     }
 
+    // Kitob sahifasi ko'rilganda yozuvchi statistikasi uchun work_id ni aniqlaymiz
+    let workId: string | null = /^[0-9a-f-]{36}$/i.test(body.workId || '') ? body.workId : null;
+    if (!workId && body.eventType === 'page_view') {
+      const m = path.match(/^\/asarlar\/([^/?#]+)\/?$/);
+      if (m) {
+        const { data: w } = await admin.from('works').select('id').eq('slug', decodeURIComponent(m[1])).maybeSingle();
+        workId = w?.id || null;
+      }
+    }
+
     await admin.from('analytics_events').insert({
       session_id: body.sessionId,
       ...common,
       event_type: body.eventType,
-      work_id: body.workId || null,
+      work_id: workId,
       chapter_id: body.chapterId || null,
       referrer_host: body.referrerHost ? String(body.referrerHost).slice(0, 150) : null,
       device_type: ['mobile', 'tablet', 'desktop'].includes(body.deviceType) ? body.deviceType : 'desktop',

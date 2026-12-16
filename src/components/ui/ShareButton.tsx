@@ -13,7 +13,7 @@ export function ShareButton({ title, url, description }: ShareButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const shareText = `Manbora platformasida “${title}” asarini mutolaa qiling:${description ? ` ${description}` : ''} ${url}`;
+  const shareText = `Manbora platformasida “${title}” kitobini mutolaa qiling:${description ? ` ${description}` : ''} ${url}`;
 
   const handleNativeShare = async () => {
     if (navigator.share) {
@@ -46,7 +46,7 @@ export function ShareButton({ title, url, description }: ShareButtonProps) {
     }
   };
 
-  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`Manbora platformasida “${title}” asari:`)}`;
+  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(`Manbora platformasida “${title}” kitobi:`)}`;
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
 
   return (
@@ -67,7 +67,7 @@ export function ShareButton({ title, url, description }: ShareButtonProps) {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <Share2 className="w-5 h-5 text-blue-600" />
-                <span>Asarni ulashish</span>
+                <span>Kitobni ulashish</span>
               </h3>
               <button
                 type="button"
@@ -79,7 +79,7 @@ export function ShareButton({ title, url, description }: ShareButtonProps) {
             </div>
 
             <p className="text-xs text-slate-600 font-medium">
-              “{title}” asarini do‘stlaringiz bilan baham ko‘ring:
+              “{title}” kitobini do‘stlaringiz bilan baham ko‘ring:
             </p>
 
             <div className="space-y-2">

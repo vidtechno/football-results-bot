@@ -9,7 +9,6 @@ import {
   Clock,
   Heart,
   CheckCircle2,
-  Users,
   Compass,
   Lock,
   ArrowRight,
@@ -17,7 +16,6 @@ import {
 } from 'lucide-react';
 import { getCurrentProfile, createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { WorkCard } from '@/components/work/WorkCard';
-import { FollowButton } from '@/components/social/FollowButton';
 import { CataloguePagination } from '@/components/catalogue/CataloguePagination';
 import { BookmarkItemCard } from '@/components/library/BookmarkItemCard';
 import type { Work } from '@/lib/types/platform';
@@ -26,7 +24,7 @@ export const revalidate = 0; // Dynamic personal data
 
 export const metadata: Metadata = {
   title: 'Mening kutubxonam',
-  description: 'Shaxsiy mutolaa jurnali: o‘qilayotgan, sotib olingan, saqlangan, sevimli asarlar va kuzatilayotgan mualliflar.',
+  description: 'Shaxsiy mutolaa jurnali: o‘qilayotgan, sotib olingan, saqlangan, sevimli kitoblar va kuzatilayotgan mualliflar.',
   robots: {
     index: false,
     follow: false,
@@ -40,8 +38,7 @@ type LibraryTab =
   | 'read_later'
   | 'favorite'
   | 'completed'
-  | 'followed_works'
-  | 'followed_authors';
+  | 'followed_works';
 
 interface KutubxonaPageProps {
   searchParams: Promise<{
@@ -51,14 +48,13 @@ interface KutubxonaPageProps {
 }
 
 const TABS: Array<{ id: LibraryTab; label: string; icon: any }> = [
+  { id: 'purchased', label: 'Sotib olingan kitoblar', icon: Lock },
   { id: 'reading', label: 'Mutolaada', icon: Clock },
   { id: 'bookmarks', label: 'Xatcho‘plar', icon: Bookmark },
-  { id: 'purchased', label: 'Sotib olingan', icon: Lock },
   { id: 'read_later', label: 'Keyinroq o‘qish', icon: BookOpen },
   { id: 'favorite', label: 'Sevimlilar', icon: Heart },
   { id: 'completed', label: 'Tugallangan', icon: CheckCircle2 },
-  { id: 'followed_works', label: 'Kuzatuvdagi asarlar', icon: Sparkles },
-  { id: 'followed_authors', label: 'Mualliflar', icon: Users },
+  { id: 'followed_works', label: 'Kuzatuvdagi kitoblar', icon: Sparkles },
 ];
 
 export default async function KutubxonaPage({ searchParams: searchParamsPromise }: KutubxonaPageProps) {
@@ -76,7 +72,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
             Shaxsiy kutubxonangiz
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-            Mutolaa davomiyligi, saqlangan kitoblar, sotib olingan boblar va sevimli mualliflaringizni ko‘rish uchun hisobingizga kiring.
+            Mutolaa davomiyligi, saqlangan kitoblar, sotib olingan kitoblar va sevimli mualliflaringizni ko‘rish uchun hisobingizga kiring.
           </p>
         </div>
         <Link
@@ -90,7 +86,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
     );
   }
 
-  const activeTab: LibraryTab = searchParams.tab || 'reading';
+  const activeTab: LibraryTab = searchParams.tab || 'purchased';
   const currentPage = Math.max(1, Number(searchParams.page) || 1);
   const pageSize = 20;
   const offset = (currentPage - 1) * pageSize;
@@ -146,7 +142,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
     }
   } else if (activeTab === 'purchased') {
     const [countRes, dataRes] = await Promise.all([
-      admin.from('purchases').select('id', { count: 'exact', head: true }).eq('buyer_id', profile.id).eq('status', 'completed'),
+      admin.from('purchases').select('id', { count: 'exact', head: true }).eq('buyer_id', profile.id).in('status', ['active', 'completed', 'paid']),
       admin
         .from('purchases')
         .select(`
@@ -158,7 +154,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
           chapter:chapters (id, chapter_number, title, slug)
         `)
         .eq('buyer_id', profile.id)
-        .eq('status', 'completed')
+        .in('status', ['active', 'completed', 'paid'])
         .order('created_at', { ascending: false })
         .range(offset, offset + pageSize - 1),
     ]);
@@ -206,29 +202,6 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
       ]);
       totalCount = countRes.count || 0;
       items = (dataRes.data || []).map((i: any) => i.work).filter(Boolean);
-    } catch {
-      items = [];
-      totalCount = 0;
-    }
-  } else if (activeTab === 'followed_authors') {
-    try {
-      const [countRes, dataRes] = await Promise.all([
-        admin.from('author_follows').select('id', { count: 'exact', head: true }).eq('user_id', profile.id),
-        admin
-          .from('author_follows')
-          .select(`
-            id, created_at,
-            author:author_profiles (
-              user_id, pen_name, biography,
-              profile:profiles(id, display_name, username, avatar_url)
-            )
-          `)
-          .eq('user_id', profile.id)
-          .order('created_at', { ascending: false })
-          .range(offset, offset + pageSize - 1),
-      ]);
-      totalCount = countRes.count || 0;
-      items = (dataRes.data || []).map((i: any) => i.author).filter(Boolean);
     } catch {
       items = [];
       totalCount = 0;
@@ -283,9 +256,9 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
           > = {
             reading: {
               icon: Clock,
-              title: "Hozircha hech qanday asar o‘qilmayapti",
-              description: "Katalogdan qiziqarli asarni tanlab, mutolaani boshlang. O‘qish jarayoni shu yerda saqlanib boradi.",
-              ctaText: "Asarlar katalogi",
+              title: "Hozircha hech qanday kitob o‘qilmayapti",
+              description: "Katalogdan qiziqarli kitobni tanlab, mutolaani boshlang. O‘qish jarayoni shu yerda saqlanib boradi.",
+              ctaText: "Kitoblar katalogi",
               ctaLink: "/asarlar",
             },
             bookmarks: {
@@ -297,45 +270,38 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
             },
             purchased: {
               icon: Lock,
-              title: "Sotib olingan asarlar yo‘q",
-              description: "Pullik asar yoki boblarni sotib olganingizda, ular cheksiz mutolaa uchun bu yerda saqlanadi.",
-              ctaText: "Pullik asarlar",
+              title: "Sotib olingan kitoblar yo‘q",
+              description: "Pullik kitob yoki boblarni sotib olganingizda, ular cheksiz mutolaa uchun bu yerda saqlanadi.",
+              ctaText: "Pullik kitoblar",
               ctaLink: "/asarlar?access=paid",
             },
             read_later: {
               icon: BookOpen,
               title: "Keyinroq o‘qish ro‘yxati bo‘sh",
-              description: "Vaqtingiz bo‘lmaganda asarlarni 'Keyinroq o‘qish' ro‘yxatiga saqlab qo‘yishingiz mumkin.",
-              ctaText: "Asarlarni ko‘rish",
+              description: "Vaqtingiz bo‘lmaganda kitoblarni 'Keyinroq o‘qish' ro‘yxatiga saqlab qo‘yishingiz mumkin.",
+              ctaText: "Kitoblarni ko‘rish",
               ctaLink: "/asarlar",
             },
             favorite: {
               icon: Heart,
-              title: "Sevimli asarlar belgilanmagan",
-              description: "Sizga yoqqan asarlarni yurakcha belgisi orqali sevimlilar qatoriga qo‘shing.",
-              ctaText: "Eng sara asarlar",
+              title: "Sevimli kitoblar belgilanmagan",
+              description: "Sizga yoqqan kitoblarni yurakcha belgisi orqali sevimlilar qatoriga qo‘shing.",
+              ctaText: "Eng sara kitoblar",
               ctaLink: "/asarlar?sort=rating",
             },
             completed: {
               icon: CheckCircle2,
               title: "Tugallangan mutolaalar yo‘q",
-              description: "Boshidan oxirigacha to‘liq o‘qib chiqqan asarlaringiz ushbu bo‘limda ko‘rinadi.",
+              description: "Boshidan oxirigacha to‘liq o‘qib chiqqan kitoblaringiz ushbu bo‘limda ko‘rinadi.",
               ctaText: "Katalogga o‘tish",
               ctaLink: "/asarlar",
             },
             followed_works: {
               icon: Sparkles,
-              title: "Kuzatilayotgan asarlar mavjud emas",
-              description: "Davom etayotgan asarlarni kuzating — yangi bob chiqqanda sizga darhol bildirishnoma yuboriladi.",
-              ctaText: "Yangi asarlar",
+              title: "Kuzatilayotgan kitoblar mavjud emas",
+              description: "Davom etayotgan kitoblarni kuzating — yangi bob chiqqanda sizga darhol bildirishnoma yuboriladi.",
+              ctaText: "Yangi kitoblar",
               ctaLink: "/asarlar?sort=newest",
-            },
-            followed_authors: {
-              icon: Users,
-              title: "Siz hali birorta muallifni kuzatmagansiz",
-              description: "Yangi boblar haqida xabar olish uchun sevimli mualliflaringizni kuzating.",
-              ctaText: "Mualliflarni ko‘rish",
-              ctaLink: "/mualliflar",
             },
           };
 
@@ -485,7 +451,10 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
                     {ch ? (
                       <p className="text-xs text-stone-500 truncate">{ch.chapter_number}-bob: {ch.title}</p>
                     ) : (
-                      <p className="text-xs text-stone-500">To‘liq asar sotib olingan</p>
+                      <p className="text-xs text-stone-500">
+                        To‘liq kitob · {w?.author?.pen_name || ''}
+                        {w?.is_archived ? ' · muallif arxivlagan, siz o‘qiy olasiz' : ''}
+                      </p>
                     )}
                     <Link
                       href={readUrl}
@@ -493,52 +462,6 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
                     >
                       O‘qish
                     </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <CataloguePagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={totalCount}
-            pageSize={pageSize}
-            scrollTargetId="library-results-top"
-          />
-        </div>
-      ) : activeTab === 'followed_authors' ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((author: any) => {
-              const prof = author.profile;
-              const authorUrl = prof?.username ? `/mualliflar/${prof.username}` : `/mualliflar/${author.user_id}`;
-
-              return (
-                <div
-                  key={author.user_id}
-                  className="bg-white p-5 rounded-3xl border border-[#EAE5DD] shadow-xs flex flex-col justify-between space-y-3"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-500 text-white font-sans font-black flex items-center justify-center text-lg overflow-hidden shrink-0 shadow-xs">
-                      {prof?.avatar_url ? (
-                        <Image src={prof.avatar_url} alt={author.pen_name} fill className="object-cover" sizes="56px" />
-                      ) : (
-                        <span>{author.pen_name.slice(0, 1).toUpperCase()}</span>
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-sans font-bold text-stone-900 text-sm truncate">{author.pen_name}</h3>
-                      {prof?.username && <p className="text-xs text-stone-500 truncate">@{prof.username}</p>}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
-                    <Link href={authorUrl} className="font-bold text-amber-700 hover:underline">
-                      Profilni ko‘rish
-                    </Link>
-                    <FollowButton type="author" targetId={author.user_id} initialIsFollowing={true} variant="compact" showCount={false} />
                   </div>
                 </div>
               );

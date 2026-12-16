@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       }
       if (!workId) {
         return NextResponse.json(
-          { success: false, error: 'Asar identifikatori talab qilinadi' },
+          { success: false, error: 'Kitob identifikatori talab qilinadi' },
           { status: 400 },
         );
       }
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         .eq('id', workId)
         .maybeSingle();
       if (!work) {
-        return NextResponse.json({ success: false, error: 'Asar topilmadi' }, { status: 404 });
+        return NextResponse.json({ success: false, error: 'Kitob topilmadi' }, { status: 404 });
       }
     }
 
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
           return NextResponse.json(
             {
               success: false,
-              error: 'Siz faqat o‘zingiz yaratgan asar muqovasini o‘zgartira olasiz',
+              error: 'Siz faqat o‘zingiz yaratgan kitob muqovasini o‘zgartira olasiz',
             },
             { status: 403 },
           );

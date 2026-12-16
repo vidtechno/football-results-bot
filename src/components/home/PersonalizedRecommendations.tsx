@@ -85,7 +85,7 @@ export function PersonalizedRecommendations() {
               Siz uchun tavsiyalar
             </h2>
             <p className="text-[11px] text-stone-500 font-medium">
-              Did va mutolaa tarixingiz asosida tanlab olingan asarlar
+              Did va mutolaa tarixingiz asosida tanlab olingan kitoblar
             </p>
           </div>
         </div>

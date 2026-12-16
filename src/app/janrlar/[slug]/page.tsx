@@ -34,7 +34,8 @@ export async function generateMetadata({ params: paramsPromise }: GenreDetailPag
     `${genre.name} janridagi sara o‘zbek kitoblari, hikoyalar va qissalarni Manbora platformasida o‘qing.`,
   );
   return {
-    title: `${genre.name} janridagi asarlar`,
+    title: `${genre.name} kitoblari — onlayn o‘qish`,
+    keywords: [`${genre.name} kitoblari`, `${genre.name.toLowerCase()} o‘qish`, `o‘zbekcha ${genre.name.toLowerCase()}`, 'o‘zbek kitoblari'],
     description,
     alternates: {
       canonical: canonicalPath,
@@ -110,7 +111,7 @@ export default async function GenreDetailPage({ params: paramsPromise, searchPar
             )}
           </div>
           <span className="self-start sm:self-center px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold shrink-0">
-            Jami: {totalCount} ta asar
+            Jami: {totalCount} ta kitob
           </span>
         </div>
       </div>
@@ -187,10 +188,10 @@ export default async function GenreDetailPage({ params: paramsPromise, searchPar
         <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
           <BookOpen className="w-10 h-10 text-stone-300 mx-auto" />
           <h3 className="font-sans font-bold text-stone-800 text-base">
-            Bu janrda asarlar topilmadi
+            Bu janrda kitoblar topilmadi
           </h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
-            Ushbu janr bo‘yicha hozircha chop etilgan asarlar mavjud emas yoki filtrlarga mos
+            Ushbu janr bo‘yicha hozircha chop etilgan kitoblar mavjud emas yoki filtrlarga mos
             kelmadi.
           </p>
           <Link
@@ -226,7 +227,7 @@ export default async function GenreDetailPage({ params: paramsPromise, searchPar
               {
                 '@type': 'CollectionPage',
                 '@id': `https://manbora.uz/janrlar/${genre.slug}#collection`,
-                name: `${genre.name} janridagi asarlar`,
+                name: `${genre.name} janridagi kitoblar`,
                 description: genre.description || undefined,
                 url: `https://manbora.uz/janrlar/${genre.slug}`,
                 inLanguage: 'uz',

@@ -1,34 +1,33 @@
-# Manbora — O‘zbek kitob va davomli asarlar platformasi (`https://manbora.uz`)
+# Manbora — o‘zbek kitoblari platformasi (`https://manbora.uz`)
 
-**Manbora** — zamonaviy o‘zbek kitobxonlari va mualliflari platformasi. Mualliflar o‘z kitoblari va davomli (serialized) hikoyalarini nashr etadi, kitobxonlar esa erkin mutolaa qiladi hamda Manbora balansi orqali pullik boblar yoki to‘liq asarlarni xarid qiladi.
+**Manbora** — o‘zbek yozuvchilari va kitobxonlari platformasi. Tasdiqlangan yozuvchilar kitoblarini joylaydi, kitobxonlar bepul kitoblarni o‘qiydi yoki balansi orqali pullik kitoblarni sotib oladi.
 
-Ishlab chiqilgan texnologiyalar: **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **Supabase PostgreSQL**, **Row Level Security (RLS)**, **Vitest**, va **Zod**.
+Texnologiyalar: **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, **Supabase PostgreSQL (RLS + SECURITY DEFINER RPC)**, **Vitest**.
 
 ---
 
 ## 🌟 Asosiy imkoniyatlar
 
-1. **Kitobxonlar uchun**:
-   - Badiiy adabiyot, detektiv, fantastika, romantika, tarixiy va boshqa janrlardagi asarlarni qulay qidirish va saralash.
-   - Chalg‘ituvchi elementlarsiz, shrift o‘lchami va intervalini moslash mumkin bo‘lgan mutolaa sahifasi.
-   - Qulay hisob to‘ldirish tizimi: tanlangan summa bo‘yicha so‘rov yaratish va Telegram orqali (@manbora_admin) chek yuborish.
-   - Shaxsiy kabinetda hamyon balansi, xaridlar, saqlangan asarlar va mutolaa tarixi.
+1. **Kitobxonlar uchun**
+   - Ro‘yxatdan o‘tish: username, ism, parol (ikki marta). Kirish: username + parol.
+   - Bosh sahifa: eng yaxshi kitoblar (reyting algoritmi), yangi kitoblar, bepul kitoblar.
+   - Balansni checkout.uz orqali to‘ldirish (Payme, Paynet, Uzcard/Humo, Visa/Mastercard), 5 000 – 1 000 000 so‘m.
+   - Kitobni balansdan sotib olish; sotib olingan kitoblar “Kutubxonam”da doim turadi (yozuvchi arxivlasa ham).
+   - Sharhlar va baholar, yangi bob chiqqanda bildirishnoma, Yordam chati (`/yordam`).
 
-2. **Mualliflar uchun (Muallif Studiyasi)**:
-   - Mualliflikka ariza berish va tasdiqlanish.
-   - Asar yaratish (kitob yoki serialized qissa), muqova va annotatsiya kiritish.
-   - Boblar muharriri: boblarni yozish, bepul/pullik holatini va narxini belgilash.
-   - Moderatsiyaga yuborish va e’lon qilish.
-   - Shaffof moliya: jami kitob savdosi, 20% platforma komissiyasi, 80% sof muallif daromadi.
-   - Pul yechib olish (Payout): mavjud daromad kamida 100 000 so‘m bo‘lganda so‘rov yuborish (Uzcard / Humo).
+2. **Yozuvchilar uchun (`/muallif`)**
+   - Alohida ariza (`/yozuvchi-bolish`): F.I.Sh., viloyat, telefon, Telegram va h.k. Admin tasdiqlaguncha “tekshirilmoqda”.
+   - Kitob: to‘liq bepul yoki to‘liq pullik (1-bobni bepul qilish mumkin). Narx istalgan payt, tasdiqsiz o‘zgaradi.
+   - Yangi kitob/bob va e’lon qilingan kitobdagi tahrirlar admin tekshiruvidan o‘tadi (eski variant saytda qoladi).
+   - Arxivlash va o‘chirish tasdiqsiz (sotilgan kitobni faqat arxivlash mumkin).
+   - Statistika: o‘quvchilar (bugun/hafta/oy), sotuvlar, 30% komissiya va 70% yozuvchi ulushi.
+   - Pul yechish: 200 000 so‘mdan, karta, karta egasi, telefon, ixtiyoriy xabar (≤ 50 so‘z). 1–5 ish kuni.
 
-3. **Administrator uchun (`/diyoration`)**:
-   - Foydalanuvchilar va mualliflar statistikasi.
-   - Kitobxonlarning hisob to‘ldirish so‘rovlarini tekshirish, to‘lov chekini biriktirish va balansni atomik ravishda to‘ldirish.
-   - Mualliflarning pul yechish so‘rovlarini to‘lov cheki bilan tasdiqlash yoki rad etish (band qilingan mablag‘ avtomatik qaytariladi).
-   - Asarlar va mualliflik arizalarini moderatsiya qilish.
-   - Platforma komissiyasi va minimal to‘lov summalarini boshqarish.
-   - Audit jurnali.
+3. **Administrator uchun (`/diyoration`)**
+   - Bosh sahifa va to‘liq statistika (foydalanuvchilar, kitoblar, eng ko‘p o‘qilgan/sotilgan).
+   - Yozuvchi arizalari, moderatsiya navbati, janrlarni tahrirlash.
+   - To‘lovlar (qayta tekshirish), pul yechish (“o‘tkazildi” / sabab bilan rad etish 3–100 so‘z), moliya hisoboti.
+   - Foydalanuvchilar (bloklash, parol, balansni tuzatish), Yordam chati, sozlamalar va amallar jurnali.
 
 ---
 
@@ -71,10 +70,15 @@ SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key-here
 # Generatsiya qilish: openssl rand -hex 32
 CARD_ENCRYPTION_KEY=your_64_hex_character_or_32_byte_secret_here
 
-# Qolganlari (to‘liq ro‘yxat va izohlar — .env.example): ADMIN_EMAILS,
-# NEXT_PUBLIC_ADMIN_TELEGRAM_USERNAME, OPENAI_API_KEY (ixtiyoriy, import yordamchisi),
-# INDEXNOW_KEY, GOOGLE_SITE_VERIFICATION, YANDEX_SITE_VERIFICATION
+# checkout.uz kassa kaliti — faqat Vercel muhit o‘zgaruvchilarida, git'ga hech qachon qo‘shilmaydi
+CHECKOUT_UZ_API_KEY=
+
+# Qolganlari (to‘liq ro‘yxat va izohlar — .env.example): NEXT_PUBLIC_SITE_URL,
+# CHECKOUT_UZ_WEBHOOK_SECRET, ADMIN_EMAILS, NEXT_PUBLIC_NOTIFICATIONS_ENABLED,
+# CRON_SECRET, INDEXNOW_KEY, GOOGLE_SITE_VERIFICATION, YANDEX_SITE_VERIFICATION
 ```
+
+checkout.uz kabinetida webhook manzili: `https://manbora.uz/api/payments/webhook`
 
 ---
 

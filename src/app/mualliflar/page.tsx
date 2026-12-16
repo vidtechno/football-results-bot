@@ -8,14 +8,15 @@ import { getApprovedAuthors } from '@/lib/db/queries';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Mualliflar',
-  description: 'Manbora platformasidagi o‘zbek mualliflari, ularning kitoblari va davomli asarlarini kashf eting.',
+  title: 'Yozuvchilar — o‘zbek yozuvchilari va ularning kitoblari',
+  description: 'O‘zbek yozuvchilari va shoirlari: ular haqida ma’lumot, kitoblari va yangi kitoblari. Sevimli yozuvchingiz kitoblarini onlayn o‘qing.',
+  keywords: ['o‘zbek yozuvchilari', 'yozuvchilar', 'zamonaviy o‘zbek yozuvchilari', 'yozuvchi kitoblari'],
   alternates: {
     canonical: 'https://manbora.uz/mualliflar',
   },
   openGraph: {
     title: 'Mualliflar',
-    description: 'Manbora platformasidagi o‘zbek mualliflari, ularning kitoblari va davomli asarlarini kashf eting.',
+    description: 'Manbora platformasidagi o‘zbek mualliflari, ularning kitoblari va davomli kitoblarini kashf eting.',
     url: 'https://manbora.uz/mualliflar',
     siteName: 'Manbora',
     locale: 'uz_UZ',
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Mualliflar',
-    description: 'Manbora platformasidagi o‘zbek mualliflari, ularning kitoblari va davomli asarlarini kashf eting.',
+    description: 'Manbora platformasidagi o‘zbek mualliflari, ularning kitoblari va davomli kitoblarini kashf eting.',
   },
 };
 
@@ -50,7 +51,7 @@ export default async function AuthorsDirectoryPage() {
           Platforma mualliflari
         </h1>
         <p className="text-sm text-[#78716C] font-medium max-w-2xl">
-          O‘zbek adabiyotining eng yorqin zamonaviy mualliflari, novellistlari va davomli asar ijodkorlari bilan tanishing.
+          O‘zbek adabiyotining eng yorqin zamonaviy mualliflari, novellistlari va davomli kitob ijodkorlari bilan tanishing.
         </p>
       </div>
 
@@ -60,7 +61,7 @@ export default async function AuthorsDirectoryPage() {
           <Users className="w-12 h-12 text-[#A8A29E] mx-auto" />
           <h3 className="text-lg font-bold text-[#1C1917] font-sans">Hozircha mualliflar mavjud emas</h3>
           <p className="text-sm text-[#78716C] max-w-md mx-auto">
-            Siz birinchilardan bo‘lib o‘z asarlaringizni Manbora platformasida e’lon qilishingiz mumkin.
+            Siz birinchilardan bo‘lib o‘z kitoblaringizni Manbora platformasida e’lon qilishingiz mumkin.
           </p>
           <Link
             href="/muallif"
@@ -118,7 +119,7 @@ export default async function AuthorsDirectoryPage() {
 
                 <div className="pt-2 border-t border-[#F5F2EC] flex items-center justify-between text-xs text-[#78716C] font-semibold">
                   <span className="group-hover:text-[#B45309] flex items-center gap-1 transition-colors">
-                    Asarlarni ko‘rish
+                    Kitoblarni ko‘rish
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>

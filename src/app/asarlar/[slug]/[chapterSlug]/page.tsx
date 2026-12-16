@@ -32,14 +32,12 @@ export async function generateMetadata({
 
   const authorName = getPublicWorkAuthorName(work);
   const canonicalPath = `/asarlar/${params.slug}/${params.chapterSlug}`;
-  const description = `«${work.title}» asarining ${chapter.chapter_number}-bobi — ${chapter.title}. Muallif: ${authorName}. Manbora platformasida o‘qing.`;
+  const description = `«${work.title}» (${authorName}) — ${chapter.chapter_number}-bob: ${chapter.title}. Kitobni Manbora’da onlayn o‘qing.`;
   const publiclyIndexable =
     chapter.isFirstPublished &&
-    ((work.access_type === 'free' && !work.is_plus) ||
-      Boolean(chapter.is_free) ||
-      (!work.is_plus && Boolean(chapter.is_preview_free)));
+    (work.access_type === 'free' || Boolean(chapter.is_free) || Boolean(chapter.is_preview_free));
   return {
-    title: `${chapter.title} — ${work.title}`,
+    title: `${work.title}, ${chapter.chapter_number}-bob: ${chapter.title} — ${authorName}`,
     description,
     alternates: {
       canonical: canonicalPath,

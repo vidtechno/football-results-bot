@@ -3,10 +3,10 @@
  * All feature flags are strictly typed.
  */
 
-// Notifications feature flag: disabled by default in production optimization phase.
-// To re-enable, set NEXT_PUBLIC_NOTIFICATIONS_ENABLED=true in environment variables.
+// In-site notifications (new chapters, purchases, payouts, moderation results) are on by
+// default. Set NEXT_PUBLIC_NOTIFICATIONS_ENABLED=false to switch them off.
 export const NOTIFICATIONS_ENABLED =
-  process.env.NEXT_PUBLIC_NOTIFICATIONS_ENABLED === 'true';
+  process.env.NEXT_PUBLIC_NOTIFICATIONS_ENABLED !== 'false';
 
 export function areNotificationsEnabled(): boolean {
   return NOTIFICATIONS_ENABLED;

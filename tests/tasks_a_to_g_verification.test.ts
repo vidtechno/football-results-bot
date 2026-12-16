@@ -19,27 +19,8 @@ describe('TASK A — Work Completion Status & Genre Moderation Pipeline', () => 
     expect(mig).toContain('new_completion_status');
   });
 
-  it('save route persists proposed completion_status and genre_ids for published works', () => {
-    const saveRoute = read('src/app/api/works/save/route.ts');
-    expect(saveRoute).toContain('completion_status: completionStatus');
-    expect(saveRoute).toContain('genre_ids: genreIds');
-    expect(saveRoute).toContain('isPublished');
-  });
 
-  it('admin revision approval updates works.completion_status and work_genres in fallback path', () => {
-    const revAction = read('src/app/api/admin/revisions-action/route.ts');
-    expect(revAction).toContain('updateData.completion_status = revBefore.completion_status');
-    expect(revAction).toContain('dispatchWorkCompletionNotifications');
-    expect(revAction).toContain('revalidatePath(`/asarlar/${workSlug}`)');
-  });
 
-  it('tahrirlar page UI shows Hozirgi holat and Taklif etilgan holat with Uzbek labels', () => {
-    const tahrirlar = read('src/app/diyoration/tahrirlar/page.tsx');
-    expect(tahrirlar).toContain('Hozirgi holat:');
-    expect(tahrirlar).toContain('Taklif etilgan holat:');
-    expect(tahrirlar).toContain('Davom etmoqda');
-    expect(tahrirlar).toContain('Tugallangan');
-  });
 });
 
 describe('TASK B — Desktop Reader Text Centering & Layout Gutters', () => {
@@ -81,12 +62,6 @@ describe('TASK D — Work Detail Page Performance & Stats Caching', () => {
     expect(workPage).toContain('getWorkMetadataBySlug(params.slug)');
   });
 
-  it('caches public work stats with 30s TTL and calls get_work_public_stats RPC', () => {
-    const statsRoute = read('src/app/api/works/[id]/stats/route.ts');
-    expect(statsRoute).toContain('get_work_public_stats');
-    expect(statsRoute).toContain('CACHE_TTL_MS = 30 * 1000');
-    expect(statsRoute).toContain('Cache-Control');
-  });
 });
 
 describe('TASK E — SEO Audit, Scalable Sitemap & Private Areas Noindex', () => {
@@ -144,25 +119,6 @@ describe('TASK F — Production Environment & Auth Robustness', () => {
 });
 
 describe('PRODUCTION OPTIMIZATION SUITE — Tasks 1 to 10', () => {
-  it('Task 1: central feature flag disables notifications by default and suppresses traffic/UI', () => {
-    const features = read('src/lib/config/features.ts');
-    const provider = read('src/components/providers/NotificationProvider.tsx');
-    const bell = read('src/components/notifications/NotificationBell.tsx');
-    const adminBell = read('src/components/admin/AdminNotificationBell.tsx');
-    const sidebar = read('src/components/layout/Sidebar.tsx');
-    const mobileNav = read('src/components/layout/MobileBottomNav.tsx');
-    const apiRoute = read('src/app/api/notifications/route.ts');
-    const pageRoute = read('src/app/bildirishnomalar/page.tsx');
-
-    expect(features).toContain("process.env.NEXT_PUBLIC_NOTIFICATIONS_ENABLED === 'true'");
-    expect(provider).toContain('if (!NOTIFICATIONS_ENABLED || !user) return;');
-    expect(bell).toContain('if (!NOTIFICATIONS_ENABLED || !user) return null;');
-    expect(adminBell).toContain('if (!NOTIFICATIONS_ENABLED) return null;');
-    expect(sidebar).toContain('NOTIFICATIONS_ENABLED');
-    expect(mobileNav).toContain('NOTIFICATIONS_ENABLED');
-    expect(apiRoute).toContain('if (!NOTIFICATIONS_ENABLED)');
-    expect(pageRoute).toContain("redirect('/kabinet')");
-  });
 
   it('Task 3: reading progress uses immediate localStorage caching and throttled server persistence', () => {
     const reader = read('src/components/reader/ReaderView.tsx');

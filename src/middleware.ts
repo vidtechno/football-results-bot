@@ -15,7 +15,7 @@ export async function middleware(request: NextRequest) {
 
   // Canonical admin route is /diyoration; redirect /admin and /admin/* with 308
   if (pathname === '/admin') {
-    const dest = new URL('/diyoration/dashboard', request.url);
+    const dest = new URL('/diyoration', request.url);
     dest.search = request.nextUrl.search;
     return NextResponse.redirect(dest, { status: 308 });
   }

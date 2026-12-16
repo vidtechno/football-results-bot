@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { canReadChapter } from '@/lib/security/access';
-import { isWorkFullyFree } from '@/lib/plus/rules';
+import { isWorkFullyFree } from '@/lib/security/access';
 
 export interface RecentReadingProgressDTO {
   workId: string;
@@ -134,8 +134,6 @@ export async function getRecentReadingProgress(
         slug,
         cover_url,
         author_id,
-        is_translation,
-        is_plus,
         original_author_name,
         credited_author_name,
         access_type,
@@ -234,9 +232,9 @@ export async function getRecentReadingProgress(
     const authorObj = Array.isArray(w.author) ? w.author[0] : w.author;
     const authorName = (
       w.credited_author_name ||
-      (w.is_translation
-        ? w.original_author_name
-        : authorObj?.pen_name || authorNameMap.get(w.author_id) || 'Muallif')
+      authorObj?.pen_name ||
+      authorNameMap.get(w.author_id) ||
+      'Muallif'
     ).trim();
 
     // Chapter Number resolution

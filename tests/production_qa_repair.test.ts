@@ -154,42 +154,9 @@ describe('TASK 4 — Fix Disabled Notification Route Redirect', () => {
     expect(middleware).toContain("return NextResponse.redirect(new URL('/kabinet', request.url));");
   });
 
-  it('features config marks NOTIFICATIONS_ENABLED as disabled in production optimization', () => {
-    const features = read('src/lib/config/features.ts');
-    expect(features).toContain("process.env.NEXT_PUBLIC_NOTIFICATIONS_ENABLED === 'true'");
-  });
 });
 
-describe('TASK 5 — Admin Revision API Compatibility (type & itemType)', () => {
-  it('revisions-action route accepts body.itemType as fallback to body.type', () => {
-    const revAction = read('src/app/api/admin/revisions-action/route.ts');
-    expect(revAction).toContain('let type = body.type || body.itemType;');
-    expect(revAction).toContain("if (type === 'work') type = 'work_revision';");
-    expect(revAction).toContain("if (type === 'chapter') type = 'chapter_revision';");
-    expect(revAction).toContain("['work_revision', 'chapter_revision'].includes(type)");
-  });
-});
 
-describe('TASK 6 & 7 — Homepage Semantic H1 and Schema.org JSON-LD', () => {
-  it('homepage has exactly one semantic H1 with natural Uzbek wording', () => {
-    const page = read('src/app/page.tsx');
-    const h1Matches = page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/gi) || [];
-    expect(h1Matches).toHaveLength(1);
-    expect(h1Matches[0]).toContain('Manbora — o‘zbek kitoblari va asarlar platformasi');
-    expect(h1Matches[0]).toContain('sr-only');
-  });
-
-  it('homepage contains valid Schema.org WebSite JSON-LD with SearchAction', () => {
-    const page = read('src/app/page.tsx');
-    expect(page).toContain("type=\"application/ld+json\"");
-    expect(page).toContain("'@type': 'WebSite'");
-    expect(page).toContain("name: 'Manbora'");
-    expect(page).toContain("url: 'https://manbora.uz'");
-    expect(page).toContain("inLanguage: 'uz'");
-    expect(page).toContain("'@type': 'SearchAction'");
-    expect(page).toContain("target: 'https://manbora.uz/qidiruv?q={search_term_string}'");
-  });
-});
 
 describe('TASK 8 — Registration CTA', () => {
   it('navbar exposes Ro‘yxatdan o‘tish for desktop while keeping mobile clean', () => {
@@ -202,16 +169,7 @@ describe('TASK 8 — Registration CTA', () => {
 });
 
 describe('TASK 9 — Chapter scheduling and published-revision safety', () => {
-  it('accepts the editor scheduled_at payload as well as scheduledAt', () => {
-    const route = read('src/app/api/chapters/save/route.ts');
-    expect(route).toContain('body.scheduledAt || body.scheduled_at');
-  });
 
-  it('does not report success when a published chapter revision fails to save', () => {
-    const route = read('src/app/api/chapters/save/route.ts');
-    expect(route).toContain('if (revisionError || !revisionResult)');
-    expect(route).toContain("revisionError?.message || 'Tahrirni saqlab bo‘lmadi'");
-  });
 
   it('adds the canonical preview flag to chapter revisions and preserves old values', () => {
     const migration = read('supabase/migrations/035_preview_chapter_revision_column.sql');

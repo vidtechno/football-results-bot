@@ -408,7 +408,7 @@ export function ShareCardGenerator({
     if (!canvas || !isReady || isGenerating) return;
 
     const link = document.createElement("a");
-    const suffix = cardType === "chapter" && selectedChapter ? `bob-${selectedChapter.chapterNumber}` : "asar";
+    const suffix = cardType === "chapter" && selectedChapter ? `bob-${selectedChapter.chapterNumber}` : "kitob";
     link.download = `manbora-${work.slug || "promo"}-${suffix}-${format}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
@@ -438,7 +438,7 @@ export function ShareCardGenerator({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Controls */}
           <div className="lg:col-span-5 space-y-4 text-xs">
-            {/* Card Type Selector (Asar vs Yangi bob) */}
+            {/* Card Type Selector (Kitob vs Yangi bob) */}
             {chapters.length > 0 && (
               <div>
                 <label className="block font-bold text-stone-300 mb-1.5">
@@ -454,7 +454,7 @@ export function ShareCardGenerator({
                         : "border-stone-800 bg-stone-800/60 text-stone-400 hover:border-stone-700"
                     }`}
                   >
-                    Asar promo-kartasi
+                    Kitob promo-kartasi
                   </button>
                   <button
                     type="button"
@@ -542,7 +542,7 @@ export function ShareCardGenerator({
             {/* Quote Input */}
             <div>
               <label className="block font-bold text-stone-300 mb-1.5">
-                Asardan iqtibos yoki jozibali jumla:
+                Kitobdan iqtibos yoki jozibali jumla:
               </label>
               <textarea
                 rows={3}

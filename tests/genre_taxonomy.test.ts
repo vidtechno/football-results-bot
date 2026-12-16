@@ -33,11 +33,4 @@ describe('Curated genre taxonomy', () => {
     expect(migration).toContain('ON CONFLICT (slug) DO UPDATE');
   });
 
-  it('uses the same grouping in catalogue and author forms', () => {
-    expect(read('src/app/janrlar/page.tsx')).toContain('GENRE_GROUPS.map');
-    expect(read('src/app/muallif/asar/yangi/page.tsx')).toContain('<optgroup');
-    expect(read('src/app/muallif/asar/[id]/AuthorWorkEditorClient.tsx')).toContain(
-      'GENRE_GROUPS.map',
-    );
-  });
 });

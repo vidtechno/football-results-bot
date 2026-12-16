@@ -1,160 +1,42 @@
-import { NextResponse } from 'next/server';
-import { getCurrentProfile, createAdminClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
+import { handle, ok, requireAdmin } from '@/lib/server/guard';
+import { pageParams, profilesMap, likeTerm } from '@/lib/admin/service';
 
-export async function GET(request: Request) {
-  try {
-    const admin = await getCurrentProfile(request.headers.get('Authorization'));
-    if (!admin || !admin.is_admin) {
-      return NextResponse.json(
-        { success: false, error: 'Faqat administratorlar bu ma’lumotlarni ko‘ra oladi' },
-        { status: 403 },
-      );
-    }
+export const dynamic = 'force-dynamic';
 
-    const { searchParams } = new URL(request.url);
-    const q = (searchParams.get('q') || '').trim();
-    const status = searchParams.get('status') || 'all';
-    const accessType = searchParams.get('access') || 'all';
-    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
-    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10)));
-    const offset = (page - 1) * limit;
-
-    const supabase = createAdminClient();
-
-    let query = supabase
-      .from('works')
-      .select(
-        `
-        id,
-        title,
-        slug,
-        description,
-        cover_url,
-        type,
-        access_type,
-        full_work_price,
-        status,
-        rejection_reason,
-        created_at,
-        published_at,
-        author:author_profiles (
-          user_id,
-          pen_name
-        ),
-        chapters (
-          id,
-          chapter_number,
-          title,
-          slug,
-          price,
-          is_free,
-          status
-        )
-      `,
-        { count: 'exact' }
-      )
-      .order('created_at', { ascending: false });
-
-    if (status !== 'all') {
-      query = query.eq('status', status);
-    }
-
-    if (accessType !== 'all') {
-      query = query.eq('access_type', accessType);
-    }
-
-    // Push search down to DB
-    if (q) {
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q);
-      if (isUuid) {
-        query = query.eq('id', q);
-      } else {
-        const sanitized = q.replace(/[%_,]/g, ' ');
-        const { data: matchedAuthors } = await supabase
-          .from('author_profiles')
-          .select('user_id')
-          .ilike('pen_name', `%${sanitized}%`);
-
-        const authorIds = (matchedAuthors || []).map((a) => a.user_id);
-        if (authorIds.length > 0) {
-          query = query.or(
-            `title.ilike.%${sanitized}%,slug.ilike.%${sanitized}%,author_id.in.(${authorIds.join(',')})`
-          );
-        } else {
-          query = query.or(`title.ilike.%${sanitized}%,slug.ilike.%${sanitized}%`);
-        }
-      }
-    }
-
-    // Apply pagination
-    query = query.range(offset, offset + limit - 1);
-
-    const { data: rawWorks, count, error } = await query;
-
-    if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-
-    const workIds = (rawWorks || []).map((w: any) => w.id);
-    const salesMap = new Map<string, { count: number; revenue: number; authorEarnings: number; platformFee: number }>();
-
-    if (workIds.length > 0) {
-      const { data: purchases } = await supabase
-        .from('purchases')
-        .select('work_id, gross_amount, author_net_amount, commission_amount, status')
-        .in('work_id', workIds)
-        .in('status', ['active', 'completed', 'paid']);
-
-      (purchases || []).forEach((p: any) => {
-        const existing = salesMap.get(p.work_id) || { count: 0, revenue: 0, authorEarnings: 0, platformFee: 0 };
-        existing.count += 1;
-        existing.revenue += Number(p.gross_amount || 0);
-        existing.authorEarnings += Number(p.author_net_amount || 0);
-        existing.platformFee += Number(p.commission_amount || 0);
-        salesMap.set(p.work_id, existing);
-      });
-    }
-
-    const works = (rawWorks || []).map((w: any) => {
-      const authorInfo = Array.isArray(w.author) ? w.author[0] : w.author;
-      const stats = salesMap.get(w.id) || { count: 0, revenue: 0, authorEarnings: 0, platformFee: 0 };
-      return {
-        id: w.id,
-        title: w.title,
-        slug: w.slug,
-        description: w.description,
-        cover_url: w.cover_url,
-        type: w.type,
-        access_type: w.access_type,
-        full_work_price: w.full_work_price,
-        status: w.status,
-        rejection_reason: w.rejection_reason,
-        created_at: w.created_at,
-        published_at: w.published_at,
-        author_name: authorInfo?.pen_name || 'Muallif',
-        author_id: authorInfo?.user_id,
-        chapters: (w.chapters || []).sort(
-          (a: any, b: any) => a.chapter_number - b.chapter_number
-        ),
-        chapters_count: (w.chapters || []).length,
-        sales_count: stats.count,
-        sales_revenue: stats.revenue,
-        author_earnings: stats.authorEarnings,
-        platform_fee: stats.platformFee,
-      };
-    });
-
-    return NextResponse.json({
-      success: true,
-      works,
-      total: count || works.length,
-      page,
-      limit,
-    });
-  } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: err.message || 'Server xatosi' },
-      { status: 500 },
-    );
-  }
-}
+export const GET = handle(async (request: Request) => {
+  await requireAdmin(request);
+  const url = new URL(request.url);
+  const { from, to, page, size } = pageParams(url);
+  const status = url.searchParams.get('status') || 'published';
+  const db = createAdminClient();
+  let q = db
+    .from('works')
+    .select(
+      'id, title, slug, cover_url, author_id, status, is_archived, is_featured, access_type, full_work_price, sales_count, view_count, average_rating, rating_count, published_at, created_at, work_genres(genre_id)',
+      { count: 'exact' },
+    )
+    .order('created_at', { ascending: false })
+    .range(from, to);
+  if (status === 'archived') q = q.eq('is_archived', true);
+  else if (status !== 'all') q = q.eq('status', status).eq('is_archived', false);
+  const term = likeTerm(url.searchParams.get('q'));
+  if (term) q = q.ilike('title', term);
+  const [{ data, count }, { data: genres }] = await Promise.all([
+    q,
+    db.from('genres').select('id, name').eq('is_active', true).order('sort_order'),
+  ]);
+  const authors = await profilesMap((data || []).map((w: any) => w.author_id));
+  return ok({
+    items: (data || []).map((w: any) => ({
+      ...w,
+      genre_ids: (w.work_genres || []).map((g: any) => g.genre_id),
+      work_genres: undefined,
+      author: authors.get(w.author_id) || null,
+    })),
+    genres: genres || [],
+    total: count || 0,
+    page,
+    size,
+  });
+});

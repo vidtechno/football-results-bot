@@ -16,6 +16,8 @@ export async function GET(req: NextRequest) {
     }
 
     const admin = createAdminClient();
+    // Faollik statistikasi uchun (soatiga ko'pi bilan 1 marta yoziladi)
+    void admin.rpc('touch_last_seen', { p_user_id: profile.id }).then(() => undefined, () => undefined);
 
     // Query genuine in-site notifications for this user
     const [notificationsRes, unreadRes] = await Promise.all([

@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import {
   BookOpen,
   ChevronRight,
-  CheckCircle,
+  Settings,
   Globe,
   Send,
   Instagram,
@@ -15,13 +15,12 @@ import {
   PlusCircle,
 } from 'lucide-react';
 import { getPublicAuthor, getPublicAuthorIdentity, getPublicAuthorPosts } from '@/lib/db/queries';
-import { FollowButton } from '@/components/social/FollowButton';
-import { AuthorProfileFeed } from '@/components/author/AuthorProfileFeed';
-import { AuthorConnections } from '@/components/author/AuthorConnections';
+import { WorkCard } from '@/components/work/WorkCard';
+import { sortByRank } from '@/lib/ranking';
 import { ProfileShareButton } from '@/components/author/ProfileShareButton';
-import { AuthorOwnerPanel } from '@/components/author/AuthorOwnerPanel';
 import { getCurrentProfile } from '@/lib/supabase/server';
-import { seoDescription, serializeJsonLd } from '@/lib/seo/jsonLd';
+import { seoDescription, serializeJsonLd, authorKeywords, SITE_URL } from '@/lib/seo/jsonLd';
+import { getPublicAuthor as getPublicAuthorForMeta } from '@/lib/db/queries';
 
 import {
   sanitizeTelegram,
@@ -61,14 +60,21 @@ export async function generateMetadata({
 
   const profile = Array.isArray(author.profile) ? author.profile[0] : author.profile;
   const canonicalPath = `/mualliflar/${params.username}`;
+  const full = await getPublicAuthorForMeta(params.username).catch(() => null);
+  const works = (full?.works || []) as Array<{ title: string; work_genres?: Array<{ genre?: { name?: string } }> }>;
+  const titles = works.map((w) => w.title);
+  const genres = Array.from(new Set(works.flatMap((w) => (w.work_genres || []).map((g) => g.genre?.name).filter(Boolean) as string[])));
+  const name = author.pen_name;
+  const titlesPart = titles.length ? ` Kitoblari: ${titles.slice(0, 4).join(', ')}.` : '';
   const description = seoDescription(
-    profile?.bio || author.biography,
-    `${author.pen_name}ning Manbora platformasidagi kitoblari, hikoyalari va yangiliklari.`,
+    `${name} — o‘zbek yozuvchisi.${titlesPart} ${profile?.bio || author.biography || ''}`,
+    `${name} — yozuvchi. Kitoblarini Manbora’da onlayn o‘qing.`,
   );
 
   return {
-    title: `${author.pen_name} — Muallif profili`,
+    title: titles.length ? `${name} — yozuvchi, kitoblari va kitoblari` : `${name} — yozuvchi`,
     description,
+    keywords: authorKeywords({ name, username: params.username, genres, workTitles: titles }),
     authors: [{ name: author.pen_name, url: canonicalPath }],
     alternates: {
       canonical: canonicalPath,
@@ -116,7 +122,7 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
     notFound();
   }
 
-  const { author, works, totalWorks, totalReads, followerCount, followingCount } = result;
+  const { author, works, totalWorks, totalReads } = result;
   const profile = author.profile;
   const isOwnProfile = currentViewer?.id === author.user_id;
   const authorPosts = await postsPromise;
@@ -165,145 +171,119 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
     });
   }
 
+  const sortedWorks = sortByRank(works as any[]);
+  const genreNames = Array.from(
+    new Set((works as any[]).flatMap((w) => (w.work_genres || []).map((g: any) => g.genre?.name).filter(Boolean))),
+  ) as string[];
+  const totalSales = (works as any[]).reduce((sum, w) => sum + Number(w.sales_count || 0), 0);
+  const firstYear = (works as any[]).map((w) => w.published_at).filter(Boolean).sort()[0];
+
   return (
-    <div className="space-y-8 sm:space-y-10 pb-16">
-      {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-xs text-[#78716C] font-semibold">
-        <Link href="/" className="hover:text-[#B45309]">
-          Bosh sahifa
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-[#A8A29E]" />
-        <Link href="/mualliflar" className="hover:text-[#B45309]">
-          Mualliflar
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-[#A8A29E]" />
-        <span className="text-[#1C1917]">{author.pen_name}</span>
+    <div className="mx-auto max-w-5xl space-y-8 pb-16">
+      <nav aria-label="Yo‘l" className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
+        <Link href="/" className="hover:text-stone-900">Bosh sahifa</Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <Link href="/mualliflar" className="hover:text-stone-900">Yozuvchilar</Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <span className="text-stone-800">{author.pen_name}</span>
       </nav>
 
-      {/* Author identity */}
-      <section className="rounded-[30px] border border-[#E7E0D5] bg-white p-5 shadow-[0_22px_60px_-42px_rgba(28,25,23,0.38)] sm:p-8">
-        <div className="grid gap-6 lg:grid-cols-[112px_minmax(0,1fr)] lg:items-start">
-          <div className="relative mx-auto h-28 w-28 overflow-hidden rounded-[26px] border border-stone-200 bg-stone-100 text-stone-800 shadow-md lg:mx-0">
-            {profile?.avatar_url ? (
-              <Image
-                src={profile.avatar_url}
-                alt={author.pen_name}
-                fill
-                className="object-cover"
-                sizes="128px"
-              />
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center text-4xl font-black">
-                {author.pen_name.slice(0, 1).toUpperCase()}
-              </span>
-            )}
-          </div>
-
-          <div className="min-w-0 space-y-3 text-center lg:text-left">
-            <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-900">
-                <CheckCircle className="w-3.5 h-3.5 text-amber-700" />
-                <span>Tasdiqlangan muallif</span>
-              </span>
-              {profile?.username && (
-                <span className="text-xs font-bold text-stone-500">@{profile.username}</span>
-              )}
-            </div>
-
-            <h1 className="text-3xl font-black tracking-[-0.035em] text-stone-950 sm:text-4xl">
-              {author.pen_name}
-            </h1>
-
-            <p className="mx-auto max-w-2xl text-sm font-medium leading-relaxed text-stone-600 lg:mx-0">
-              {profile?.bio || author.biography || 'Muallif hali o‘zi haqida ma’lumot qoldirmagan.'}
-            </p>
-
-            {socialsList.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 lg:justify-start">
-                {socialsList.map((s) => (
-                  <a
-                    key={s.key}
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 text-xs font-bold text-stone-700 transition-colors hover:border-amber-300 hover:bg-amber-50 hover:text-amber-900"
-                  >
-                    {s.icon}
-                    <span>{s.label}</span>
-                  </a>
-                ))}
+      <section className="card overflow-hidden">
+        <div className="h-24 bg-gradient-to-r from-emerald-900 via-emerald-800 to-amber-600 sm:h-28" aria-hidden />
+        <div className="px-5 pb-6 sm:px-8">
+          <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-gradient-to-br from-amber-200 to-emerald-200 shadow-md">
+                {profile?.avatar_url ? (
+                  <Image src={profile.avatar_url} alt={`${author.pen_name} — yozuvchi`} fill className="object-cover" sizes="96px" priority />
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-bold text-emerald-900">
+                    {author.pen_name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
               </div>
-            )}
-
-            <div className="overflow-x-auto py-1 no-scrollbar">
-              <div className="mx-auto flex w-max min-w-full items-center justify-center divide-x divide-stone-200 lg:mx-0 lg:min-w-0 lg:justify-start">
-                <a
-                  href="#asarlar"
-                  className="flex min-h-[52px] min-w-[82px] flex-col items-center justify-center px-3 text-center transition-colors hover:text-amber-800"
-                >
-                  <strong className="text-xl font-black text-stone-950">{totalWorks}</strong>
-                  <span className="text-[11px] font-semibold text-stone-500">Asarlar</span>
-                </a>
-                <AuthorConnections
-                  authorId={author.user_id}
-                  followers={followerCount}
-                  following={followingCount}
-                />
-                <div className="flex min-h-[52px] min-w-[82px] flex-col items-center justify-center px-3 text-center">
-                  <strong className="text-xl font-black text-stone-950">
-                    {totalReads.toLocaleString('uz-UZ')}
-                  </strong>
-                  <span className="text-[11px] font-semibold text-stone-500">Mutolaa</span>
-                </div>
+              <div className="min-w-0 pb-1">
+                <h1 className="font-display text-2xl font-bold leading-tight text-stone-900 sm:text-3xl">{author.pen_name}</h1>
+                <p className="mt-0.5 text-sm text-stone-500">
+                  Yozuvchi{genreNames.length ? ` · ${genreNames.slice(0, 3).join(', ')}` : ''}
+                </p>
               </div>
             </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-2 sm:flex sm:flex-wrap sm:justify-center lg:justify-start">
+            <div className="flex flex-wrap gap-2">
               {isOwnProfile ? (
                 <>
-                  <Link
-                    href="/muallif"
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-xs font-black text-white transition-colors hover:bg-emerald-900"
-                  >
-                    <PenTool className="h-4 w-4" /> Muallif studiyasi
-                  </Link>
-                  <Link
-                    href="/muallif/asar/yangi"
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 text-xs font-black text-white transition-colors hover:bg-amber-700"
-                  >
-                    <PlusCircle className="h-4 w-4" /> Asar yaratish
-                  </Link>
-                  <Link
-                    href="/sozlamalar?tab=profile"
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-xs font-black text-stone-700 transition-colors hover:bg-stone-50"
-                  >
-                    Profilni tahrirlash
-                  </Link>
-                  <ProfileShareButton authorName={author.pen_name} />
+                  <Link href="/muallif" className="btn btn-primary btn-sm"><PenTool className="h-4 w-4" /> Studiya</Link>
+                  <Link href="/muallif/asar/yangi" className="btn btn-accent btn-sm"><PlusCircle className="h-4 w-4" /> Yangi kitob</Link>
+                  <Link href="/sozlamalar" className="btn btn-secondary btn-sm"><Settings className="h-4 w-4" /> Sozlamalar</Link>
                 </>
-              ) : (
-                <FollowButton
-                  type="author"
-                  targetId={author.user_id}
-                  initialFollowerCount={followerCount}
-                />
-              )}
+              ) : null}
+              <ProfileShareButton authorName={author.pen_name} />
             </div>
           </div>
+
+          <dl className="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-stone-50 p-3 text-center sm:max-w-md">
+            <div>
+              <dt className="text-xs text-stone-500">Kitoblar</dt>
+              <dd className="text-lg font-bold text-stone-900">{totalWorks}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-stone-500">O‘quvchilar</dt>
+              <dd className="text-lg font-bold text-stone-900">{totalReads.toLocaleString('ru-RU')}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-stone-500">{totalSales > 0 ? 'Sotuvlar' : 'Manborada'}</dt>
+              <dd className="text-lg font-bold text-stone-900">{totalSales > 0 ? totalSales : firstYear ? `${String(firstYear).slice(0, 4)}-yildan` : 'yangi'}</dd>
+            </div>
+          </dl>
+
+          {(profile?.bio || author.biography) && (
+            <div className="mt-5 max-w-3xl">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-stone-400">Yozuvchi haqida</h2>
+              <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{profile?.bio || author.biography}</p>
+            </div>
+          )}
+
+          {socialsList.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {socialsList.map((s) => (
+                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="chip chip-off gap-1.5">
+                  {s.icon} {s.label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {isOwnProfile && <AuthorOwnerPanel />}
-
-      {/* Author Works & Posts Feed with Tabs and Sharing */}
-      <section id="asarlar" className="space-y-4 scroll-mt-24">
-        <AuthorProfileFeed
-          works={works}
-          posts={authorPosts || []}
-          authorPenName={author.pen_name}
-          authorUserId={author.user_id}
-        />
+      <section id="asarlar" aria-labelledby="kitoblari" className="scroll-mt-24 space-y-4">
+        <h2 id="kitoblari" className="section-title">{author.pen_name} kitoblari</h2>
+        {sortedWorks.length === 0 ? (
+          <div className="card card-pad text-center text-sm text-stone-500">
+            <BookOpen className="mx-auto mb-2 h-8 w-8 text-stone-300" />
+            {isOwnProfile ? 'Hali e’lon qilingan kitobingiz yo‘q. Studiyada birinchi kitobingizni qo‘shing.' : 'Bu yozuvchining kitoblari tez orada chiqadi.'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {sortedWorks.map((w: any, i: number) => (
+              <WorkCard key={w.id} work={w} priority={i < 2} />
+            ))}
+          </div>
+        )}
       </section>
+
+      {authorPosts && authorPosts.length > 0 && (
+        <section aria-labelledby="yangiliklar" className="space-y-3">
+          <h2 id="yangiliklar" className="section-title">Yangiliklar</h2>
+          <div className="space-y-3">
+            {authorPosts.slice(0, 10).map((post: any) => (
+              <article key={post.id} className="card card-pad">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-stone-700">{post.content}</p>
+                <p className="mt-2 text-xs text-stone-400">{new Date(post.created_at).toLocaleDateString('uz-UZ')}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Structured Data (JSON-LD) for SEO */}
       <script
@@ -313,9 +293,25 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
             '@context': 'https://schema.org',
             '@graph': [
               {
+                '@type': 'ProfilePage',
+                '@id': `${SITE_URL}/mualliflar/${params.username}`,
+                url: `${SITE_URL}/mualliflar/${params.username}`,
+                name: `${author.pen_name} — yozuvchi`,
+                inLanguage: 'uz',
+                mainEntity: { '@id': `${SITE_URL}/mualliflar/${params.username}#person` },
+              },
+              {
                 '@type': 'Person',
                 '@id': `https://manbora.uz/mualliflar/${params.username}#person`,
                 name: author.pen_name,
+                jobTitle: 'Yozuvchi',
+                knowsLanguage: 'uz',
+                workExample: works.slice(0, 20).map((w: any) => ({
+                  '@type': w.type === 'serialized_story' ? 'ShortStory' : 'Book',
+                  name: w.title,
+                  url: `${SITE_URL}/asarlar/${w.slug}`,
+                  image: w.cover_url || undefined,
+                })),
                 url: `https://manbora.uz/mualliflar/${params.username}`,
                 mainEntityOfPage: `https://manbora.uz/mualliflar/${params.username}`,
                 description: profile?.bio || author.biography || undefined,
@@ -334,7 +330,7 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
                   {
                     '@type': 'ListItem',
                     position: 2,
-                    name: 'Mualliflar',
+                    name: 'Yozuvchilar',
                     item: 'https://manbora.uz/mualliflar',
                   },
                   {

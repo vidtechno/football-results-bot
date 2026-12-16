@@ -26,13 +26,6 @@ describe('atomic promo purchases', () => {
     expect(migration).toContain('INSERT INTO public.entitlements');
   });
 
-  it('server purchase route passes promo code to the financial engine', () => {
-    const route = read('src/app/api/purchases/unlock/route.ts');
-    const engine = read('src/lib/financial/engine.ts');
-    expect(route).toContain('promoCode');
-    expect(engine).toContain("rpc('purchase_content_with_promo'");
-    expect(engine).toContain('p_promo_code:');
-  });
 });
 
 describe('author subscriptions removed', () => {

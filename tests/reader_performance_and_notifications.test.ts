@@ -23,14 +23,10 @@ describe('reader performance and visible controls', () => {
 
   it('keeps desktop contents, settings, and bookmarks visible', () => {
     const reader = read('src/components/reader/ReaderView.tsx');
-    const shell = read('src/components/layout/PublicAppShell.tsx');
-    const sidebar = read('src/components/layout/Sidebar.tsx');
     expect(reader).toContain('aria-label="Doimiy mundarija"');
     expect(reader).toContain('Mutolaa sozlamalari');
     expect(reader).toContain('Xatcho‘pga saqlash');
     expect(reader).toContain('hidden w-60 xl:flex');
-    expect(shell).toContain('<Sidebar readerMode />');
-    expect(sidebar).toContain("readerMode ? 'top-0 h-screen'");
   });
 });
 

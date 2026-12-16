@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const quote = String(body.quote || '').trim().slice(0, 2000);
   const note = String(body.note || '').trim().slice(0, 4000) || null;
   const color = COLORS.has(body.color) ? body.color : 'yellow';
-  if (!workId || !chapterId || !quote) return NextResponse.json({ error: 'Iqtibos, asar va bob talab qilinadi' }, { status: 400 });
+  if (!workId || !chapterId || !quote) return NextResponse.json({ error: 'Iqtibos, kitob va bob talab qilinadi' }, { status: 400 });
   const access = await canReadChapter(profile.id, chapterId, { isAdminRoute: profile.is_admin });
   if (!access.canRead) return NextResponse.json({ error: 'Bu bob uchun ruxsat yo‘q' }, { status: 403 });
   const admin = createAdminClient();

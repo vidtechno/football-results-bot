@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidateTag } from 'next/cache';
 import { getCurrentProfile, createAdminClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -37,23 +36,6 @@ export async function GET(req: NextRequest) {
       ]);
       followerCount = count || 0;
       isFollowing = !!userFollow.data;
-    } else if (type === 'author') {
-      const [{ count }, userFollow] = await Promise.all([
-        admin
-          .from('author_follows')
-          .select('id', { count: 'exact', head: true })
-          .eq('author_id', targetId),
-        profile
-          ? admin
-              .from('author_follows')
-              .select('id')
-              .eq('author_id', targetId)
-              .eq('user_id', profile.id)
-              .maybeSingle()
-          : Promise.resolve({ data: null }),
-      ]);
-      followerCount = count || 0;
-      isFollowing = !!userFollow.data;
     }
 
     return NextResponse.json({ isFollowing, followerCount });
@@ -73,7 +55,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { type, targetId } = body;
 
-    if (!type || !targetId || !['work', 'author'].includes(type)) {
+    if (!type || !targetId || type !== 'work') {
       return NextResponse.json({ error: 'Noto‘g‘ri parametrlar' }, { status: 400 });
     }
 
@@ -88,7 +70,7 @@ export async function POST(req: NextRequest) {
         .maybeSingle();
 
       if (work && work.author_id === profile.id) {
-        return NextResponse.json({ error: 'Muallif o‘z asarini kuzata olmaydi' }, { status: 400 });
+        return NextResponse.json({ error: 'Muallif o‘z kitobini kuzata olmaydi' }, { status: 400 });
       }
 
       // Check existing
@@ -117,58 +99,10 @@ export async function POST(req: NextRequest) {
         success: true,
         isFollowing,
         followerCount: count || 0,
-        message: isFollowing ? 'Asar kuzatuvga olindi' : 'Kuzatuv bekor qilindi',
-      });
-    } else {
-      // Author follow - cannot follow oneself
-      if (targetId === profile.id) {
-        return NextResponse.json(
-          { error: 'Foydalanuvchi o‘zini o‘zi kuzata olmaydi' },
-          { status: 400 },
-        );
-      }
-
-      const { data: targetAuthor } = await admin
-        .from('author_profiles')
-        .select('user_id,status')
-        .eq('user_id', targetId)
-        .maybeSingle();
-      if (!targetAuthor || targetAuthor.status !== 'approved') {
-        return NextResponse.json(
-          { error: 'Faqat tasdiqlangan mualliflarni kuzatish mumkin' },
-          { status: 400 },
-        );
-      }
-
-      const { data: existing } = await admin
-        .from('author_follows')
-        .select('id')
-        .eq('author_id', targetId)
-        .eq('user_id', profile.id)
-        .maybeSingle();
-
-      let isFollowing = false;
-      if (existing) {
-        await admin.from('author_follows').delete().eq('id', existing.id);
-        isFollowing = false;
-      } else {
-        await admin.from('author_follows').insert({ author_id: targetId, user_id: profile.id });
-        isFollowing = true;
-      }
-
-      const { count } = await admin
-        .from('author_follows')
-        .select('id', { count: 'exact', head: true })
-        .eq('author_id', targetId);
-
-      revalidateTag('public-authors');
-      return NextResponse.json({
-        success: true,
-        isFollowing,
-        followerCount: count || 0,
-        message: isFollowing ? 'Muallif kuzatuvga olindi' : 'Kuzatuv bekor qilindi',
+        message: isFollowing ? 'Kitob kuzatuvga olindi' : 'Kuzatuv bekor qilindi',
       });
     }
+    return NextResponse.json({ error: 'Noto‘g‘ri parametrlar' }, { status: 400 });
   } catch (err: any) {
     console.error('Follow POST error:', err);
     return NextResponse.json({ error: 'Server xatosi' }, { status: 500 });

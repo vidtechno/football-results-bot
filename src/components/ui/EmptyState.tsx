@@ -10,7 +10,7 @@ interface EmptyStateProps {
 
 export function EmptyState({
   title = 'Ma’lumot topilmadi',
-  description = 'Kechirasiz, so‘rovingizga mos keladigan asar yoki ma’lumot topilmadi.',
+  description = 'Kechirasiz, so‘rovingizga mos keladigan kitob yoki ma’lumot topilmadi.',
   icon = 'search',
   action,
 }: EmptyStateProps) {

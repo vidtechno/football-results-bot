@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
     if (!workId || !chapterId) {
       return NextResponse.json(
-        { success: false, error: 'Asar va bob talab qilinadi' },
+        { success: false, error: 'Kitob va bob talab qilinadi' },
         { status: 400 },
       );
     }

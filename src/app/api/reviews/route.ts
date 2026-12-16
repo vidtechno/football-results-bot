@@ -77,12 +77,12 @@ export async function GET(req: NextRequest) {
       // Check review eligibility:
       // 1. Is author?
       if (authorId && authorId === profile.id) {
-        eligibility = { canReview: false, reason: 'Muallif o‘z asariga taqriz qoldira olmaydi' };
+        eligibility = { canReview: false, reason: 'Muallif o‘z kitobiga taqriz qoldira olmaydi' };
       } else {
         // 2. Already reviewed?
         const alreadyReviewed = (reviews || []).some((r: any) => r.user?.id === profile.id);
         if (alreadyReviewed) {
-          eligibility = { canReview: false, reason: 'Siz bu asarga taqriz qoldirgansiz' };
+          eligibility = { canReview: false, reason: 'Siz bu kitobga taqriz qoldirgansiz' };
         } else {
           // 3. Has read at least 1 chapter or 10% progress, or purchased
           const [progressRes, purchaseRes] = await Promise.all([
@@ -110,7 +110,7 @@ export async function GET(req: NextRequest) {
           } else {
             eligibility = {
               canReview: false,
-              reason: 'Taqriz qoldirish uchun kamida 1 ta bobni yoki asarning 10% ini o‘qishingiz kerak',
+              reason: 'Taqriz qoldirish uchun kamida 1 ta bobni yoki kitobning 10% ini o‘qishingiz kerak',
             };
           }
         }
@@ -164,13 +164,13 @@ export async function POST(req: NextRequest) {
     const { data: work } = await workQuery.maybeSingle();
 
     if (!work) {
-      return NextResponse.json({ error: 'Asar topilmadi' }, { status: 404 });
+      return NextResponse.json({ error: 'Kitob topilmadi' }, { status: 404 });
     }
 
     const workId = work.id;
 
     if (work.author_id === profile.id) {
-      return NextResponse.json({ error: 'Muallif o‘z asariga taqriz yoza olmaydi' }, { status: 403 });
+      return NextResponse.json({ error: 'Muallif o‘z kitobiga taqriz yoza olmaydi' }, { status: 403 });
     }
 
     // Verify reading or purchase eligibility
@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
 
     if (!hasReadEnough && !hasPurchased) {
       return NextResponse.json(
-        { error: 'Taqriz qoldirish uchun kamida 1 ta bobni yoki asarning 10% ini o‘qishingiz kerak' },
+        { error: 'Taqriz qoldirish uchun kamida 1 ta bobni yoki kitobning 10% ini o‘qishingiz kerak' },
         { status: 403 }
       );
     }

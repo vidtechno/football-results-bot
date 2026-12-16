@@ -36,7 +36,7 @@ export function ShareModal({
   const shareUrl = url || (typeof window !== 'undefined' ? window.location.href : '');
   const shareText = authorName
     ? `«${title}» — ${authorName}. Manbora platformasida o‘qing:`
-    : `«${title}» asarini Manbora platformasida o‘qing:`;
+    : `«${title}» kitobini Manbora platformasida o‘qing:`;
 
   const handleCopyLink = async () => {
     try {
@@ -96,7 +96,7 @@ export function ShareModal({
         <div className="flex items-center justify-between pb-3 border-b border-stone-100">
           <div className="flex items-center gap-2 text-stone-900 font-bold text-base">
             <Share2 className="w-5 h-5 text-amber-600" />
-            <span>Asarni ulashish</span>
+            <span>Kitobni ulashish</span>
           </div>
           <button
             type="button"

@@ -53,7 +53,7 @@ export function generateTelegramTopupMessage(params: TelegramTopupMessageParams)
   lines.push(`• Joriy balans: ${formatUZS(currentBalance)}`);
 
   if (itemTitle && itemTitle.trim() !== '') {
-    const typeLabel = itemType === 'chapter' ? 'Bob' : 'Asar';
+    const typeLabel = itemType === 'chapter' ? 'Bob' : 'Kitob';
     lines.push('');
     lines.push('📖 Xarid qilinayotgan kontent:');
     lines.push(`• ${typeLabel}: "${itemTitle.trim()}"`);

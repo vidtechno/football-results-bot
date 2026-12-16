@@ -131,7 +131,7 @@ export function ContinueReadingSection() {
               Mutolaani davom ettirish
             </h2>
             <p className="text-xs text-stone-500 font-medium">
-              Oxirgi o‘qigan asarlaringiz va qolgan sahifangiz
+              Oxirgi o‘qigan kitoblaringiz va qolgan sahifangiz
             </p>
           </div>
         </div>

@@ -62,7 +62,7 @@ describe('search visibility and crawler safety', () => {
     expect(layout).toContain('GOOGLE_SITE_VERIFICATION');
     expect(layout).toContain('YANDEX_SITE_VERIFICATION');
     expect(layout).toContain("images: ['/opengraph-image']");
-    expect(card).toContain('asari muqovasi');
+    expect(card).toContain('kitobi muqovasi');
   });
 
   it('submits only same-host canonical URLs to IndexNow and exposes a key location', async () => {
@@ -82,11 +82,9 @@ describe('search visibility and crawler safety', () => {
   });
 
   it('connects IndexNow to publication and approved revision flows', () => {
-    const moderation = read('src/app/api/admin/moderation-action/route.ts');
-    const revisions = read('src/app/api/admin/revisions-action/route.ts');
-
+    const moderation = read('src/app/api/admin/moderation/route.ts');
     expect(moderation).toContain('await notifyIndexNow([`/asarlar/${work.slug}`])');
-    expect(revisions).toContain('await notifyIndexNow([`/asarlar/${workSlug}`])');
-    expect(revisions).toContain('chapterSlug ? `/asarlar/${workSlug}/${chapterSlug}` : null');
+    expect(moderation).toContain('await notifyIndexNow([`/asarlar/${work.slug}`, `/asarlar/${work.slug}/${ch.slug}`])');
   });
+
 });

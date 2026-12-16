@@ -58,13 +58,13 @@ export default async function BildirishnomalarPage() {
           <Bell className="w-10 h-10 text-stone-300 mx-auto" />
           <h3 className="font-sans font-bold text-stone-800 text-base">Hozircha bildirishnomalar yo‘q</h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
-            Siz kuzatayotgan asarlarning yangi boblari, aksiyalar va to‘lovlar haqida shu yerda xabardor bo‘lasiz.
+            Siz kuzatayotgan kitoblarning yangi boblari, aksiyalar va to‘lovlar haqida shu yerda xabardor bo‘lasiz.
           </p>
           <Link
             href="/asarlar"
             className="inline-block px-4 py-2 rounded-xl bg-stone-900 text-white font-bold text-xs hover:bg-stone-800 transition-colors"
           >
-            Asarlarni ko‘rish
+            Kitoblarni ko‘rish
           </Link>
         </div>
       ) : (

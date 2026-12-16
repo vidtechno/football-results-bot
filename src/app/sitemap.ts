@@ -15,62 +15,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const latestContentDate = works[0]
     ? new Date(works[0].updated_at || works[0].published_at || works[0].created_at)
     : undefined;
-  const latestPlusWork = works.find((work) => work.is_plus);
-  const latestTranslationWork = works.find((work) => work.is_translation);
-  const latestPlusDate = latestPlusWork
-    ? new Date(latestPlusWork.updated_at || latestPlusWork.created_at)
-    : latestContentDate;
-  const latestTranslationDate = latestTranslationWork
-    ? new Date(latestTranslationWork.updated_at || latestTranslationWork.created_at)
-    : latestContentDate;
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: latestContentDate,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/asarlar`,
-      lastModified: latestContentDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/plus`,
-      lastModified: latestPlusDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tarjima-asarlar`,
-      lastModified: latestTranslationDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/muallif-boling`,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/janrlar`,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/mualliflar`,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
+    { url: baseUrl, lastModified: latestContentDate, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/asarlar`, lastModified: latestContentDate, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/mualliflar`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/janrlar`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/yozuvchi-bolish`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/yordam`, changeFrequency: 'monthly', priority: 0.4 },
   ];
 
   const workRoutes: MetadataRoute.Sitemap = works.map((w) => ({
     url: `${baseUrl}/asarlar/${w.slug}`,
     lastModified: new Date(w.updated_at || w.created_at),
     changeFrequency: 'weekly',
-    priority: 0.8,
+    priority: 0.9,
+    images: w.cover_url ? [w.cover_url] : undefined,
   }));
 
   const genreRoutes: MetadataRoute.Sitemap = genres.map((g) => ({
@@ -87,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/mualliflar/${a.profile.username}`,
       lastModified: a.updated_at ? new Date(a.updated_at) : undefined,
       changeFrequency: 'weekly',
-      priority: 0.7,
+      priority: 0.8,
     }));
 
   return [...staticRoutes, ...workRoutes, ...genreRoutes, ...authorRoutes];

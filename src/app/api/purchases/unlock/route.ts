@@ -17,13 +17,12 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const workId = String(body.workId || '');
-    const chapterId = body.chapterId ? String(body.chapterId) : null;
+    const chapterId: string | null = null; // whole-book purchases only
     const idempotencyKey = body.idempotencyKey ? String(body.idempotencyKey) : undefined;
-    const promoCode = body.promoCode ? String(body.promoCode).trim().toUpperCase() : null;
 
     if (!workId) {
       return NextResponse.json(
-        { success: false, error: 'Asar identifikatori ko‘rsatilmagan' },
+        { success: false, error: 'Kitob identifikatori ko‘rsatilmagan' },
         { status: 400 },
       );
     }
@@ -44,8 +43,6 @@ export async function POST(request: Request) {
       workId,
       chapterId,
       idempotencyKey,
-      undefined,
-      promoCode,
     );
 
     if (!result.success) {
@@ -65,7 +62,7 @@ export async function POST(request: Request) {
           : Promise.resolve({ data: null }),
       ]);
 
-      const workTitle = work?.title || 'Asar';
+      const workTitle = work?.title || 'Kitob';
       const isFullWork = !chapterId;
       const readingLink = isFullWork
         ? `/asarlar/${work?.slug || workId}`
@@ -80,7 +77,7 @@ export async function POST(request: Request) {
         title: 'Xaridingiz muvaffaqiyatli yakunlandi',
         body: isFullWork
           ? `«${workTitle}» kitobini to‘liq xarid qildingiz. Barcha boblar mutolaaga tayyor!`
-          : `«${workTitle}» asarining ${chapter?.chapter_number || ''}-bobi muvaffaqiyatli xarid qilindi.`,
+          : `«${workTitle}» kitobining ${chapter?.chapter_number || ''}-bobi muvaffaqiyatli xarid qilindi.`,
         linkUrl: readingLink,
         sourceType: 'purchase',
         sourceId: purchaseSourceId,
@@ -92,8 +89,8 @@ export async function POST(request: Request) {
         await createInSiteNotification({
           userId: work.author_id,
           type: 'sale_revenue',
-          title: 'Asaringizdan yangi xarid!',
-          body: `«${workTitle}» asaringiz ${isFullWork ? 'to‘liq' : 'bobi'} sotib olindi. Daromad hisobingizga tushdi.`,
+          title: 'Kitobingizdan yangi xarid!',
+          body: `«${workTitle}» kitobingiz ${isFullWork ? 'to‘liq' : 'bobi'} sotib olindi. Daromad hisobingizga tushdi.`,
           linkUrl: '/muallif',
           sourceType: 'sale',
           sourceId: purchaseSourceId,

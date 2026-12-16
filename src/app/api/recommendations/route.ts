@@ -23,8 +23,6 @@ export async function GET(request: Request) {
         full_work_price,
         age_rating,
         completion_status,
-        is_translation,
-        is_plus,
         original_author_name,
         credited_author_name,
         average_rating,
@@ -140,7 +138,7 @@ export async function GET(request: Request) {
       // Check author follow
       if (w.author_id && followedAuthorIds.has(w.author_id)) {
         score += 35;
-        primaryReason = `Kuzatayotgan muallifingiz (${w.author?.pen_name}) asari`;
+        primaryReason = `Kuzatayotgan muallifingiz (${w.author?.pen_name}) kitobi`;
       }
 
       // Check genre preferences match

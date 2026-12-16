@@ -184,7 +184,7 @@ export function CabinetGenrePreferences() {
             Sevimli adabiy janrlar
           </h2>
           <p className="text-xs text-stone-500">
-            Sizga mos asarlarni tavsiya qilishimiz uchun kamida 3 ta, ko‘pi bilan 5 ta janr tanlang
+            Sizga mos kitoblarni tavsiya qilishimiz uchun kamida 3 ta, ko‘pi bilan 5 ta janr tanlang
           </p>
         </div>
       </div>

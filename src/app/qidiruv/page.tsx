@@ -9,7 +9,7 @@ import { CataloguePagination } from '@/components/catalogue/CataloguePagination'
 export const revalidate = 15;
 
 export const metadata: Metadata = {
-  title: 'Asarlarni qidirish',
+  title: 'Kitoblarni qidirish',
   description: 'Kitoblar, serial hikoyalar, qissalar va sevimli mualliflaringizni nomi, janri yoki kalit so‘zlar bo‘yicha tez qidiring.',
   alternates: {
     canonical: '/qidiruv',
@@ -73,10 +73,10 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
       {/* Header */}
       <div className="space-y-2 text-center max-w-xl mx-auto pt-2 sm:pt-4">
         <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight">
-          Asarlarni qidirish
+          Kitoblarni qidirish
         </h1>
         <p className="text-xs sm:text-sm text-[#78716C] font-medium">
-          Minglab kitoblar, yangilanuvchi davomli hikoyalar va sara asarlar orasidan qidiring
+          Minglab kitoblar, yangilanuvchi davomli hikoyalar va sara kitoblar orasidan qidiring
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
             name="q"
             defaultValue={query}
             autoFocus
-            placeholder="Asar nomi, muallif ismi, janr yoki mavzu..."
+            placeholder="Kitob nomi, muallif ismi, janr yoki mavzu..."
             className="w-full pl-12 pr-28 py-3.5 sm:py-4 rounded-3xl bg-white border-2 border-[#EAE5DD] focus:border-[#B45309] focus:ring-4 focus:ring-amber-500/15 outline-hidden text-sm sm:text-base text-stone-900 placeholder-stone-400 shadow-sm transition-all"
           />
           {genreSlug && <input type="hidden" name="genre" value={genreSlug} />}
@@ -172,7 +172,7 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
           {/* Results count indicator */}
           <div className="text-stone-500 font-semibold text-xs">
             {totalCount > 0 ? (
-              <span>Topildi: <strong className="text-stone-900">{totalCount}</strong> ta asar</span>
+              <span>Topildi: <strong className="text-stone-900">{totalCount}</strong> ta kitob</span>
             ) : (
               <span>Natijalar</span>
             )}
@@ -214,17 +214,17 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
       {works.length === 0 ? (
         <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
           <Search className="w-10 h-10 text-stone-300 mx-auto" />
-          <h3 className="font-sans font-bold text-stone-800 text-base">Hech qanday asar topilmadi</h3>
+          <h3 className="font-sans font-bold text-stone-800 text-base">Hech qanday kitob topilmadi</h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
             {query
-              ? `"${query}" so‘rovi bo‘yicha asar topilmadi. So‘zni to‘g‘ri yozganingizni tekshiring yoki janrlar bo‘yicha qidiring.`
-              : 'Qidirish uchun yuqoridagi maydonga asar yoki muallif nomini kiriting.'}
+              ? `"${query}" so‘rovi bo‘yicha kitob topilmadi. So‘zni to‘g‘ri yozganingizni tekshiring yoki janrlar bo‘yicha qidiring.`
+              : 'Qidirish uchun yuqoridagi maydonga kitob yoki muallif nomini kiriting.'}
           </p>
           <Link
             href="/asarlar"
             className="inline-block px-4 py-2 rounded-xl bg-stone-900 text-white font-bold text-xs hover:bg-stone-800 transition-colors"
           >
-            Barcha asarlarni ko‘rish
+            Barcha kitoblarni ko‘rish
           </Link>
         </div>
       ) : (

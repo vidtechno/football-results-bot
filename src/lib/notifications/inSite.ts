@@ -65,140 +65,82 @@ export async function createInSiteNotification(payload: InSiteNotificationPayloa
 }
 
 /**
- * Dispatches notifications to all followers of a work and its author when a chapter is published.
- * Excludes author, drafts, and prevents duplicate alerts via source deduplication.
+ * Yangi bob(lar) e’lon qilinganda xabar beradi.
+ *
+ * Kimga: shu kitobni o‘qishni boshlaganlar (reading_progress), sotib olganlar va
+ * kitobni kuzatayotganlar — muallifning o‘zidan tashqari. Bir vaqtda bir nechta bob
+ * tasdiqlansa, har bir kitobxonga bitta umumlashgan xabar boradi.
  */
-export async function dispatchNewChapterPublicationNotifications(chapterId: string): Promise<number> {
+export async function dispatchNewChapterPublicationNotifications(chapterIdOrIds: string | string[]): Promise<number> {
   try {
+    const ids = Array.from(new Set(Array.isArray(chapterIdOrIds) ? chapterIdOrIds : [chapterIdOrIds])).filter(Boolean);
+    if (!ids.length) return 0;
     const admin = createAdminClient();
 
-    // 1. Fetch chapter details
-    const { data: chapter, error: chapErr } = await admin
+    const { data: chapters } = await admin
       .from('chapters')
       .select('id, work_id, chapter_number, title, slug, status')
-      .eq('id', chapterId)
-      .single();
+      .in('id', ids)
+      .eq('status', 'published')
+      .order('chapter_number', { ascending: true });
+    if (!chapters || chapters.length === 0) return 0;
 
-    if (chapErr || !chapter || chapter.status !== 'published') {
-      // Never send notifications for drafts or scheduled chapters
-      return 0;
-    }
+    let total = 0;
+    const byWork = new Map<string, typeof chapters>();
+    for (const c of chapters) byWork.set(c.work_id, [...(byWork.get(c.work_id) || []), c]);
 
-    // 2. Fetch work details
-    const { data: work, error: workErr } = await admin
-      .from('works')
-      .select(`
-        id, title, slug, author_id, status, credited_author_name,
-        author:author_profiles(user_id, pen_name)
-      `)
-      .eq('id', chapter.work_id)
-      .single();
+    for (const [workId, list] of byWork) {
+      const { data: work } = await admin
+        .from('works')
+        .select('id, title, slug, author_id, status, is_archived, credited_author_name, author:author_profiles(pen_name)')
+        .eq('id', workId)
+        .maybeSingle();
+      if (!work || work.status !== 'published' || work.is_archived) continue;
 
-    if (workErr || !work || work.status !== 'published') {
-      return 0;
-    }
+      const [readersRes, buyersRes, followsRes] = await Promise.all([
+        admin.from('reading_progress').select('user_id').eq('work_id', workId).limit(20000),
+        admin.from('purchases').select('buyer_id').eq('work_id', workId).in('status', ['active', 'completed', 'paid']).limit(20000),
+        admin.from('work_follows').select('user_id').eq('work_id', workId).limit(20000),
+      ]);
+      const recipients = new Set<string>();
+      for (const r of readersRes.data || []) if (r.user_id) recipients.add(r.user_id);
+      for (const r of buyersRes.data || []) if ((r as any).buyer_id) recipients.add((r as any).buyer_id);
+      for (const r of followsRes.data || []) if (r.user_id) recipients.add(r.user_id);
+      recipients.delete(work.author_id);
+      if (recipients.size === 0) continue;
 
-    const authorUserId = work.author_id;
-    const authorPenName = work.credited_author_name || (work.author as any)?.pen_name || 'Muallif';
+      const authorName = work.credited_author_name || (work.author as any)?.pen_name || 'Yozuvchi';
+      const first = list[0];
+      const title = list.length === 1 ? `Yangi bob: «${work.title}»` : `«${work.title}»: ${list.length} ta yangi bob`;
+      const body =
+        list.length === 1
+          ? `${authorName} ${first.chapter_number}-bobni chiqardi: «${first.title}». O‘qishni davom ettiring!`
+          : `${authorName} ${first.chapter_number}–${list[list.length - 1].chapter_number}-boblarni chiqardi. O‘qishni davom ettiring!`;
+      const linkUrl = `/asarlar/${work.slug}/${first.slug}`;
+      const sourceId = list.map((c) => c.id).join(',');
 
-    // 3. Concurrently fetch followers of work and followers of author
-    const [workFollowsRes, authorFollowsRes] = await Promise.all([
-      admin.from('work_follows').select('user_id').eq('work_id', work.id),
-      work.credited_author_name
-        ? Promise.resolve({ data: [] })
-        : admin.from('author_follows').select('user_id').eq('author_id', authorUserId),
-    ]);
-
-    const recipientIds = new Set<string>();
-
-    (workFollowsRes.data || []).forEach((f: any) => {
-      if (f.user_id && f.user_id !== authorUserId) {
-        recipientIds.add(f.user_id);
-      }
-    });
-
-    (authorFollowsRes.data || []).forEach((f: any) => {
-      if (f.user_id && f.user_id !== authorUserId) {
-        recipientIds.add(f.user_id);
-      }
-    });
-
-    if (recipientIds.size === 0) return 0;
-
-    const linkUrl = `/asarlar/${work.slug}/${chapter.slug}`;
-    const title = `Yangi bob: «${work.title}»`;
-    const body = `${authorPenName} «${work.title}» asarining yangi ${chapter.chapter_number}-bobi («${chapter.title}»)ni nashr qildi!`;
-
-    const recipients = Array.from(recipientIds);
-    let insertedCount = 0;
-
-    // Batch insert in chunks of 50 to prevent oversized request payloads
-    const chunkSize = 50;
-    for (let i = 0; i < recipients.length; i += chunkSize) {
-      const chunk = recipients.slice(i, i + chunkSize);
-      const rows = chunk.map((uId) => ({
-        user_id: uId,
-        type: 'new_chapter',
-        title,
-        body,
-        link_url: linkUrl,
-        source_type: 'chapter',
-        source_id: chapter.id,
-        data: { workId: work.id, chapterId: chapter.id },
-        is_read: false,
-      }));
-
-      const { error: insertErr } = await admin.from('in_site_notifications').insert(rows);
-      if (!insertErr) {
-        insertedCount += rows.length;
+      const all = Array.from(recipients);
+      for (let i = 0; i < all.length; i += 200) {
+        const rows = all.slice(i, i + 200).map((userId) => ({
+          user_id: userId,
+          type: 'new_chapter',
+          title,
+          body,
+          link_url: linkUrl,
+          source_type: 'chapter',
+          source_id: sourceId.slice(0, 500),
+          data: { workId, chapterIds: list.map((c) => c.id) },
+          is_read: false,
+        }));
+        const { error } = await admin.from('in_site_notifications').insert(rows);
+        if (!error) total += rows.length;
+        else console.warn('new chapter notification insert failed:', error.message);
       }
     }
-
-    return insertedCount;
+    return total;
   } catch (err: any) {
     console.warn('Exception in dispatchNewChapterPublicationNotifications:', err?.message || err);
     return 0;
-  }
-}
-
-/**
- * Dispatches notifications to all followers of an author when a new work is published.
- */
-export async function notifyAuthorFollowers(
-  authorUserId: string,
-  authorPenName: string,
-  workTitle: string,
-  workUrl: string,
-  workId?: string
-): Promise<void> {
-  try {
-    const admin = createAdminClient();
-    const { data: followers } = await admin
-      .from('author_follows')
-      .select('user_id')
-      .eq('author_id', authorUserId);
-
-    if (!followers || followers.length === 0) return;
-
-    const rows = followers
-      .filter((f: any) => f.user_id && f.user_id !== authorUserId)
-      .map((f: any) => ({
-        user_id: f.user_id,
-        type: 'new_work',
-        title: `Yangi asar: ${authorPenName}`,
-        body: `${authorPenName} yangi asar boshladi: «${workTitle}»`,
-        link_url: workUrl,
-        source_type: 'work',
-        source_id: workId || null,
-        data: { authorUserId, workId: workId || null },
-        is_read: false,
-      }));
-
-    if (rows.length > 0) {
-      await admin.from('in_site_notifications').insert(rows);
-    }
-  } catch (err: any) {
-    console.warn('Failed to notify author followers:', err?.message);
   }
 }
 
@@ -230,9 +172,7 @@ export async function dispatchWorkCompletionNotifications(workId: string): Promi
     // 2. Concurrently fetch followers and readers
     const [workFollowsRes, authorFollowsRes, libraryItemsRes] = await Promise.all([
       admin.from('work_follows').select('user_id').eq('work_id', work.id),
-      work.credited_author_name
-        ? Promise.resolve({ data: [] })
-        : admin.from('author_follows').select('user_id').eq('author_id', authorUserId),
+      admin.from('reading_progress').select('user_id').eq('work_id', work.id),
       admin.from('library_items').select('user_id').eq('work_id', work.id),
     ]);
 
@@ -253,8 +193,8 @@ export async function dispatchWorkCompletionNotifications(workId: string): Promi
     if (recipientIds.size === 0) return 0;
 
     const linkUrl = `/asarlar/${work.slug}`;
-    const title = `Asar yakunlandi: «${work.title}»`;
-    const body = `${authorPenName} «${work.title}» asarini to‘liq yakunladi. Endi asarni boshidan oxirigacha mutolaa qilishingiz mumkin!`;
+    const title = `Kitob yakunlandi: «${work.title}»`;
+    const body = `${authorPenName} «${work.title}» kitobini to‘liq yakunladi. Endi kitobni boshidan oxirigacha mutolaa qilishingiz mumkin!`;
 
     const recipients = Array.from(recipientIds);
     let insertedCount = 0;

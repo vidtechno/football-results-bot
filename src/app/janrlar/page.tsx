@@ -18,7 +18,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Janrlar katalogi',
   description:
-    'O‘zbek adabiyoti va jahon asarlari janrlar bo‘yicha: Roman, Qissa, Detektiv, Fantastika, Tarixiy, Biznes va boshqalar.',
+    'O‘zbek adabiyoti va jahon kitoblari janrlar bo‘yicha: Roman, Qissa, Detektiv, Fantastika, Tarixiy, Biznes va boshqalar.',
   alternates: {
     canonical: '/janrlar',
   },
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     type: 'website',
     title: 'Kitob va hikoyalar janrlari',
     description:
-      'Romantika, drama, detektiv, fantastika, biznes, IT, psixologiya va boshqa janrlardagi o‘zbekcha asarlar.',
+      'Romantika, drama, detektiv, fantastika, biznes, IT, psixologiya va boshqa janrlardagi o‘zbekcha kitoblar.',
     url: '/janrlar',
     siteName: 'Manbora',
     locale: 'uz_UZ',
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Kitob va hikoyalar janrlari',
-    description: 'Manbora’dagi asarlarni janr bo‘yicha toping.',
+    description: 'Manbora’dagi kitoblarni janr bo‘yicha toping.',
     images: ['/opengraph-image'],
   },
 };
@@ -81,7 +81,7 @@ export default async function JanrlarPage() {
             <span>O‘zingizga mos mutolaani toping</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#78716C] font-medium">
-            Badiiy asarlardan biznes va texnologiyagacha — barcha janrlar tushunarli yo‘nalishlarga
+            Badiiy kitoblardan biznes va texnologiyagacha — barcha janrlar tushunarli yo‘nalishlarga
             ajratilgan.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default async function JanrlarPage() {
                             <Tag className="h-4 w-4" />
                           </div>
                           <span className="rounded-full bg-stone-100 px-2 py-1 text-[10px] font-bold text-stone-500">
-                            {genre.works_count} ta asar
+                            {genre.works_count} ta kitob
                           </span>
                         </div>
                         <div className="mt-3 flex items-end justify-between gap-3">

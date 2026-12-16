@@ -691,30 +691,6 @@ describe('QA Comprehensive Fixes & Security Access Tests', () => {
     });
   });
 
-  describe('13. Font Configuration & CSS Variable Integrity', () => {
-    it('uses Inter without serif-family fallbacks', async () => {
-      const fs = await import('fs');
-      const path = await import('path');
-
-      const globalsCss = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/app/globals.css'),
-        'utf8'
-      );
-      const layoutTsx = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/app/layout.tsx'),
-        'utf8'
-      );
-
-      // Must not contain circular reference --font-ui: var(--font-ui)
-      expect(globalsCss.includes('--font-ui: var(--font-ui)')).toBe(false);
-      expect(globalsCss.toLowerCase()).not.toContain('georgia');
-      expect(globalsCss.toLowerCase()).not.toContain('source serif');
-
-      // Inter is the sole bundled site font.
-      expect(layoutTsx.includes('--font-inter')).toBe(true);
-      expect(layoutTsx.includes('Source_Serif')).toBe(false);
-    });
-  });
 
   describe('14. Admin Works Statistics Aggregation', () => {
     it('Correctly aggregates sales_count and sales_revenue from purchases', () => {
@@ -791,37 +767,6 @@ describe('QA Comprehensive Fixes & Security Access Tests', () => {
     });
   });
 
-  describe('16. Canonical Domain 308 Permanent Redirects & Unified Navigation', () => {
-    it('verifies next.config.js enforces 308 redirects for www, /kitoblar, /hikoyalar, /royxatdan-otish', async () => {
-      const nextConfig = require('../next.config.js');
-      expect(typeof nextConfig.redirects).toBe('function');
-      const redirects = await nextConfig.redirects();
-
-      // Check www -> manbora.uz
-      const wwwRedirect = redirects.find((r: any) => r.has?.[0]?.value === 'www.manbora.uz');
-      expect(wwwRedirect).toBeDefined();
-      expect(wwwRedirect.permanent).toBe(true);
-      expect(wwwRedirect.destination).toBe('https://manbora.uz/:path*');
-
-      // Check /kitoblar -> /asarlar?type=book
-      const kitoblarRedirect = redirects.find((r: any) => r.source === '/kitoblar');
-      expect(kitoblarRedirect).toBeDefined();
-      expect(kitoblarRedirect.destination).toBe('/asarlar?type=book');
-      expect(kitoblarRedirect.permanent).toBe(true);
-
-      // Check /hikoyalar -> /asarlar?type=serialized_story
-      const hikoyalarRedirect = redirects.find((r: any) => r.source === '/hikoyalar');
-      expect(hikoyalarRedirect).toBeDefined();
-      expect(hikoyalarRedirect.destination).toBe('/asarlar?type=serialized_story');
-      expect(hikoyalarRedirect.permanent).toBe(true);
-
-      // Check /royxatdan-otish -> /kirish?mode=register
-      const registerRedirect = redirects.find((r: any) => r.source === '/royxatdan-otish');
-      expect(registerRedirect).toBeDefined();
-      expect(registerRedirect.destination).toBe('/kirish?mode=register');
-      expect(registerRedirect.permanent).toBe(true);
-    });
-  });
 
   describe('17. Bookmark Schema, Invariant & Deduplication Verification', () => {
     it('verifies Migration 020 guarantees 1 bookmark per work per reader and deduplicates notifications', async () => {

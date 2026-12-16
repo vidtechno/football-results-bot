@@ -40,8 +40,3 @@ describe('Approved chapter preview persistence', () => {
   );
 });
 
-it('uses the current profile name while preserving original translated attribution', () => {
-  const author = { pen_name: 'Anorboyev Diyorbek', profile: { display_name: 'Manbora jamoasi' } };
-  expect(getPublicWorkAuthorName({ author })).toBe('Manbora jamoasi');
-  expect(getPublicWorkAuthorName({ author, is_translation: true, original_author_name: 'Claude Hopkins' })).toBe('Claude Hopkins');
-});

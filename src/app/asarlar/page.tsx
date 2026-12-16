@@ -10,9 +10,10 @@ import { CataloguePagination } from '@/components/catalogue/CataloguePagination'
 export const revalidate = 30;
 
 export const metadata: Metadata = {
-  title: 'Barcha asarlar katalogi',
+  title: 'Kitoblar — o‘zbek kitoblarini onlayn o‘qish',
   description:
-    'O‘zbek adabiyotining sara kitoblari, davomli hikoyalari va qissalari katalogi. Bepul va pullik elektron asarlar mutolaasi.',
+    'O‘zbek tilidagi kitoblar, romanlar, hikoyalar va qissalar katalogi. Bepul kitoblarni onlayn o‘qing yoki yozuvchidan elektron kitob sotib oling.',
+  keywords: ['o‘zbek kitoblari', 'kitoblar onlayn', 'bepul kitoblar', 'elektron kitob', 'roman o‘qish', 'hikoyalar', 'o‘zbekcha kitoblar'],
   alternates: {
     canonical: 'https://manbora.uz/asarlar',
   },
@@ -104,7 +105,7 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
       <div className="space-y-1">
         <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight flex items-center gap-2.5">
           <Compass className="w-7 h-7 text-amber-600" />
-          <span>Asarlar katalogi</span>
+          <span>Kitoblar katalogi</span>
         </h1>
         <p className="text-xs sm:text-sm text-[#78716C] font-medium">
           O‘zbek adabiyotining sara kitoblari, qissalari va davomli hikoyalari
@@ -178,13 +179,13 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
             { id: 'kitobxonlar_sevgan', label: '❤️ Kitobxonlar sevgan' },
             { id: 'yangi_boshlangan', label: '✨ Yangi boshlangan' },
             { id: 'yaqinda_yangilangan', label: '⚡ Yaqinda yangilangan' },
-            { id: 'tugallangan', label: '🏁 Tugallangan asarlar' },
+            { id: 'tugallangan', label: '🏁 Tugallangan kitoblar' },
             { id: '15_daqiqa', label: '⏱️ 15 daqiqalik hikoyalar' },
             { id: 'bepul', label: '🎁 Bepul o‘qish' },
             { id: 'muharrir_tanlovi', label: '⭐ Muharrir tanlovi' },
             { id: 'yangi_mualliflar', label: '✍️ Yangi mualliflar' },
             { id: 'eng_kop_muhokama', label: '💬 Eng ko‘p muhokama' },
-            { id: 'top_haftalik', label: '🏆 Haftaning top asarlari' },
+            { id: 'top_haftalik', label: '🏆 Haftaning top kitoblari' },
           ].map((col) => {
             const isActive = col.id === collectionFilter || (!col.id && !collectionFilter);
             return (
@@ -219,7 +220,7 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
               type="text"
               name="q"
               defaultValue={query}
-              placeholder="Asar nomi, muallif yoki kalit so‘z..."
+              placeholder="Kitob nomi, muallif yoki kalit so‘z..."
               className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE5DD] focus:bg-white focus:border-[#B45309] focus:ring-2 focus:ring-[#FEF3C7] outline-hidden text-xs sm:text-sm text-[#1C1917] placeholder-[#A8A29E] transition-all"
             />
             {genreSlug && <input type="hidden" name="genre" value={genreSlug} />}
@@ -346,9 +347,9 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
       {works.length === 0 ? (
         <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
           <BookOpen className="w-10 h-10 text-stone-300 mx-auto" />
-          <h3 className="font-sans font-bold text-stone-800 text-base">Asarlar topilmadi</h3>
+          <h3 className="font-sans font-bold text-stone-800 text-base">Kitoblar topilmadi</h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
-            Qidiruv so‘rovi yoki tanlangan filtrlar bo‘yicha asar topilmadi. Boshqa filtrlarni sinab
+            Qidiruv so‘rovi yoki tanlangan filtrlar bo‘yicha kitob topilmadi. Boshqa filtrlarni sinab
             ko‘ring.
           </p>
           <Link

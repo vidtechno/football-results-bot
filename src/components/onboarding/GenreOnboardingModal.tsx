@@ -128,7 +128,7 @@ export function GenreOnboardingModal() {
           </h2>
 
           <p className="text-xs sm:text-sm text-stone-600 font-medium max-w-md mx-auto">
-            Sizga mos sara asarlarni tavsiya qilishimiz uchun 3–5 ta sevimli janringizni tanlang.
+            Sizga mos sara kitoblarni tavsiya qilishimiz uchun 3–5 ta sevimli janringizni tanlang.
           </p>
         </div>
 

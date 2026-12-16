@@ -1,6 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { evaluateCanonicalChapterAccess, type ChapterAccessReason, type ChapterAccessStatus } from '@/lib/security/access';
-import { hasActivePlus } from '@/lib/plus/access';
 import type { Work, Chapter } from '@/lib/types/platform';
 import { requestCache } from './shared';
 
@@ -156,16 +155,15 @@ export async function getChapterForReading(
   let savedProgress: ChapterReadingData['savedProgress'] = null;
   let isAuthor = false;
   let isAdmin = false;
-  let activePlus = false;
 
   if (userId) {
     isAuthor = work.author_id === userId;
-    const needsPaidAccessState = work.access_type !== 'free' || Boolean(work.is_plus);
+    const needsPaidAccessState = work.access_type !== 'free';
 
     // Parallel fetch of authenticated reader state. The already-resolved profile
     // supplies admin state, so this path does not query profiles a second time.
     // Fully free, non-Plus works never need entitlement or purchase reads.
-    const [entRes, progRes, plusAccess] = await Promise.all([
+    const [entRes, progRes] = await Promise.all([
       needsPaidAccessState
         ? supabase
             .from('entitlements')
@@ -179,9 +177,7 @@ export async function getChapterForReading(
         .eq('user_id', userId)
         .eq('work_id', work.id)
         .maybeSingle(),
-      work.is_plus ? hasActivePlus(userId, supabase) : Promise.resolve(false),
     ]);
-    activePlus = plusAccess;
 
     isAdmin = Boolean(options?.isAdmin);
 
@@ -237,9 +233,7 @@ export async function getChapterForReading(
     isAdmin,
     hasFullWorkEntitlement,
     hasChapterEntitlement: purchasedChapterIds.has(currentChapter.id),
-    workIsPlus: Boolean(work.is_plus),
     chapterNumber: Number(currentChapter.chapter_number),
-    hasPlusSubscription: activePlus,
   });
 
   // Balance is only rendered in the paywall. Avoid one database read on every
@@ -269,9 +263,7 @@ export async function getChapterForReading(
       isAdmin,
       hasFullWorkEntitlement,
       hasChapterEntitlement: purchasedChapterIds.has(ch.id),
-      workIsPlus: Boolean(work.is_plus),
       chapterNumber: Number(ch.chapter_number),
-      hasPlusSubscription: activePlus,
     });
 
     let accessReason: ChapterAccessStatus['accessReason'] = 'locked';
@@ -280,7 +272,6 @@ export async function getChapterForReading(
     else if (chEval.reason === 'admin_preview') accessReason = 'admin';
     else if (chEval.reason === 'purchased_chapter' || chEval.reason === 'purchased_full_work')
       accessReason = 'purchased';
-    else if (chEval.reason === 'plus') accessReason = 'plus';
 
     chapterAccessMap[ch.id] = {
       isFree: chEval.isFree,

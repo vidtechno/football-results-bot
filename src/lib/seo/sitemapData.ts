@@ -5,8 +5,6 @@ export interface SitemapWork {
   slug: string;
   title: string;
   cover_url: string | null;
-  is_plus: boolean | null;
-  is_translation: boolean | null;
   updated_at: string;
   created_at: string;
   published_at: string | null;
@@ -23,7 +21,7 @@ export const getAllPublishedSitemapWorks = unstable_cache(
       const { data, error } = await db
         .from('works')
         .select(
-          'slug, title, cover_url, is_plus, is_translation, updated_at, created_at, published_at',
+          'slug, title, cover_url, updated_at, created_at, published_at',
         )
         .eq('status', 'published')
         .or('is_archived.eq.false,is_archived.is.null')
@@ -31,7 +29,7 @@ export const getAllPublishedSitemapWorks = unstable_cache(
         .range(from, from + pageSize - 1);
 
       if (error) {
-        console.error('Sitemap asarlarini yuklashda xatolik:', error.message);
+        console.error('Sitemap kitoblarini yuklashda xatolik:', error.message);
         break;
       }
 

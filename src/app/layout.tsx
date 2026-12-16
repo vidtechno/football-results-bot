@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Lora } from 'next/font/google';
 import './globals.css';
 import { PublicAppShell } from '@/components/layout/PublicAppShell';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { NotificationProvider } from '@/components/providers/NotificationProvider';
 import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker';
 import { ServiceWorkerRegistration } from '@/components/providers/ServiceWorkerRegistration';
+import { SITE_KEYWORDS, ORGANIZATION_JSON_LD, SITE_URL, serializeJsonLd } from '@/lib/seo/jsonLd';
 
 const inter = Inter({
   subsets: ['latin', 'latin-ext'],
@@ -14,25 +15,24 @@ const inter = Inter({
   weight: ['400', '500', '600', '700', '800'],
 });
 
+const lora = Lora({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-display',
+  display: 'swap',
+  weight: ['500', '600', '700'],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://manbora.uz'),
   title: {
-    default: 'Manbora — O‘zbek kitob va davomli asarlar platformasi',
+    default: 'Manbora — o‘zbek kitoblarini onlayn o‘qing | Kitoblar, romanlar, hikoyalar',
     template: '%s | Manbora',
   },
   description:
-    'Manbora — zamonaviy o‘zbek kitobxonlari va mualliflari platformasi. Badiiy asarlar, hikoyalar, qissalarni onlayn o‘qing, yangi boblarni kutib oling hamda o‘z asarlaringizni nashr qiling.',
-  keywords: [
-    'manbora',
-    'kitoblar',
-    'hikoyalar',
-    'qissalar',
-    'o‘zbek adabiyoti',
-    'elektron kitoblar',
-    'mutolaa',
-    'muallif',
-    'kitobxon',
-  ],
+    'O‘zbek tilidagi kitoblar, romanlar, qissa va hikoyalarni onlayn o‘qing. Bepul va pullik kitoblar, yangi kitoblar, o‘zbek yozuvchilari — barchasi Manbora’da. O‘z kitobingizni chiqarib daromad qiling.',
+  keywords: SITE_KEYWORDS,
+  applicationName: 'Manbora',
+  category: 'books',
   authors: [{ name: 'Manbora Jamoasi', url: 'https://manbora.uz' }],
   creator: 'Manbora',
   publisher: 'Manbora',
@@ -58,9 +58,9 @@ export const metadata: Metadata = {
     locale: 'uz_UZ',
     url: 'https://manbora.uz',
     siteName: 'Manbora',
-    title: 'Manbora — O‘zbek kitob va davomli asarlar platformasi',
+    title: 'Manbora — o‘zbek kitoblarini onlayn o‘qing',
     description:
-      'Kitoblarni onlayn o‘qing, sevimli mualliflaringizni qo‘llab-quvvatlang va o‘z asarlaringizdan daromad toping.',
+      'Kitoblarni onlayn o‘qing, sevimli mualliflaringizni qo‘llab-quvvatlang va o‘z kitoblaringizdan daromad toping.',
     images: [
       {
         url: '/opengraph-image',
@@ -72,21 +72,49 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Manbora — O‘zbek kitob va davomli asarlar platformasi',
+    title: 'Manbora — o‘zbek kitoblarini onlayn o‘qing',
     description:
-      'Kitoblarni onlayn o‘qing, sevimli mualliflaringizni qo‘llab-quvvatlang va o‘z asarlaringizdan daromad toping.',
+      'Kitoblarni onlayn o‘qing, sevimli mualliflaringizni qo‘llab-quvvatlang va o‘z kitoblaringizdan daromad toping.',
     images: ['/opengraph-image'],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
   manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz" className={inter.variable}>
+    <html lang="uz" className={`${inter.variable} ${lora.variable}`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd({
+              '@context': 'https://schema.org',
+              '@graph': [
+                ORGANIZATION_JSON_LD,
+                {
+                  '@type': 'WebSite',
+                  '@id': `${SITE_URL}/#website`,
+                  name: 'Manbora',
+                  alternateName: ['Manbora.uz', 'Manbora kitoblar'],
+                  url: SITE_URL,
+                  inLanguage: 'uz',
+                  publisher: { '@id': `${SITE_URL}/#organization` },
+                  potentialAction: {
+                    '@type': 'SearchAction',
+                    target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/qidiruv?q={search_term_string}` },
+                    'query-input': 'required name=search_term_string',
+                  },
+                },
+              ],
+            }),
+          }}
+        />
+      </head>
       <body className="bg-background text-stone-900 min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-950">
         <AuthProvider>
           <NotificationProvider>

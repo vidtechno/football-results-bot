@@ -47,7 +47,7 @@ export default function NotFound() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-stone-50 text-[#1C1917] border border-[#EAE5DD] text-sm font-bold shadow-xs transition-colors"
           >
             <BookOpen className="w-4 h-4 text-[#B45309]" />
-            <span>Asarlarni ko‘rish</span>
+            <span>Kitoblarni ko‘rish</span>
           </Link>
         </div>
       </div>

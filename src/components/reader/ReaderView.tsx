@@ -36,8 +36,7 @@ import { ChapterCommentsSection } from './ChapterCommentsSection';
 import { trackAnalytics } from '@/lib/analytics/client';
 import { CompletionCard } from './CompletionCard';
 import { getPublicWorkAuthorName } from '@/lib/utils/workAttribution';
-import { PlusBadge } from '@/components/plus/PlusBadge';
-import { isWorkFullyFree } from '@/lib/plus/rules';
+import { isWorkFullyFree } from '@/lib/utils/workAccess';
 
 interface ReaderViewProps {
   work: Work;
@@ -856,7 +855,6 @@ export function ReaderView({
           >
             <ArrowLeft className="w-4 h-4 flex-shrink-0" />
             <span className="truncate max-w-[180px] sm:max-w-xs">{work.title}</span>
-            {work.is_plus && <PlusBadge className="hidden sm:inline-flex" />}
           </Link>
 
           {/* Reader Controls */}
@@ -1321,12 +1319,7 @@ export function ReaderView({
                             <CheckCircle2 className="w-3 h-3" />
                             <span>Sotib olingan</span>
                           </span>
-                        ) : access?.accessReason === 'plus' ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>Plus</span>
-                          </span>
-                        ) : isWorkFullyFree(work) || access?.isFree || (!work.is_plus && chap.is_free) ? (
+                        ) : isWorkFullyFree(work) || access?.isFree || chap.is_free ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                             <Unlock className="w-3 h-3" />
                             <span>Bepul</span>
@@ -1334,7 +1327,7 @@ export function ReaderView({
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
                             <Lock className="w-3 h-3" />
-                            <span>{formatUZS(chap.price)}</span>
+                            <span>Pullik</span>
                           </span>
                         )}
                       </div>
@@ -1350,7 +1343,7 @@ export function ReaderView({
                 className="w-full py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-bold text-xs flex items-center justify-center gap-2"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Asar sahifasiga qaytish</span>
+                <span>Kitob sahifasiga qaytish</span>
               </Link>
             </div>
           </div>
@@ -1366,7 +1359,7 @@ export function ReaderView({
           <div className="mb-8 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-200 text-xs font-semibold flex items-center gap-3 shadow-xs">
             <PenTool className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
             <div>
-              <span className="font-bold">Muallif ko‘rigi rejimi:</span> Siz ushbu asarning
+              <span className="font-bold">Muallif ko‘rigi rejimi:</span> Siz ushbu kitobning
               muallifisiz. Bob matni mualliflik huquqingiz asosida ko‘rsatilmoqda.
             </div>
           </div>
@@ -1487,7 +1480,6 @@ export function ReaderView({
             isFullWork={isPaidFullWork}
             workTitle={work.title}
             currentPath={`/asarlar/${work.slug}/${currentChapter.slug}`}
-            isPlus={Boolean(work.is_plus)}
           />
         )}
 

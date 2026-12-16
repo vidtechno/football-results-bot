@@ -12,7 +12,6 @@ import {
   Bookmark,
   ChevronRight,
   Clock,
-  Languages,
 } from 'lucide-react';
 import { getWorkBySlug, getWorkMetadataBySlug } from '@/lib/db/queries';
 import { getCurrentProfile, createServerClient } from '@/lib/supabase/server';
@@ -24,8 +23,7 @@ import { getPublicWorkAuthorName, getPublicWorkAuthorUsername } from '@/lib/util
 import { WorkAnalyticsTracker } from '@/components/analytics/WorkAnalyticsTracker';
 import { PublicWorkStats } from '@/components/analytics/PublicWorkStats';
 import { getWorkChaptersAccessMap } from '@/lib/security/access';
-import { PlusBadge } from '@/components/plus/PlusBadge';
-import { seoDescription, serializeJsonLd } from '@/lib/seo/jsonLd';
+import { seoDescription, serializeJsonLd, workKeywords, SITE_URL } from '@/lib/seo/jsonLd';
 
 export const revalidate = 30;
 
@@ -39,17 +37,20 @@ export async function generateMetadata({ params: paramsPromise }: WorkDetailPage
   const params = await paramsPromise;
   const { work } = await getWorkMetadataBySlug(params.slug);
   if (!work || work.status === 'archived') {
-    return { title: 'Asar topilmadi' };
+    return { title: 'Kitob topilmadi' };
   }
 
   const authorName = work.authorName;
   const canonicalPath = `/asarlar/${work.slug}`;
+  const kind = work.type === 'serialized_story' ? 'hikoya' : 'kitob';
+  const priceNote = work.access_type === 'free' ? 'bepul' : 'onlayn';
   const description = seoDescription(
-    work.description,
-    `«${work.title}» asari. Muallif: ${authorName}. O‘zbek tilida Manbora platformasida o‘qing.`,
+    `«${work.title}» — ${authorName} ${kind}i. ${work.description || ''}`,
+    `«${work.title}» — ${authorName}. ${kind[0].toUpperCase()}${kind.slice(1)}ni Manbora’da ${priceNote} o‘qing.`,
   );
-  const completeTitle = `${work.title} — ${authorName}`;
-  const title = completeTitle.length <= 68 ? completeTitle : work.title;
+  const fullTitle = `${work.title} — ${authorName} | ${priceNote === 'bepul' ? 'Bepul o‘qish' : 'Onlayn o‘qish'}`;
+  const shortTitle = `${work.title} — ${authorName}`;
+  const title = fullTitle.length <= 65 ? fullTitle : shortTitle.length <= 65 ? shortTitle : work.title;
   const image = work.cover_url
     ? [{ url: work.cover_url, alt: `${work.title} — ${authorName} kitob muqovasi` }]
     : [];
@@ -64,6 +65,13 @@ export async function generateMetadata({ params: paramsPromise }: WorkDetailPage
       },
     ],
     category: work.genres[0]?.name,
+    keywords: workKeywords({
+      title: work.title,
+      authorName,
+      genres: work.genres.map((g: { name: string }) => g.name),
+      isFree: work.access_type === 'free',
+      kind,
+    }),
     alternates: {
       canonical: canonicalPath,
     },
@@ -117,18 +125,12 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
         authorId: work.author_id,
         workAccessType: work.access_type,
         fullWorkPrice: Number(work.full_work_price || 0),
-        workIsPlus: Boolean(work.is_plus),
         isAdmin: Boolean(profile.is_admin),
       })
     : Promise.resolve(publicWork.chapterAccessMap);
 
-  const isFree = work.access_type === 'free' && !work.is_plus;
-  const isPaidFullWork =
-    (work.access_type as string) === 'paid_full_work' ||
-    (work.access_type as string) === 'paid_book' ||
-    ((work.access_type as string) !== 'paid_by_chapter' &&
-      work.access_type !== 'free' &&
-      Number(work.full_work_price || 0) > 0);
+  const isFree = work.access_type === 'free';
+  const isPaidFullWork = !isFree;
 
   const authorName = getPublicWorkAuthorName(work);
   const authorUsername = getPublicWorkAuthorUsername(work);
@@ -155,6 +157,14 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
     accessPromise,
     followPromise,
   ]);
+  if (work.is_archived) {
+    const canSeeArchived =
+      Boolean(profile) &&
+      (profile!.id === work.author_id ||
+        Boolean(profile!.is_admin) ||
+        Object.values(chapterAccessMap).some((entry) => entry?.isPurchased));
+    if (!canSeeArchived) notFound();
+  }
   const followerCount = count || 0;
   const initialIsFollowing = Boolean(followCheck.data);
   // Check if first chapter is unlocked (which indicates active purchase entitlement or author access)
@@ -164,7 +174,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
   const workSchemaType = work.type === 'serialized_story' ? 'ShortStory' : 'Book';
   const genreNames = (work.genres || []).map((genre) => genre.name).filter(Boolean);
   const paidOffer =
-    !isFree && !work.is_plus && Number(work.full_work_price || 0) > 0
+    !isFree && Number(work.full_work_price || 0) > 0
       ? {
           '@type': 'Offer',
           url: workUrl,
@@ -194,7 +204,10 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
           '@type': 'Person',
           name: authorName,
           url: authorUrl,
+          ...(authorUrl ? { '@id': `${authorUrl}#person` } : {}),
         },
+        keywords: genreNames.join(', ') || undefined,
+        bookFormat: work.type === 'serialized_story' ? undefined : 'https://schema.org/EBook',
         publisher: {
           '@type': 'Organization',
           '@id': 'https://manbora.uz/#organization',
@@ -215,19 +228,6 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
                 worstRating: 1,
               }
             : undefined,
-        translationOfWork:
-          work.is_translation && work.original_title
-            ? {
-                '@type': 'CreativeWork',
-                name: work.original_title,
-                author: work.original_author_name
-                  ? { '@type': 'Person', name: work.original_author_name }
-                  : undefined,
-              }
-            : undefined,
-        translator: work.translator_name
-          ? { '@type': 'Person', name: work.translator_name }
-          : undefined,
         hasPart: chapters.map((chapter) => ({
           '@type': 'Chapter',
           name: chapter.title,
@@ -243,10 +243,8 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
           {
             '@type': 'ListItem',
             position: 2,
-            name: work.is_translation ? 'Tarjima asarlar' : 'Asarlar',
-            item: work.is_translation
-              ? 'https://manbora.uz/tarjima-asarlar'
-              : 'https://manbora.uz/asarlar',
+            name: 'Kitoblar',
+            item: `${SITE_URL}/asarlar`,
           },
           { '@type': 'ListItem', position: 3, name: work.title, item: workUrl },
         ],
@@ -264,10 +262,10 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
         <Link
-          href={work.is_translation ? '/tarjima-asarlar' : '/asarlar'}
+          href="/asarlar"
           className="hover:text-amber-900 transition-colors"
         >
-          {work.is_translation ? 'Tarjima asarlar' : 'Asarlar'}
+          Kitoblar
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
         <span className="text-stone-800 font-bold truncate">{work.title}</span>
@@ -281,7 +279,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
             {work.cover_url ? (
               <Image
                 src={work.cover_url}
-                alt={work.title}
+                alt={`${work.title} — ${authorName} kitobi muqovasi`}
                 fill
                 priority
                 sizes="(max-width: 768px) 260px, 300px"
@@ -299,12 +297,6 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
           <div className="flex-1 space-y-5 w-full">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                {work.is_plus && <PlusBadge />}
-                {work.is_translation && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-sky-50 text-sky-800 border border-sky-200">
-                    <Languages className="w-3.5 h-3.5" /> Tarjima asar
-                  </span>
-                )}
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${
                     isFree
@@ -314,9 +306,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
                 >
                   {isFree
                     ? 'Bepul mutolaa'
-                    : isPaidFullWork
-                      ? `To‘liq asar: ${formatUZS(work.full_work_price || 0)}`
-                      : 'Bobma-bob to‘lov'}
+                    : `Kitob narxi: ${formatUZS(work.full_work_price || 0)}`}
                 </span>
 
                 <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700">
@@ -335,7 +325,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
               {/* Author link */}
               <div className="flex items-center gap-2 pt-1 text-sm font-semibold text-stone-600">
                 <User className="w-4 h-4 text-stone-400" />
-                <span>{work.is_translation ? 'Original muallif:' : 'Muallif:'}</span>
+                <span>Muallif:</span>
                 {authorUsername ? (
                   <Link
                     href={`/mualliflar/${authorUsername}`}
@@ -347,34 +337,11 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
                   <span className="font-bold text-stone-900">{authorName}</span>
                 )}
               </div>
-              {work.is_translation && (
-                <div className="grid sm:grid-cols-2 gap-2 rounded-2xl border border-sky-100 bg-sky-50/60 p-4 text-xs text-stone-700">
-                  {work.original_title && (
-                    <p>
-                      <strong>Original nomi:</strong> {work.original_title}
-                    </p>
-                  )}
-                  <p>
-                    <strong>Tarjima tili:</strong> {work.source_language}dan o‘zbek tiliga
-                  </p>
-                  {work.translator_name && (
-                    <p>
-                      <strong>Tarjimon:</strong> {work.translator_name}
-                    </p>
-                  )}
-                  <p>
-                    <strong>Nashr asosi:</strong>{' '}
-                    {work.translation_rights_basis === 'licensed'
-                      ? 'Ruxsat/litsenziya asosida'
-                      : 'Public domain'}
-                  </p>
-                </div>
-              )}
             </div>
 
             {/* Description */}
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal max-w-2xl whitespace-pre-line">
-              {work.description || 'Ushbu asarga hali batafsil tavsif kiritilmagan.'}
+              {work.description || 'Ushbu kitobga hali batafsil tavsif kiritilmagan.'}
             </p>
 
             {/* Genres */}
@@ -505,14 +472,9 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
                         <Unlock className="w-3 h-3 text-emerald-700" />
                         <span>Sotib olingan</span>
                       </span>
-                    ) : access?.accessReason === 'plus' ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200/70">
-                        <Unlock className="w-3 h-3 text-amber-700" />
-                        <span>Plus orqali</span>
-                      </span>
                     ) : isFree ||
                       access?.accessReason === 'free' ||
-                      (!work.is_plus && !isPaidFullWork && ch.is_free) ? (
+                      ch.is_free ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
                         <Unlock className="w-3 h-3 text-emerald-700" />
                         <span>Bepul</span>
@@ -562,9 +524,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
             <p className="text-[11px] text-stone-500 truncate">
               {isFree
                 ? 'Bepul mutolaa'
-                : isPaidFullWork
-                  ? `To‘liq asar: ${formatUZS(work.full_work_price || 0)}`
-                  : 'Bobma-bob to‘lov'}
+                : `Kitob narxi: ${formatUZS(work.full_work_price || 0)}`}
             </p>
           </div>
           <Link

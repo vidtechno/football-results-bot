@@ -40,8 +40,6 @@ export async function GET(request: Request) {
           type,
           access_type,
           status,
-          is_translation,
-          is_plus,
           original_author_name,
           credited_author_name,
           author:author_profiles (
@@ -96,7 +94,7 @@ export async function POST(request: Request) {
     const textAnchor = body.textAnchor ? String(body.textAnchor).slice(0, 200) : null;
 
     if (!workId || !chapterId) {
-      return NextResponse.json({ success: false, error: 'Asar va bob talab qilinadi' }, { status: 400 });
+      return NextResponse.json({ success: false, error: 'Kitob va bob talab qilinadi' }, { status: 400 });
     }
 
     const adminClient = createAdminClient();

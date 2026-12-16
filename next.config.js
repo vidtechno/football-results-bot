@@ -27,11 +27,11 @@ const nextConfig = {
         destination: '/asarlar?type=serialized_story',
         permanent: true,
       },
-      {
-        source: '/royxatdan-otish',
-        destination: '/kirish?mode=register',
-        permanent: true,
-      },
+      { source: '/muallif-boling', destination: '/yozuvchi-bolish', permanent: true },
+      { source: '/tiklash', destination: '/kirish', permanent: false },
+      { source: '/plus', destination: '/', permanent: true },
+      { source: '/tarjima-asarlar', destination: '/asarlar', permanent: true },
+      { source: '/muallif/analitika', destination: '/muallif?tab=stats', permanent: false },
     ];
   },
 };

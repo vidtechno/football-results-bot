@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server';
-import { hasActivePlus } from '@/lib/plus/access';
-import { isPlusFreePreviewChapter, isWorkFullyFree } from '@/lib/plus/rules';
+import { isWorkFullyFree } from '@/lib/utils/workAccess';
+export { isWorkFullyFree };
 
 export type ChapterAccessReason =
   | 'free'
@@ -8,7 +8,6 @@ export type ChapterAccessReason =
   | 'purchased_full_work'
   | 'author'
   | 'admin_preview'
-  | 'plus'
   | 'locked';
 
 export interface ChapterAccessResult {
@@ -30,7 +29,7 @@ export interface ChapterAccessStatus {
   isPurchased: boolean;
   isLocked: boolean;
   price: number;
-  accessReason?: 'free' | 'author' | 'locked' | 'purchased' | 'admin' | 'entitled' | 'plus';
+  accessReason?: 'free' | 'author' | 'locked' | 'purchased' | 'admin' | 'entitled';
 }
 
 export interface CanonicalAccessEvaluation {
@@ -78,9 +77,6 @@ export function evaluateCanonicalChapterAccess({
   isAdmin = false,
   hasFullWorkEntitlement = false,
   hasChapterEntitlement = false,
-  workIsPlus = false,
-  chapterNumber = 0,
-  hasPlusSubscription = false,
 }: {
   workAccessType?: string | null;
   fullWorkPrice?: number | null;
@@ -93,8 +89,10 @@ export function evaluateCanonicalChapterAccess({
   isAdmin?: boolean;
   hasFullWorkEntitlement?: boolean;
   hasChapterEntitlement?: boolean;
+  /** @deprecated Plus was removed; ignored. */
   workIsPlus?: boolean;
   chapterNumber?: number;
+  /** @deprecated Plus was removed; ignored. */
   hasPlusSubscription?: boolean;
 }): CanonicalAccessEvaluation {
   // 1. Author Access (preview mode)
@@ -134,7 +132,7 @@ export function evaluateCanonicalChapterAccess({
   }
 
   // CANONICAL RULE 1: Fully free work
-  if (workAccessType === 'free' && !workIsPlus) {
+  if (workAccessType === 'free') {
     return {
       canRead: true,
       reason: 'free',
@@ -145,7 +143,8 @@ export function evaluateCanonicalChapterAccess({
     };
   }
 
-  if (chapterIsPreviewFree && !workIsPlus) {
+  // Pullik kitobda faqat “bepul namuna” (1-bob) belgisi ochadi; is_free bu yerda hisobga olinmaydi.
+  if (chapterIsPreviewFree) {
     return {
       canRead: true,
       reason: 'free',
@@ -156,16 +155,6 @@ export function evaluateCanonicalChapterAccess({
     };
   }
 
-  if (workIsPlus && chapterNumber === 1) {
-    return {
-      canRead: true,
-      reason: 'free',
-      isFree: true,
-      price: 0,
-      isLocked: false,
-      requiresWholeWork: false,
-    };
-  }
 
   // CANONICAL RULE 2: Whole-work purchase model
   const isPaidFullWork =
@@ -197,16 +186,6 @@ export function evaluateCanonicalChapterAccess({
       };
     }
 
-    if (workIsPlus && hasPlusSubscription) {
-      return {
-        canRead: true,
-        reason: 'plus',
-        isFree: false,
-        price: 0,
-        isLocked: false,
-        requiresWholeWork: false,
-      };
-    }
 
     return {
       canRead: false,
@@ -219,7 +198,7 @@ export function evaluateCanonicalChapterAccess({
   }
 
   // CANONICAL RULE 3: Chapter-by-chapter model
-  if (chapterIsFree && !workIsPlus) {
+  if (chapterIsFree) {
     return {
       canRead: true,
       reason: 'free',
@@ -252,16 +231,6 @@ export function evaluateCanonicalChapterAccess({
     };
   }
 
-  if (workIsPlus && hasPlusSubscription) {
-    return {
-      canRead: true,
-      reason: 'plus',
-      isFree: false,
-      price: 0,
-      isLocked: false,
-      requiresWholeWork: false,
-    };
-  }
 
   return {
     canRead: false,
@@ -317,8 +286,7 @@ export async function canReadChapter(
         author_id,
         status,
         access_type,
-        full_work_price,
-        is_plus
+        full_work_price
       )
     `,
     )
@@ -447,34 +415,12 @@ export async function canReadChapter(
     };
   }
 
-  if (isPlusFreePreviewChapter(work, chapter.chapter_number)) {
-    const { data: contentRec } = await supabase
-      .from('chapter_contents')
-      .select('content')
-      .eq('chapter_id', chapter.id)
-      .maybeSingle();
-    return {
-      canRead: true,
-      reason: 'free',
-      isFree: true,
-      price: 0,
-      chapterNumber: chapter.chapter_number,
-      title: chapter.title,
-      slug: chapter.slug,
-      workId: work.id,
-      workSlug: work.slug,
-      authorId,
-      content: contentRec?.content || '',
-    };
-  }
 
   // Check entitlements & purchases if authenticated
   let hasFullWorkEntitlement = false;
   let hasChapterEntitlement = false;
-  let activePlus = false;
 
   if (userId) {
-    if (work.is_plus) activePlus = await hasActivePlus(userId, supabase);
     try {
       let entQuery = supabase
         .from('entitlements')
@@ -546,9 +492,7 @@ export async function canReadChapter(
     isAdmin: false,
     hasFullWorkEntitlement,
     hasChapterEntitlement,
-    workIsPlus: Boolean(work.is_plus),
     chapterNumber: Number(chapter.chapter_number),
-    hasPlusSubscription: activePlus,
   });
 
   let content = '';
@@ -582,7 +526,7 @@ export type ChapterAccessDetail = {
   isPurchased: boolean;
   isLocked: boolean;
   price: number;
-  accessReason: 'free' | 'purchased' | 'entitled' | 'author' | 'admin' | 'plus' | 'locked';
+  accessReason: 'free' | 'purchased' | 'entitled' | 'author' | 'admin' | 'locked';
 };
 
 /**
@@ -609,7 +553,7 @@ export async function getWorkChaptersAccessMap(
 ): Promise<Record<string, ChapterAccessDetail>> {
   const map: Record<string, ChapterAccessDetail> = {};
   const isAuthor = Boolean(userId && options?.authorId && userId === options.authorId);
-  const isFreeWork = options?.workAccessType === 'free' && !options?.workIsPlus;
+  const isFreeWork = options?.workAccessType === 'free';
 
   // If work is fully free, all chapters are free immediately
   if (isFreeWork) {
@@ -646,11 +590,7 @@ export async function getWorkChaptersAccessMap(
 
   // Default guest evaluation
   chapters.forEach((ch) => {
-    const isPlusFirst = Boolean(options?.workIsPlus && Number(ch.chapter_number) === 1);
-    const isFree =
-      isPlusFirst ||
-      (!options?.workIsPlus &&
-        (isPaidFullWork ? Boolean(ch.is_preview_free) : Boolean(ch.is_free)));
+    const isFree = isPaidFullWork ? Boolean(ch.is_preview_free) : Boolean(ch.is_free) || Boolean(ch.is_preview_free);
     map[ch.id] = {
       isFree,
       isPurchased: false,
@@ -669,7 +609,6 @@ export async function getWorkChaptersAccessMap(
   }
 
   const supabase = options?.customClient || createAdminClient();
-  const activePlus = options?.workIsPlus ? await hasActivePlus(userId, supabase) : false;
 
   // Check admin status
   let isAdmin = Boolean(options?.isAdmin);
@@ -741,11 +680,10 @@ export async function getWorkChaptersAccessMap(
   ]);
 
   chapters.forEach((ch) => {
-    if (hasFullWork || purchasedChapterIds.has(ch.id) || activePlus) {
+    if (hasFullWork || purchasedChapterIds.has(ch.id)) {
       map[ch.id].isPurchased = true;
       map[ch.id].isLocked = false;
-      map[ch.id].accessReason =
-        activePlus && !hasFullWork && !purchasedChapterIds.has(ch.id) ? 'plus' : 'purchased';
+      map[ch.id].accessReason = 'purchased';
     }
   });
 

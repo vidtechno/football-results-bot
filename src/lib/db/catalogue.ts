@@ -1,3 +1,4 @@
+import { searchRelevance, rankScore } from '@/lib/ranking';
 import { createCatalogueClient } from '@/lib/supabase/catalogue';
 import type { Work } from '@/lib/types/platform';
 
@@ -22,8 +23,6 @@ export async function getPaginatedCatalogue(options?: {
   completionStatus?: 'ongoing' | 'completed';
   sortBy?: 'popular' | 'newest' | 'rating' | 'price_asc' | 'price_desc';
   collection?: string;
-  isTranslation?: boolean;
-  sourceLanguage?: string;
 }): Promise<PaginatedCatalogueResult> {
   const page = Math.max(1, Number(options?.page) || 1);
   const pageSize = options?.pageSize || 20;
@@ -69,14 +68,8 @@ export async function getPaginatedCatalogue(options?: {
       age_rating,
       completion_status,
       language,
-      is_translation,
-      is_plus,
-      original_title,
       original_author_name,
       credited_author_name,
-      source_language,
-      translator_name,
-      translation_rights_basis,
       is_archived,
       is_featured,
       total_words,
@@ -127,22 +120,16 @@ export async function getPaginatedCatalogue(options?: {
 
     if (authorIds.length > 0) {
       q = q.or(
-        `title.ilike.%${normalized}%,description.ilike.%${normalized}%,original_author_name.ilike.%${normalized}%,credited_author_name.ilike.%${normalized}%,translator_name.ilike.%${normalized}%,author_id.in.(${authorIds.join(',')})`,
+        `title.ilike.%${normalized}%,description.ilike.%${normalized}%,original_author_name.ilike.%${normalized}%,credited_author_name.ilike.%${normalized}%,author_id.in.(${authorIds.join(',')})`,
       );
     } else {
       q = q.or(
-        `title.ilike.%${normalized}%,description.ilike.%${normalized}%,original_author_name.ilike.%${normalized}%,credited_author_name.ilike.%${normalized}%,translator_name.ilike.%${normalized}%`,
+        `title.ilike.%${normalized}%,description.ilike.%${normalized}%,original_author_name.ilike.%${normalized}%,credited_author_name.ilike.%${normalized}%`,
       );
     }
   }
 
-  if (options?.isTranslation !== undefined) {
-    q = q.eq('is_translation', options.isTranslation);
-  }
 
-  if (options?.sourceLanguage) {
-    q = q.eq('source_language', options.sourceLanguage);
-  }
 
   if (options?.type) {
     q = q.eq('type', options.type);
@@ -238,8 +225,19 @@ export async function getPaginatedCatalogue(options?: {
   const totalCount = count || 0;
   const totalPages = Math.ceil(totalCount / pageSize);
 
+  let works = (data as unknown as Work[]) || [];
+  // Qidiruvda (aniq tartib tanlanmagan bo'lsa) eng mos natijalar birinchi chiqadi
+  if (options?.query && !options?.sortBy && !options?.collection) {
+    const qText = options.query;
+    works = [...works].sort((a: any, b: any) => {
+      const ra = searchRelevance(qText, { title: a.title, author: a.credited_author_name || a.author?.pen_name, description: a.description });
+      const rb = searchRelevance(qText, { title: b.title, author: b.credited_author_name || b.author?.pen_name, description: b.description });
+      return rb - ra || rankScore(b) - rankScore(a);
+    });
+  }
+
   return {
-    works: (data as unknown as Work[]) || [],
+    works,
     totalCount,
     totalPages,
     currentPage: page,

@@ -20,7 +20,7 @@ export const GENRE_GROUPS = [
   {
     id: 'formats',
     title: 'Maxsus formatlar',
-    description: 'O‘ziga xos uslub va shakldagi asarlar',
+    description: 'O‘ziga xos uslub va shakldagi kitoblar',
     slugs: ['sheriyat', 'qisqa-hikoya', 'biografiya', 'klassika', 'tarjima-asar'],
   },
 ] as const;

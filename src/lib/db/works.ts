@@ -15,7 +15,6 @@ export async function getPublishedWorks(options?: {
   completionStatus?: 'ongoing' | 'completed';
   sortBy?: 'popular' | 'newest' | 'rating' | 'updated' | 'price_asc' | 'price_desc';
   isFeatured?: boolean;
-  isPlus?: boolean;
   limit?: number;
 }): Promise<Work[]> {
   const supabase = createCatalogueClient();
@@ -36,14 +35,8 @@ export async function getPublishedWorks(options?: {
       age_rating,
       completion_status,
       language,
-      is_translation,
-      is_plus,
-      original_title,
       original_author_name,
       credited_author_name,
-      source_language,
-      translator_name,
-      translation_rights_basis,
       is_archived,
       is_featured,
       total_words,
@@ -91,7 +84,6 @@ export async function getPublishedWorks(options?: {
   if (options?.isFeatured !== undefined) {
     q = q.eq('is_featured', options.isFeatured);
   }
-  if (options?.isPlus !== undefined) q = q.eq('is_plus', options.isPlus);
 
   if (options?.query) {
     q = q.or(`title.ilike.%${options.query}%,description.ilike.%${options.query}%`);
@@ -134,14 +126,8 @@ export async function getPublishedWorks(options?: {
         age_rating,
         completion_status,
         language,
-        is_translation,
-        is_plus,
-        original_title,
         original_author_name,
         credited_author_name,
-        source_language,
-        translator_name,
-        translation_rights_basis,
         is_archived,
         is_featured,
         total_words,
@@ -205,24 +191,6 @@ export async function getPublishedWorks(options?: {
     genres: (w.work_genres || []).map((wg: any) => wg.genre).filter(Boolean),
   })) as Work[];
 }
-
-export const getPublishedPlusWorkCount = unstable_cache(
-  async (): Promise<number> => {
-    const { count, error } = await createCatalogueClient()
-      .from('works')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'published')
-      .eq('is_archived', false)
-      .eq('is_plus', true);
-    if (error) {
-      console.error('Error counting Plus works:', error);
-      return 0;
-    }
-    return count || 0;
-  },
-  ['public-plus-work-count-v1'],
-  { revalidate: 60, tags: ['public-catalogue'] },
-);
 
 /**
  * Fetch single work by slug with published chapters.
@@ -290,7 +258,6 @@ export async function getWorkBySlug(
     authorId: workData.author_id,
     workAccessType: workData.access_type,
     fullWorkPrice: Number(workData.full_work_price || 0),
-    workIsPlus: Boolean(workData.is_plus),
     isAdmin,
   });
 
@@ -324,11 +291,8 @@ export async function getWorkMetadataBySlug(slug: string): Promise<{
     full_work_price: number;
     age_rating: string | null;
     language: string | null;
-    is_translation: boolean;
-    original_title: string | null;
     original_author_name: string | null;
     credited_author_name: string | null;
-    translator_name: string | null;
     published_at: string | null;
     created_at: string;
     updated_at: string;
@@ -344,10 +308,10 @@ export async function getWorkMetadataBySlug(slug: string): Promise<{
   const authorProfile = Array.isArray(work.author) ? work.author[0] : work.author;
   const authorName =
     work.credited_author_name ||
-    (work.is_translation ? work.original_author_name : authorProfile?.pen_name) ||
+    authorProfile?.pen_name ||
     'Muallif';
   const authorUsername =
-    work.credited_author_name || work.is_translation
+    work.credited_author_name
       ? undefined
       : (authorProfile?.profile as any)?.username;
 
@@ -364,11 +328,8 @@ export async function getWorkMetadataBySlug(slug: string): Promise<{
       full_work_price: Number(work.full_work_price || 0),
       age_rating: work.age_rating,
       language: work.language,
-      is_translation: Boolean(work.is_translation),
-      original_title: work.original_title,
       original_author_name: work.original_author_name,
       credited_author_name: work.credited_author_name,
-      translator_name: work.translator_name,
       published_at: work.published_at,
       created_at: work.created_at,
       updated_at: work.updated_at,
@@ -395,7 +356,6 @@ export interface RecentChapterItem {
     cover_url: string | null;
     access_type: string;
     type: string;
-    is_translation?: boolean;
     original_author_name?: string | null;
     credited_author_name?: string | null;
     author?: {
@@ -431,8 +391,6 @@ export async function getRecentChapters(limit = 8): Promise<RecentChapterItem[]>
         cover_url,
         access_type,
         type,
-        is_translation,
-        is_plus,
         original_author_name,
         credited_author_name,
         status,
@@ -469,8 +427,6 @@ export async function getRecentChapters(limit = 8): Promise<RecentChapterItem[]>
           cover_url,
           access_type,
           type,
-          is_translation,
-          is_plus,
           original_author_name,
           credited_author_name,
           status,

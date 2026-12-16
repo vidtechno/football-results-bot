@@ -147,7 +147,7 @@ export function WorkReviewsSection({
         setContent('');
         setTitle('');
         setContainsSpoilers(false);
-        setEligibility({ canReview: false, reason: 'Siz bu asarga taqriz qoldirgansiz' });
+        setEligibility({ canReview: false, reason: 'Siz bu kitobga taqriz qoldirgansiz' });
       } else {
         setFormError(data.error || 'Taqrizni saqlashda xatolik yuz berdi.');
       }
@@ -179,7 +179,7 @@ export function WorkReviewsSection({
               Kitobxonlar fikrlari va taqrizlar
             </h2>
             <p className="text-xs text-stone-500">
-              Ushbu asarni o‘qigan kitobxonlarning xolis baholari
+              Ushbu kitobni o‘qigan kitobxonlarning xolis baholari
             </p>
           </div>
         </div>
@@ -277,7 +277,7 @@ export function WorkReviewsSection({
               <textarea
                 rows={3}
                 required
-                placeholder="Asar haqidagi xolis fikrlaringiz, syujet yoki uslub haqida yozing..."
+                placeholder="Kitob haqidagi xolis fikrlaringiz, syujet yoki uslub haqida yozing..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs sm:text-sm text-stone-900"
@@ -315,7 +315,7 @@ export function WorkReviewsSection({
           <div className="p-8 text-center text-xs text-stone-400">Taqrizlar yuklanmoqda...</div>
         ) : reviews.length === 0 ? (
           <div className="p-8 text-center bg-white rounded-3xl border border-stone-200 text-xs text-stone-500">
-            Hozircha ushbu asarga taqriz yozilmagan. Birinchi bo‘lib o‘z fikringizni bildiring!
+            Hozircha ushbu kitobga taqriz yozilmagan. Birinchi bo‘lib o‘z fikringizni bildiring!
           </div>
         ) : (
           reviews.map((r) => {
@@ -365,7 +365,7 @@ export function WorkReviewsSection({
                   <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-center space-y-2">
                     <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-stone-600">
                       <EyeOff className="w-4 h-4 text-amber-700" />
-                      <span>Bu taqrizda asar syujeti tafsilotlari (spoyler) mavjud</span>
+                      <span>Bu taqrizda kitob syujeti tafsilotlari (spoyler) mavjud</span>
                     </div>
                     <button
                       onClick={() => toggleSpoiler(r.id)}

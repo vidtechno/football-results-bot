@@ -1,382 +1,172 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  Clock,
-  BookOpen,
-  TrendingUp,
-  ShoppingBag,
-  Heart,
-  Layers,
-  Users,
-  ArrowRight,
-  ChevronRight,
-  PenTool,
-  Languages,
-} from 'lucide-react';
+import type { Metadata } from 'next';
+import { ArrowRight, Flame, Sparkles, Search, PenTool, Users, BookOpen, ChevronRight } from 'lucide-react';
 import { getPublishedWorks, getActiveGenres } from '@/lib/db/queries';
 import { createCatalogueClient } from '@/lib/supabase/catalogue';
 import { WorkCard } from '@/components/work/WorkCard';
-import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
-import { HomeDiscoveryTabs } from '@/components/home/HomeDiscoveryTabs';
-import type { Work, Genre } from '@/lib/types/platform';
-import { serializeJsonLd } from '@/lib/seo/jsonLd';
+import { ContinueReadingSection } from '@/components/home/ContinueReadingSection';
+import { sortByRank, sortByNewest } from '@/lib/ranking';
+import { serializeJsonLd, SITE_URL } from '@/lib/seo/jsonLd';
+import type { Work } from '@/lib/types/platform';
 
-export const revalidate = 60; // Fresh catalogue data revalidated every 60 seconds
+export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
+
+function Row({
+  id,
+  title,
+  subtitle,
+  icon,
+  href,
+  works,
+  priority = false,
+}: {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  href: string;
+  works: Work[];
+  priority?: boolean;
+}) {
+  if (works.length === 0) return null;
+  return (
+    <section aria-labelledby={id} className="space-y-4">
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800">{icon}</span>
+          <div>
+            <h2 id={id} className="section-title">{title}</h2>
+            <p className="text-sm text-stone-500">{subtitle}</p>
+          </div>
+        </div>
+        <Link href={href} className="btn btn-ghost btn-sm shrink-0">
+          Barchasi <ChevronRight className="h-4 w-4" />
+        </Link>
+      </div>
+      <div className="scroll-x -mx-4 flex snap-x gap-3 px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:px-0 lg:grid-cols-6">
+        {works.map((work, i) => (
+          <div key={work.id} className="w-[38vw] max-w-[170px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+            <WorkCard work={work} priority={priority && i < 3} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default async function HomePage() {
   const supabase = createCatalogueClient();
-
-  // Fetch all necessary catalogue subsets concurrently
-  const [allWorks, genres, authorList] = await Promise.all([
-    // One bounded catalogue read replaces six overlapping works queries. The
-    // homepage sections are derived in memory from this shared snapshot.
-    getPublishedWorks({ sortBy: 'newest', limit: 60 }),
+  const [allWorks, genres, authorsRes] = await Promise.all([
+    getPublishedWorks({ sortBy: 'newest', limit: 120 }),
     getActiveGenres(),
     supabase
       .from('author_profiles')
-      .select(
-        `
-        user_id,
-        pen_name,
-        biography,
-        profile:profiles(id, display_name, username, avatar_url)
-      `,
-      )
+      .select('user_id, pen_name, full_name, profile:profiles(id, display_name, username, avatar_url)')
       .eq('status', 'approved')
-      .limit(6),
+      .limit(12),
   ]);
 
-  const authors = (authorList.data || []) as any[];
-  const byNewest = (a: Work, b: Work) =>
-    new Date(b.published_at || b.created_at || 0).getTime() -
-    new Date(a.published_at || a.created_at || 0).getTime();
-  const byUpdated = (a: Work, b: Work) =>
-    new Date(b.updated_at || b.published_at || 0).getTime() -
-    new Date(a.updated_at || a.published_at || 0).getTime();
-  const byPopular = (a: Work, b: Work) =>
-    Number(b.view_count || 0) - Number(a.view_count || 0) ||
-    Number(b.average_rating || 0) - Number(a.average_rating || 0);
+  const topWorks = sortByRank(allWorks).slice(0, 12);
+  const newWorks = sortByNewest(allWorks).slice(0, 12);
+  const freeWorks = sortByRank(allWorks.filter((w) => w.access_type === 'free')).slice(0, 12);
+  const authors = ((authorsRes.data || []) as any[]).filter((a) => a.profile?.username);
 
-  const originalWorks = allWorks.filter((work) => !work.is_translation);
-  const recentUpdatedWorks = [...originalWorks].sort(byUpdated).slice(0, 10);
-  const featuredWorks = originalWorks
-    .filter((work) => work.is_featured)
-    .sort(byUpdated)
-    .slice(0, 6);
-  const storyWorks = originalWorks
-    .filter((work) => work.type === 'serialized_story')
-    .sort(byNewest)
-    .slice(0, 8);
-  const popularWorks = [...originalWorks].sort(byPopular).slice(0, 10);
-  const mostReadWorks = [...allWorks]
-    .filter((work) => Number(work.unique_readers_count || 0) > 0)
-    .sort((a, b) => Number(b.unique_readers_count || 0) - Number(a.unique_readers_count || 0))
-    .slice(0, 6);
-  const bestsellerWorks = allWorks
-    .filter((work) => work.access_type === 'paid_full_work' && Number(work.sales_count || 0) > 0)
-    .sort((a, b) => Number(b.sales_count || 0) - Number(a.sales_count || 0))
-    .slice(0, 6);
-  const readerLovedWorks = allWorks
-    .filter((work) => Number(work.rating_count || 0) > 0)
-    .sort(
-      (a, b) =>
-        Number(b.average_rating || 0) - Number(a.average_rating || 0) ||
-        Number(b.rating_count || 0) - Number(a.rating_count || 0),
-    )
-    .slice(0, 6);
-  const quickStoryWorks = allWorks
-    .filter(
-      (work) =>
-        work.type === 'serialized_story' &&
-        Number(work.total_words || 0) > 0 &&
-        Number(work.total_words) <= 3500,
-    )
-    .sort(byNewest)
-    .slice(0, 6);
-  const translatedWorks = allWorks
-    .filter((work) => work.is_translation)
-    .sort(byNewest)
-    .slice(0, 6);
-  const discoveryNewWorks = [...allWorks].sort(byNewest).slice(0, 10);
-
-  // Hero carousel candidates
-  const heroRecent =
-    recentUpdatedWorks.find((w) => w.type === 'serialized_story') || recentUpdatedWorks[0] || null;
-  const heroEditor = featuredWorks[0] || popularWorks[0] || null;
-  const heroPopular = popularWorks[0] || recentUpdatedWorks[0] || null;
-  const section1Works = recentUpdatedWorks.slice(0, 6);
-  const section3Works = bestsellerWorks;
-  const section4Works = quickStoryWorks;
-  const section5Works = mostReadWorks;
-  const section8Works = readerLovedWorks;
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Eng yaxshi o‘zbek kitoblari — Manbora',
+    itemListElement: topWorks.slice(0, 10).map((w, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${SITE_URL}/asarlar/${w.slug}`,
+      name: w.title,
+    })),
+  };
 
   return (
-    <div className="home-page relative flex flex-col gap-y-10 sm:gap-y-14">
-      <div className="home-ambient home-ambient-one" aria-hidden="true" />
-      <div className="home-ambient home-ambient-two" aria-hidden="true" />
-      {/* Semantic H1 for platform primary hierarchy & SEO accessibility */}
-      <h1 className="sr-only">Manbora — o‘zbek kitoblari va asarlar platformasi</h1>
+    <div className="flex flex-col gap-10 pb-10 sm:gap-14">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-950 to-stone-950 px-5 py-10 text-white sm:px-10 sm:py-14">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-amber-400/20 blur-3xl" aria-hidden />
+        <div className="relative max-w-2xl">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200">
+            <BookOpen className="h-3.5 w-3.5" /> O‘zbek kitoblari bir joyda
+          </p>
+          <h1 className="font-display text-3xl font-bold leading-tight sm:text-5xl">
+            O‘zbek kitoblarini onlayn o‘qing
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-emerald-50/80 sm:text-base">
+            Romanlar, qissalar, hikoyalar va yangi kitoblar — to‘g‘ridan-to‘g‘ri yozuvchilardan. Bepul kitoblarni o‘qing yoki sevimli yozuvchingizni qo‘llab-quvvatlang.
+          </p>
+          <form action="/qidiruv" method="get" role="search" className="mt-6 flex gap-2">
+            <label htmlFor="home-search" className="sr-only">Kitob yoki yozuvchini qidirish</label>
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+              <input
+                id="home-search"
+                name="q"
+                type="search"
+                placeholder="Kitob nomi yoki yozuvchi…"
+                className="h-12 w-full rounded-2xl border-0 bg-white pl-12 pr-4 text-sm text-stone-900 shadow-lg outline-none ring-amber-400 focus:ring-2"
+              />
+            </div>
+            <button type="submit" className="btn btn-accent h-12 px-5">Qidirish</button>
+          </form>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs">
+            <Link href="/asarlar" className="rounded-full bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">Barcha kitoblar</Link>
+            <Link href="/asarlar?access=free" className="rounded-full bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">Bepul kitoblar</Link>
+            <Link href="/yozuvchi-bolish" className="rounded-full bg-amber-400/90 px-3 py-1.5 font-bold text-stone-950 hover:bg-amber-300">Yozuvchi bo‘lish</Link>
+          </div>
+        </div>
+      </section>
 
-      {/* Structured Data (Schema.org WebSite) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd({
-            '@context': 'https://schema.org',
-            '@graph': [
-              {
-                '@type': 'WebSite',
-                '@id': 'https://manbora.uz/#website',
-                name: 'Manbora',
-                alternateName: 'Manbora — kitob va mutolaa',
-                url: 'https://manbora.uz',
-                inLanguage: 'uz',
-                publisher: { '@id': 'https://manbora.uz/#organization' },
-                potentialAction: {
-                  '@type': 'SearchAction',
-                  target: 'https://manbora.uz/qidiruv?q={search_term_string}',
-                  'query-input': 'required name=search_term_string',
-                },
-              },
-              {
-                '@type': 'Organization',
-                '@id': 'https://manbora.uz/#organization',
-                name: 'Manbora',
-                url: 'https://manbora.uz',
-                logo: 'https://manbora.uz/favicon.svg',
-                sameAs: ['https://t.me/manbora_admin'],
-              },
-            ],
-          }),
-        }}
+      <Row
+        id="top-kitoblar"
+        title="Eng yaxshi kitoblar"
+        subtitle="Kitobxonlar eng ko‘p o‘qigan va yuqori baholagan kitoblar"
+        icon={<Flame className="h-5 w-5" />}
+        href="/asarlar?sort=popular"
+        works={topWorks}
+        priority
       />
 
-      {/* 1. Dynamic Hero Carousel (up to 4 slides with Continue Reading, Recently Updated, Editor's Choice, Author CTA) */}
-      <div className="order-0">
-        <HomeHeroCarousel
-          recentlyUpdatedWork={heroRecent}
-          editorChoiceWork={heroEditor}
-          popularWork={heroPopular}
+      <Row
+        id="yangi-kitoblar"
+        title="Yangi kitoblar"
+        subtitle="Yaqinda chiqqan kitoblar — eng yangisi birinchi"
+        icon={<Sparkles className="h-5 w-5" />}
+        href="/asarlar?sort=newest"
+        works={newWorks}
+      />
+
+      <ContinueReadingSection />
+
+      {freeWorks.length >= 3 && (
+        <Row
+          id="bepul-kitoblar"
+          title="Bepul o‘qish mumkin"
+          subtitle="To‘liq bepul kitoblar"
+          icon={<BookOpen className="h-5 w-5" />}
+          href="/asarlar?access=free"
+          works={freeWorks}
         />
-      </div>
-
-      {/* 2. Horizontal Discovery Tabs (Yangi, Siz uchun, Ommabop, Kuzatayotganlarim) */}
-      <div className="order-2">
-        <HomeDiscoveryTabs initialWorks={discoveryNewWorks} popularWorks={popularWorks} />
-      </div>
-
-      {/* Curated translations uploaded by the Manbora administration */}
-      {translatedWorks.length > 0 && (
-        <section className="order-3 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-indigo-100 text-indigo-900">
-                <Languages className="w-4 h-4 text-indigo-800" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Dunyo adabiyoti o‘zbek tilida
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Manbora tahririyati tomonidan saralangan tarjima asarlar
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/tarjima-asarlar"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barchasi</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {translatedWorks.map((work) => (
-              <WorkCard key={work.id} work={work} context="catalogue" />
-            ))}
-          </div>
-        </section>
       )}
 
-      {/* SECTION 1: Yaqinda yangilangan (Recently Updated Works) */}
-      {section1Works.length > 0 && (
-        <section className="order-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
-                <Clock className="w-4 h-4 text-emerald-800" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Yaqinda yangilangan
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Mualliflar tomonidan so‘nggi kunlarda tahrirlangan va yangilangan asarlar
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/asarlar?collection=yaqinda_yangilangan"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barchasi</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {section1Works.map((work) => (
-              <WorkCard key={work.id} work={work} context="catalogue" />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Bestseller works */}
-      {section3Works.length > 0 && (
-        <section className="order-1 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-amber-100 text-amber-900">
-                <ShoppingBag className="w-4 h-4 text-amber-700" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Bestsellerlar
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Kitobxonlar eng ko‘p xarid qilgan pullik asarlar
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/asarlar?collection=bestseller"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barchasi</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {section3Works.map((work) => (
-              <WorkCard key={work.id} work={work} context="catalogue" />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Quick stories */}
-      {section4Works.length > 0 && (
-        <section className="order-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
-                <BookOpen className="w-4 h-4 text-emerald-800" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Tez o‘qiladigan hikoyalar
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Bir o‘tirishda mutolaa qilish mumkin bo‘lgan 3 500 so‘zgacha hikoyalar
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/asarlar?collection=15_daqiqa&type=serialized_story"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barchasi</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {section4Works.map((work) => (
-              <WorkCard
-                key={work.id}
-                work={work}
-                context="catalogue"
-                showReadingTime={Boolean(work.total_words)}
-                readingTimeMinutes={
-                  work.total_words ? Math.max(1, Math.ceil(work.total_words / 200)) : undefined
-                }
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Most read */}
-      {section5Works.length > 0 && (
-        <section className="order-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
-                <TrendingUp className="w-4 h-4 text-emerald-800" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Eng ko‘p o‘qilgan
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Eng ko‘p noyob kitobxon mutolaa qilgan asarlar
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/asarlar?collection=eng_kop_oqilgan"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barchasi</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {section5Works.map((work) => (
-              <WorkCard key={work.id} work={work} context="catalogue" />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 6: Janrlar bo‘yicha (Browse by Genre) */}
       {genres.length > 0 && (
-        <section className="order-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
-                <Layers className="w-4 h-4 text-emerald-800" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Janrlar bo‘yicha
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Qiziqishingizga mos mavzu va janrdagi asarlarni tanlang
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/janrlar"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barcha janrlar</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
+        <section aria-labelledby="janrlar" className="space-y-4">
+          <div className="flex items-end justify-between">
+            <h2 id="janrlar" className="section-title">Janrlar</h2>
+            <Link href="/janrlar" className="btn btn-ghost btn-sm">Barchasi <ChevronRight className="h-4 w-4" /></Link>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {genres.map((g: Genre) => (
-              <Link
-                key={g.id}
-                href={`/janrlar/${g.slug}`}
-                className="px-4 py-2 rounded-2xl bg-white border border-[#EAE5DD] hover:border-emerald-600/50 hover:bg-emerald-50/50 text-stone-700 hover:text-emerald-950 text-xs font-bold transition-all shadow-2xs"
-              >
+          <div className="flex flex-wrap gap-2">
+            {genres.slice(0, 18).map((g) => (
+              <Link key={g.id} href={`/janrlar/${g.slug}`} className="chip chip-off">
                 {g.name}
               </Link>
             ))}
@@ -384,66 +174,28 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* SECTION 7: Yangi mualliflar (Featured / New Authors) */}
       {authors.length > 0 && (
-        <section className="order-9 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
-                <Users className="w-4 h-4 text-emerald-800" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Yangi mualliflar
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Platformamizda ijod qilayotgan iqtidorli mualliflar va ijodkorlar
-                </p>
-              </div>
+        <section aria-labelledby="yozuvchilar" className="space-y-4">
+          <div className="flex items-end justify-between">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-800"><Users className="h-5 w-5" /></span>
+              <h2 id="yozuvchilar" className="section-title">Yozuvchilar</h2>
             </div>
-            <Link
-              href="/mualliflar"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barcha mualliflar</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
+            <Link href="/mualliflar" className="btn btn-ghost btn-sm">Barchasi <ChevronRight className="h-4 w-4" /></Link>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-            {authors.map((authorItem) => {
-              const prof = authorItem.profile;
-              const authorUrl = prof?.username
-                ? `/mualliflar/${prof.username}`
-                : `/mualliflar/${authorItem.user_id}`;
-
+          <div className="scroll-x -mx-4 flex gap-4 px-4 sm:mx-0 sm:px-0">
+            {authors.map((a) => {
+              const name = a.full_name || a.pen_name || a.profile.display_name;
               return (
-                <Link
-                  key={authorItem.user_id}
-                  href={authorUrl}
-                  className="group bg-white rounded-2xl border border-[#EAE5DD] p-4 text-center hover:border-emerald-600/50 transition-all flex flex-col items-center space-y-2 shadow-2xs hover:shadow-xs"
-                >
-                  <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-800 to-emerald-600 text-white flex items-center justify-center text-lg font-black shadow-xs overflow-hidden shrink-0">
-                    {prof?.avatar_url ? (
-                      <Image
-                        src={prof.avatar_url}
-                        alt={authorItem.pen_name}
-                        fill
-                        className="object-cover"
-                        sizes="56px"
-                      />
+                <Link key={a.user_id} href={`/mualliflar/${a.profile.username}`} className="group flex w-24 shrink-0 flex-col items-center text-center">
+                  <span className="relative h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-amber-200 to-emerald-200 ring-2 ring-white shadow transition group-hover:ring-amber-400">
+                    {a.profile.avatar_url ? (
+                      <Image src={a.profile.avatar_url} alt={name} fill sizes="80px" className="object-cover" />
                     ) : (
-                      <span>{authorItem.pen_name.slice(0, 1).toUpperCase()}</span>
+                      <span className="flex h-full w-full items-center justify-center font-display text-2xl font-bold text-emerald-900">{String(name).charAt(0)}</span>
                     )}
-                  </div>
-                  <div className="min-w-0 w-full">
-                    <h4 className="font-bold text-stone-900 text-xs truncate group-hover:text-emerald-900 transition-colors">
-                      {authorItem.pen_name}
-                    </h4>
-                    {prof?.username && (
-                      <p className="text-[10px] text-stone-400 truncate">@{prof.username}</p>
-                    )}
-                  </div>
+                  </span>
+                  <span className="mt-2 line-clamp-2 text-xs font-semibold text-stone-800">{name}</span>
                 </Link>
               );
             })}
@@ -451,75 +203,33 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Reader favourites */}
-      {section8Works.length > 0 && (
-        <section className="order-7 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
-                <Heart className="w-4 h-4 text-rose-700" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
-                  Kitobxonlar sevgan
-                </h2>
-                <p className="text-xs text-stone-500 font-medium">
-                  Kitobxonlar yuqori baholagan va taqriz qoldirgan asarlar
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/asarlar?collection=kitobxonlar_sevgan"
-              className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
-            >
-              <span>Barchasi</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {section8Works.map((work) => (
-              <WorkCard key={work.id} work={work} context="catalogue" />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 9: Final Author CTA Card */}
-      <section className="order-10 p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-emerald-900 via-stone-900 to-[#1C1917] text-white relative overflow-hidden shadow-md">
-        <div className="max-w-2xl space-y-4 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-            <PenTool className="w-3.5 h-3.5" />
-            <span>Manbora Mualliflik Maydoni</span>
-          </div>
-
-          <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-            O‘z asaringizni nashr qiling va daromad toping
-          </h2>
-
-          <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-normal">
-            Manbora — mustaqil mualliflar, hikoyanavislar va ijodkorlar uchun zamonaviy raqamli
-            noshirlik maydoni. Asaringizni o‘quvchilarga yetkazing, obunachilar to‘plang va har bir
-            sotuvdan shaffof daromad oling.
+      {/* Writer CTA */}
+      <section className="flex flex-col items-start gap-5 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <div className="max-w-xl">
+          <h2 className="font-display text-2xl font-bold text-stone-900 sm:text-3xl">Kitob yozasizmi? Manbora’da chiqaring</h2>
+          <p className="mt-2 text-sm text-stone-600">
+            Kitobingizni bepul yoki pullik qilib chiqaring, narxni o‘zingiz belgilang. Har bir sotuvdan 70% sizga — pulni kartangizga yechib olasiz.
           </p>
-
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <Link
-              href="/muallif-boling"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-all duration-150 shadow-md group"
-            >
-              <span>Muallif bo‘lish</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-            <Link
-              href="/asarlar"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-stone-800/90 hover:bg-stone-700 text-stone-200 font-bold text-xs sm:text-sm border border-stone-700 transition-colors"
-            >
-              <span>Asarlar bilan tanishish</span>
-            </Link>
-          </div>
         </div>
+        <Link href="/yozuvchi-bolish" className="btn btn-primary btn-lg shrink-0">
+          <PenTool className="h-5 w-5" /> Yozuvchi bo‘lish <ArrowRight className="h-4 w-4" />
+        </Link>
       </section>
+
+      {/* Crawlable intro text: helps Google understand what the site is about. */}
+      <section className="space-y-3 text-sm leading-relaxed text-stone-600">
+        <h2 className="font-display text-lg font-bold text-stone-800">Manbora — o‘zbek tilidagi kitoblar platformasi</h2>
+        <p>
+          Manbora’da o‘zbek yozuvchilarining romanlari, qissalari, hikoyalari va boshqa kitoblarini telefon yoki kompyuterda onlayn o‘qishingiz mumkin. Ko‘plab kitoblar bepul,
+          pullik kitoblarni esa bir marta sotib olib, umrbod o‘qiysiz. Balansni Payme, Paynet, Uzcard, Humo, Visa va Mastercard orqali to‘ldirish mumkin.
+        </p>
+        <p>
+          Yozuvchilar uchun Manbora — kitob chiqarish va undan daromad qilishning oson yo‘li: kitobingizni yuklaysiz, narxini belgilaysiz, sotuvlar statistikasini kuzatasiz
+          va daromadni bank kartangizga yechib olasiz.
+        </p>
+      </section>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemList) }} />
     </div>
   );
 }

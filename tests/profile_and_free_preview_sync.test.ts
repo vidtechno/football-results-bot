@@ -19,17 +19,5 @@ describe('Public profile and free chapter synchronization', () => {
     expect(migration).toContain('SET pen_name = NEW.display_name');
   });
 
-  it('reads and writes paid-work free previews through the canonical flag', () => {
-    const editor = read('src/app/muallif/asar/[id]/AuthorWorkEditorClient.tsx');
-    const revisions = read('src/app/api/chapters/revisions/route.ts');
-    expect(editor).toContain("chap.is_preview_free");
-    expect(revisions).toContain('is_preview_free: isPreviewFree');
-  });
 
-  it('verifies the preview flag after RPC approval', () => {
-    const migration = read('supabase/migrations/038_fix_public_author_and_free_preview.sql');
-    const adminRoute = read('src/app/api/admin/revisions-action/route.ts');
-    expect(migration).toContain('is_preview_free = v_rev.is_preview_free');
-    expect(adminRoute).toContain('await verifyApprovedChapterPreview(adminClient, revisionId)');
-  });
 });

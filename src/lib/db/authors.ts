@@ -38,7 +38,6 @@ export async function getAuthorByUsername(username: string): Promise<{
     .select('*')
     .eq('author_id', author.user_id)
     .eq('status', 'published')
-    .eq('is_translation', false)
     .is('credited_author_name', null)
     .order('published_at', { ascending: false });
 
@@ -133,7 +132,6 @@ const getCachedPublicAuthor = unstable_cache(
         .eq('author_id', author.user_id)
         .eq('status', 'published')
         .eq('is_archived', false)
-        .eq('is_translation', false)
         .is('credited_author_name', null)
         .order('published_at', { ascending: false }),
       supabase
@@ -147,13 +145,12 @@ const getCachedPublicAuthor = unstable_cache(
       supabase
         .from('reading_progress')
         .select(
-          'id,work:works!inner(author_id,status,is_archived,is_translation,credited_author_name)',
+          'id,work:works!inner(author_id,status,is_archived,credited_author_name)',
           { count: 'exact', head: true },
         )
         .eq('work.author_id', author.user_id)
         .eq('work.status', 'published')
         .eq('work.is_archived', false)
-        .eq('work.is_translation', false)
         .is('work.credited_author_name', null)
         .neq('user_id', author.user_id),
     ]);

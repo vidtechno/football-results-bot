@@ -84,7 +84,7 @@ export function CataloguePagination({
     >
       {/* Items count summary */}
       <div className="text-stone-500 font-medium">
-        Jami <strong className="text-stone-800 font-bold">{totalItems}</strong> ta asardan{' '}
+        Jami <strong className="text-stone-800 font-bold">{totalItems}</strong> ta kitobdan{' '}
         <span className="font-semibold text-stone-700">
           {startItem}–{endItem}
         </span>{' '}

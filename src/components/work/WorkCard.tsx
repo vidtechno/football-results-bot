@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, BookOpen, Clock, Sparkles } from 'lucide-react';
+import { Star, BookOpen, Clock } from 'lucide-react';
 import { clsx } from 'clsx';
 import { formatUZS } from '@/lib/utils/currency';
 import type { Work } from '@/lib/types/platform';
@@ -52,26 +52,12 @@ export function WorkCard({
   // Price & Access pill label
   const isFree = work.access_type === 'free';
   const isPaidFull = work.access_type === 'paid_full_work';
-  const priceLabel = isFree || !isPaidFull ? 'Bepul' : formatUZS(work.full_work_price || 0);
-
-  // Completion status
-  const isCompleted = work.completion_status === 'completed';
   const isStory = work.type === 'serialized_story';
+  const priceLabel = isFree || !isPaidFull ? 'Bepul' : formatUZS(work.full_work_price || 0);
 
   // Chapters count
   const chaptersCount =
     work.chapters_count ?? (Array.isArray(work.chapters) ? work.chapters.length : null);
-
-  // Check if recently updated (within 7 days)
-  const isRecentlyUpdated = (() => {
-    try {
-      const updatedDate = new Date(work.updated_at || work.published_at).getTime();
-      const diffDays = (Date.now() - updatedDate) / (1000 * 60 * 60 * 24);
-      return diffDays <= 7;
-    } catch {
-      return false;
-    }
-  })();
 
   return (
     <article className="work-card group relative flex flex-col h-full select-none">
@@ -110,33 +96,16 @@ export function WorkCard({
             aria-hidden="true"
           />
 
-          {/* Floating Rating Pill (Upper-Left) */}
-          {rating ? (
-            <div className="absolute top-2 left-2 z-10 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-stone-950/80 backdrop-blur-md text-white text-[10px] font-black shadow-xs">
-              <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
-              <span>{rating}</span>
-            </div>
-          ) : isRecentlyUpdated ? (
-            <div className="absolute top-2 left-2 z-10 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-950/80 backdrop-blur-md text-emerald-300 text-[9px] font-black tracking-wide uppercase border border-emerald-500/30 shadow-xs">
-              <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-              <span>Yangilandi</span>
-            </div>
-          ) : null}
-
-          {/* Floating Status / Price Pill (Upper-Right) */}
-          <div className="absolute top-2 right-2 z-10">
-            <span
-              className={clsx(
-                'px-1.5 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider backdrop-blur-md shadow-xs',
-                isFree
-                  ? 'bg-emerald-900/85 text-emerald-200 border border-emerald-500/30'
-                  : 'bg-stone-950/85 text-amber-300 border border-amber-500/30',
-              )}
-            >
-              {priceLabel}
-            </span>
-          </div>
-
+          {/* Narx: muqovaning pastki chap burchagida bitta yorliq */}
+          <span
+            className={clsx(
+              'absolute bottom-2 left-2 z-10 rounded-lg px-2 py-0.5 text-[11px] font-bold shadow-sm',
+              isFree ? 'bg-emerald-700 text-white' : 'bg-white/95 text-stone-900',
+              typeof progressPercent === 'number' && 'bottom-3.5',
+            )}
+          >
+            {priceLabel}
+          </span>
 
           {/* Reading Progress Bar (Library / Continue Reading Contexts) */}
           {typeof progressPercent === 'number' && (
@@ -152,56 +121,37 @@ export function WorkCard({
         {/* Work Metadata Below Cover */}
         <div className="pt-2.5 flex flex-col flex-1">
           {/* Work Title (Clamped to 2 lines) */}
-          <h3 className="font-bold text-xs sm:text-sm text-stone-900 leading-snug line-clamp-2 group-hover:text-emerald-900 transition-colors tracking-tight">
+          <h3 className="font-semibold text-sm text-stone-900 leading-snug line-clamp-2 group-hover:text-emerald-900 transition-colors tracking-tight">
             {work.title}
           </h3>
 
           {/* Author Pen Name */}
-          <p className="text-[11px] text-stone-500 font-medium truncate mt-0.5">{authorName}</p>
+          <p className="mt-0.5 truncate text-xs text-stone-500">{authorName}</p>
 
 
-          {/* Badges: Genre / Status / Chapters Count */}
-          <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-            <span
-              className={clsx(
-                'inline-block text-[9.5px] font-bold px-1.5 py-0.5 rounded-md border',
-                isStory
-                  ? 'bg-amber-50 text-amber-800 border-amber-200'
-                  : 'bg-emerald-50 text-emerald-800 border-emerald-200',
-              )}
-            >
-              {isStory ? 'Hikoya' : 'Kitob'}
-            </span>
-            {genreName && (
-              <span className="inline-block text-[9.5px] font-semibold px-1.5 py-0.5 rounded-md bg-[#F4EFEB] text-stone-600 border border-[#E7E2D9]">
-                {genreName}
+          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-stone-500">
+            {isStory && <span className="font-semibold text-amber-700">Hikoya</span>}
+            {isStory && (rating || genreName) && <span aria-hidden>·</span>}
+            {rating && (
+              <span className="inline-flex items-center gap-0.5 font-semibold text-stone-700">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                {rating}
               </span>
             )}
-            <span
-              className={clsx(
-                'inline-flex items-center gap-0.5 text-[9.5px] font-medium px-1.5 py-0.5 rounded-md border',
-                isCompleted
-                  ? 'bg-stone-100 text-stone-600 border-stone-200'
-                  : 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-              )}
-            >
-              {isCompleted ? 'Tugallangan' : 'Davom etmoqda'}
-            </span>
+            {rating && genreName && <span aria-hidden>·</span>}
+            {genreName && <span className="truncate">{genreName}</span>}
             {typeof chaptersCount === 'number' && chaptersCount > 0 && (
-              <span className="text-[9.5px] text-stone-500 font-medium">{chaptersCount} bob</span>
+              <>
+                {(rating || genreName) && <span aria-hidden>·</span>}
+                <span>{chaptersCount} bob</span>
+              </>
             )}
             {typeof lastReadChapterNumber === 'number' && (
-              <span className="text-[9.5px] text-emerald-800 font-bold">
-                {lastReadChapterNumber}-bobda
-              </span>
+              <span className="font-semibold text-emerald-800">{lastReadChapterNumber}-bobda</span>
             )}
             {(showReadingTime || typeof readingTimeMinutes === 'number') && (
-              <span className="inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                <Clock className="w-2.5 h-2.5 text-emerald-700" />
-                <span>
-                  ~{readingTimeMinutes ?? Math.max(1, Math.ceil((work.total_words || 600) / 200))}{' '}
-                  daqiqa
-                </span>
+              <span className="inline-flex items-center gap-0.5">
+                <Clock className="h-3 w-3" />~{readingTimeMinutes ?? Math.max(1, Math.ceil((work.total_words || 600) / 200))} daqiqa
               </span>
             )}
           </div>

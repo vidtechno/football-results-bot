@@ -15,10 +15,10 @@ describe('Kitob va hikoya turlari', () => {
   });
 
 
-  it('asar kartochkalarida Kitob yoki Hikoya badgesini chiqaradi', () => {
+  it('kitob kartochkasida hikoyalar alohida belgilanadi', () => {
     const card = read('src/components/work/WorkCard.tsx');
     expect(card).toContain("work.type === 'serialized_story'");
-    expect(card).toContain("{isStory ? 'Hikoya' : 'Kitob'}");
+    expect(card).toContain('{isStory && <span className="font-semibold text-amber-700">Hikoya</span>}');
   });
 
 });

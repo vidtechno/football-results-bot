@@ -29,6 +29,9 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Yozuvchilar', href: '/mualliflar', icon: Users },
 ];
 
+/** Asosiy menyuning oxirida turadigan shaxsiy bo'lim (kirmagan bo'lsa kirish sahifasiga olib boradi). */
+export const LIBRARY_NAV: NavItem = { label: 'Kutubxonam', href: '/kutubxona', icon: Library };
+
 export function isActive(pathname: string, item: { href: string; exact?: boolean }): boolean {
   if (item.exact || item.href === '/') return pathname === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);

@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Search, Compass, BookOpen, Sparkles } from 'lucide-react';
+import { Search, BookOpen } from 'lucide-react';
 import { clsx } from 'clsx';
 import { getPaginatedCatalogue, getActiveGenres } from '@/lib/db/queries';
 import { WorkCard } from '@/components/work/WorkCard';
@@ -96,252 +96,126 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
     return str ? `/asarlar?${str}` : '/asarlar';
   };
 
+  const sortOptions = [
+    { label: 'Yangi', value: 'newest' },
+    { label: 'Ommabop', value: 'popular' },
+    { label: 'Reyting', value: 'rating' },
+  ];
+  const priceOptions = [
+    { label: 'Hammasi', value: undefined },
+    { label: 'Bepul', value: 'free' },
+    { label: 'Pullik', value: 'paid_full_work' },
+  ];
+  const hasFilters = Boolean(query || genreSlug || accessFilter || typeFilter || collectionFilter || sortBy !== 'newest');
+
   return (
-    <div className="space-y-6 sm:space-y-8 pb-16">
-      {/* Anchor for pagination top scroll */}
+    <div className="space-y-5 pb-16 sm:space-y-6">
       <div id="catalogue-results-top" />
 
-      {/* Header */}
-      <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight flex items-center gap-2.5">
-          <Compass className="w-7 h-7 text-amber-600" />
-          <span>Kitoblar katalogi</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-[#78716C] font-medium">
-          O‘zbek adabiyotining sara kitoblari, qissalari va davomli hikoyalari
-        </p>
-      </div>
-
-      {/* Primary Catalog Type Tabs */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#F5F2EC] rounded-2xl w-fit border border-[#EAE5DD]">
-        <Link
-          href={buildUrl({ type: undefined, page: undefined })}
-          className={clsx(
-            'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all',
-            !typeFilter
-              ? 'bg-white text-stone-900 shadow-xs ring-1 ring-stone-200'
-              : 'text-stone-600 hover:text-stone-900',
-          )}
-        >
-          <Compass className="w-4 h-4 text-amber-600" />
-          <span>Barchasi</span>
-        </Link>
-
-        <Link
-          href={buildUrl({ type: 'book', page: undefined })}
-          className={clsx(
-            'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all',
-            typeFilter === 'book'
-              ? 'bg-white text-stone-900 shadow-xs ring-1 ring-stone-200'
-              : 'text-stone-600 hover:text-stone-900',
-          )}
-        >
-          <BookOpen className="w-4 h-4 text-amber-600" />
-          <span>Kitoblar</span>
-        </Link>
-
-        <Link
-          href={buildUrl({ type: 'serialized_story', page: undefined })}
-          className={clsx(
-            'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all',
-            typeFilter === 'serialized_story'
-              ? 'bg-white text-stone-900 shadow-xs ring-1 ring-stone-200'
-              : 'text-stone-600 hover:text-stone-900',
-          )}
-        >
-          <Sparkles className="w-4 h-4 text-amber-600" />
-          <span>Hikoyalar</span>
-        </Link>
-      </div>
-
-      {/* 10 Curated Collections Carousel / Pills */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
-            Sara to‘plamlar:
-          </span>
-          {collectionFilter && (
-            <Link
-              href={buildUrl({ collection: undefined, page: undefined })}
-              className="text-xs font-bold text-amber-800 hover:underline"
-            >
-              To‘plamni tozalash
-            </Link>
-          )}
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">Kitoblar</h1>
+          <p className="mt-1 text-sm text-stone-500">
+            O‘zbek tilidagi romanlar, qissalar va hikoyalar — bepul va pullik kitoblar bir joyda
+          </p>
         </div>
+        <p className="text-sm font-semibold text-stone-500">{totalCount.toLocaleString('ru-RU')} ta kitob</p>
+      </header>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none text-xs">
-          {[
-            { id: undefined, label: 'Barcha to‘plamlar' },
-            { id: 'ommabop', label: '🔥 Hozir ommabop' },
-            { id: 'eng_kop_oqilgan', label: '📖 Eng ko‘p o‘qilgan' },
-            { id: 'bestseller', label: '🏅 Bestsellerlar' },
-            { id: 'kitobxonlar_sevgan', label: '❤️ Kitobxonlar sevgan' },
-            { id: 'yangi_boshlangan', label: '✨ Yangi boshlangan' },
-            { id: 'yaqinda_yangilangan', label: '⚡ Yaqinda yangilangan' },
-            { id: 'tugallangan', label: '🏁 Tugallangan kitoblar' },
-            { id: '15_daqiqa', label: '⏱️ 15 daqiqalik hikoyalar' },
-            { id: 'bepul', label: '🎁 Bepul o‘qish' },
-            { id: 'muharrir_tanlovi', label: '⭐ Muharrir tanlovi' },
-            { id: 'yangi_mualliflar', label: '✍️ Yangi mualliflar' },
-            { id: 'eng_kop_muhokama', label: '💬 Eng ko‘p muhokama' },
-            { id: 'top_haftalik', label: '🏆 Haftaning top kitoblari' },
-          ].map((col) => {
-            const isActive = col.id === collectionFilter || (!col.id && !collectionFilter);
-            return (
-              <Link
-                key={col.label}
-                href={buildUrl({ collection: col.id, page: undefined })}
-                className={clsx(
-                  'px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 whitespace-nowrap border',
-                  isActive
-                    ? 'bg-amber-100/90 border-amber-300 text-amber-950 shadow-2xs'
-                    : 'bg-white border-[#EAE5DD] text-stone-600 hover:text-stone-900 hover:bg-stone-50',
-                )}
-              >
-                {col.label}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Search & Filter Toolbar */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAE5DD] shadow-xs space-y-4">
-        {/* Search input form */}
-        <form
-          method="GET"
-          action="/asarlar"
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
-        >
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#A8A29E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              name="q"
-              defaultValue={query}
-              placeholder="Kitob nomi, muallif yoki kalit so‘z..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE5DD] focus:bg-white focus:border-[#B45309] focus:ring-2 focus:ring-[#FEF3C7] outline-hidden text-xs sm:text-sm text-[#1C1917] placeholder-[#A8A29E] transition-all"
-            />
-            {genreSlug && <input type="hidden" name="genre" value={genreSlug} />}
-            {typeFilter && <input type="hidden" name="type" value={typeFilter} />}
-            {accessFilter && <input type="hidden" name="access" value={accessFilter} />}
-            {sortBy && <input type="hidden" name="sort" value={sortBy} />}
-          </div>
-
+      <section className="rounded-3xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
+        <form method="GET" action="/asarlar" className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="Kitob nomi yoki yozuvchi…"
+            className="w-full rounded-2xl border border-stone-200 bg-stone-50 py-3 pl-11 pr-28 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-emerald-700 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+          />
+          {genreSlug && <input type="hidden" name="genre" value={genreSlug} />}
+          {typeFilter && <input type="hidden" name="type" value={typeFilter} />}
+          {accessFilter && <input type="hidden" name="access" value={accessFilter} />}
+          {sortBy !== 'newest' && <input type="hidden" name="sort" value={sortBy} />}
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-2xl bg-[#1C1917] hover:bg-[#292524] text-white font-bold text-xs shrink-0 transition-colors shadow-xs"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900"
           >
             Qidirish
           </button>
         </form>
 
-        {/* Filter Badges & Sort Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F5F2EC] text-xs">
-          {/* Quick Filter Badges */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Link
-              href={buildUrl({ access: undefined, page: undefined })}
-              className={clsx(
-                'px-3 py-1.5 rounded-xl font-bold transition-colors',
-                !accessFilter
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]',
-              )}
-            >
-              Hammasi
-            </Link>
-
-            <Link
-              href={buildUrl({
-                access: accessFilter === 'free' ? undefined : 'free',
-                page: undefined,
-              })}
-              className={clsx(
-                'px-3 py-1.5 rounded-xl font-bold transition-colors',
-                accessFilter === 'free'
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]',
-              )}
-            >
-              Bepul
-            </Link>
-
-            <Link
-              href={buildUrl({
-                access: accessFilter === 'paid_full_work' ? undefined : 'paid_full_work',
-                page: undefined,
-              })}
-              className={clsx(
-                'px-3 py-1.5 rounded-xl font-bold transition-colors',
-                accessFilter === 'paid_full_work'
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]',
-              )}
-            >
-              Pullik
-            </Link>
-          </div>
-
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-stone-400 font-bold">Tartiblash:</span>
-            <div className="flex items-center gap-1">
-              {[
-                { label: 'Yangi', value: 'newest' },
-                { label: 'Ommabop', value: 'popular' },
-                { label: 'Reyting', value: 'rating' },
-              ].map((s) => (
-                <Link
-                  key={s.value}
-                  href={buildUrl({ sort: s.value, page: undefined })}
-                  className={clsx(
-                    'px-2.5 py-1 rounded-lg text-xs font-bold transition-colors',
-                    sortBy === s.value
-                      ? 'bg-stone-900 text-white'
-                      : 'text-stone-500 hover:text-stone-900 hover:bg-stone-100',
-                  )}
-                >
-                  {s.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Genres Pill Bar */}
-        <div className="pt-2 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
-          <Link
-            href={buildUrl({ genre: undefined, page: undefined })}
-            className={clsx(
-              'px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0 transition-colors',
-              !genreSlug
-                ? 'bg-amber-100 text-amber-900 border border-amber-300 font-black'
-                : 'bg-[#FAF8F5] border border-[#EAE5DD] text-stone-600 hover:bg-stone-100',
-            )}
-          >
-            Barcha janrlar
-          </Link>
-          {genres.map((g) => {
-            const isSelected = genreSlug === g.slug;
-            return (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-xl bg-stone-100 p-1">
+            {priceOptions.map((o) => (
               <Link
-                key={g.id}
-                href={buildUrl({ genre: isSelected ? undefined : g.slug, page: undefined })}
+                key={o.label}
+                href={buildUrl({ access: o.value, page: undefined })}
                 className={clsx(
-                  'px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0 transition-colors',
-                  isSelected
-                    ? 'bg-amber-100 text-amber-900 border border-amber-300 font-black'
-                    : 'bg-[#FAF8F5] border border-[#EAE5DD] text-stone-600 hover:bg-stone-100',
+                  'rounded-lg px-3.5 py-1.5 text-sm font-semibold transition',
+                  accessFilter === o.value ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-900',
                 )}
               >
-                {g.name}
+                {o.label}
               </Link>
-            );
-          })}
+            ))}
+          </div>
+          <div className="inline-flex items-center gap-1 rounded-xl bg-stone-100 p-1">
+            {sortOptions.map((o) => (
+              <Link
+                key={o.value}
+                href={buildUrl({ sort: o.value, collection: undefined, page: undefined })}
+                className={clsx(
+                  'rounded-lg px-3.5 py-1.5 text-sm font-semibold transition',
+                  sortBy === o.value && !collectionFilter ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-900',
+                )}
+              >
+                {o.label}
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+
+        <div className="relative mt-3 border-t border-stone-100 pt-3">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pr-8">
+            <Link
+              href={buildUrl({ genre: undefined, page: undefined })}
+              className={clsx(
+                'shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition',
+                !genreSlug ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-stone-200 text-stone-600 hover:border-stone-300 hover:text-stone-900',
+              )}
+            >
+              Barcha janrlar
+            </Link>
+            {genres.map((g) => {
+              const active = genreSlug === g.slug;
+              return (
+                <Link
+                  key={g.id}
+                  href={buildUrl({ genre: active ? undefined : g.slug, page: undefined })}
+                  className={clsx(
+                    'shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition',
+                    active ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-stone-200 text-stone-600 hover:border-stone-300 hover:text-stone-900',
+                  )}
+                >
+                  {g.name}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute bottom-0 right-0 top-3 w-10 bg-gradient-to-l from-white to-transparent" />
+        </div>
+
+        {hasFilters && (
+          <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3 text-sm">
+            <span className="text-stone-500">
+              {query ? <>“<b className="text-stone-800">{query}</b>” bo‘yicha natijalar</> : 'Filtr qo‘llangan'}
+            </span>
+            <Link href="/asarlar" className="font-semibold text-emerald-800 hover:underline">
+              Tozalash
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* Works Listing Grid */}
       {works.length === 0 ? (
@@ -361,7 +235,7 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4.5">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {works.map((work) => (
               <WorkCard key={work.id} work={work} context="catalogue" />
             ))}

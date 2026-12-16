@@ -189,81 +189,82 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
       </nav>
 
       <section className="card overflow-hidden">
-        <div className="h-24 bg-gradient-to-r from-emerald-900 via-emerald-800 to-amber-600 sm:h-28" aria-hidden />
-        <div className="px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-end gap-4">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-gradient-to-br from-amber-200 to-emerald-200 shadow-md">
-                {profile?.avatar_url ? (
-                  <Image src={profile.avatar_url} alt={`${author.pen_name} — yozuvchi`} fill className="object-cover" sizes="96px" priority />
-                ) : (
-                  <span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-bold text-emerald-900">
-                    {author.pen_name.slice(0, 1).toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0 pb-1">
-                <h1 className="font-display text-2xl font-bold leading-tight text-stone-900 sm:text-3xl">{author.pen_name}</h1>
-                <p className="mt-0.5 text-sm text-stone-500">
-                  Yozuvchi{genreNames.length ? ` · ${genreNames.slice(0, 3).join(', ')}` : ''}
-                </p>
-              </div>
+        <div className="bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 px-5 py-6 sm:px-8 sm:py-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-200 to-emerald-200 shadow-sm ring-4 ring-white sm:h-28 sm:w-28">
+              {profile?.avatar_url ? (
+                <Image src={profile.avatar_url} alt={`${author.pen_name} — yozuvchi`} fill className="object-cover" sizes="112px" priority />
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-bold text-emerald-900">
+                  {author.pen_name.slice(0, 1).toUpperCase()}
+                </span>
+              )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {isOwnProfile ? (
-                <>
-                  <Link href="/muallif" className="btn btn-primary btn-sm"><PenTool className="h-4 w-4" /> Studiya</Link>
-                  <Link href="/muallif/asar/yangi" className="btn btn-accent btn-sm"><PlusCircle className="h-4 w-4" /> Yangi kitob</Link>
-                  <Link href="/sozlamalar" className="btn btn-secondary btn-sm"><Settings className="h-4 w-4" /> Sozlamalar</Link>
-                </>
-              ) : null}
-              <ProfileShareButton authorName={author.pen_name} />
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h1 className="font-display text-3xl font-bold leading-tight text-stone-900 sm:text-4xl">{author.pen_name}</h1>
+                  <p className="mt-1 text-sm text-stone-500">
+                    Yozuvchi{genreNames.length ? ` · ${genreNames.slice(0, 3).join(', ')}` : ''}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {isOwnProfile && (
+                    <>
+                      <Link href="/muallif" className="btn btn-primary btn-sm"><PenTool className="h-4 w-4" /> Studiya</Link>
+                      <Link href="/muallif/asar/yangi" className="btn btn-accent btn-sm"><PlusCircle className="h-4 w-4" /> Yangi kitob</Link>
+                      <Link href="/sozlamalar" className="btn btn-secondary btn-sm"><Settings className="h-4 w-4" /> Sozlamalar</Link>
+                    </>
+                  )}
+                  <ProfileShareButton authorName={author.pen_name} />
+                </div>
+              </div>
+
+              {(profile?.bio || author.biography) && (
+                <p className="mt-4 max-w-2xl whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{profile?.bio || author.biography}</p>
+              )}
+
+              {socialsList.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {socialsList.map((s) => (
+                    <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="chip chip-off gap-1.5">
+                      {s.icon} {s.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-
-          <dl className="mt-6 grid grid-cols-3 gap-2 rounded-2xl bg-stone-50 p-3 text-center sm:max-w-md">
-            <div>
-              <dt className="text-xs text-stone-500">Kitoblar</dt>
-              <dd className="text-lg font-bold text-stone-900">{totalWorks}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-stone-500">O‘quvchilar</dt>
-              <dd className="text-lg font-bold text-stone-900">{totalReads.toLocaleString('ru-RU')}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-stone-500">{totalSales > 0 ? 'Sotuvlar' : 'Manborada'}</dt>
-              <dd className="text-lg font-bold text-stone-900">{totalSales > 0 ? totalSales : firstYear ? `${String(firstYear).slice(0, 4)}-yildan` : 'yangi'}</dd>
-            </div>
-          </dl>
-
-          {(profile?.bio || author.biography) && (
-            <div className="mt-5 max-w-3xl">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-stone-400">Yozuvchi haqida</h2>
-              <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{profile?.bio || author.biography}</p>
-            </div>
-          )}
-
-          {socialsList.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {socialsList.map((s) => (
-                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="chip chip-off gap-1.5">
-                  {s.icon} {s.label}
-                </a>
-              ))}
-            </div>
-          )}
         </div>
+
+        <dl className="grid grid-cols-3 divide-x divide-stone-100 border-t border-stone-100 text-center">
+          <div className="px-2 py-4">
+            <dd className="text-xl font-bold text-stone-900 sm:text-2xl">{totalWorks}</dd>
+            <dt className="mt-0.5 text-xs text-stone-500">kitob</dt>
+          </div>
+          <div className="px-2 py-4">
+            <dd className="text-xl font-bold text-stone-900 sm:text-2xl">{totalReads.toLocaleString('ru-RU')}</dd>
+            <dt className="mt-0.5 text-xs text-stone-500">o‘quvchi</dt>
+          </div>
+          <div className="px-2 py-4">
+            <dd className="text-xl font-bold text-stone-900 sm:text-2xl">
+              {totalSales > 0 ? totalSales.toLocaleString('ru-RU') : firstYear ? String(firstYear).slice(0, 4) : '—'}
+            </dd>
+            <dt className="mt-0.5 text-xs text-stone-500">{totalSales > 0 ? 'sotuv' : 'yildan beri Manborada'}</dt>
+          </div>
+        </dl>
       </section>
 
       <section id="asarlar" aria-labelledby="kitoblari" className="scroll-mt-24 space-y-4">
-        <h2 id="kitoblari" className="section-title">{author.pen_name} kitoblari</h2>
+        <h2 id="kitoblari" className="section-title">Kitoblari <span className="text-base font-normal text-stone-400">({sortedWorks.length})</span></h2>
         {sortedWorks.length === 0 ? (
           <div className="card card-pad text-center text-sm text-stone-500">
             <BookOpen className="mx-auto mb-2 h-8 w-8 text-stone-300" />
             {isOwnProfile ? 'Hali e’lon qilingan kitobingiz yo‘q. Studiyada birinchi kitobingizni qo‘shing.' : 'Bu yozuvchining kitoblari tez orada chiqadi.'}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5">
             {sortedWorks.map((w: any, i: number) => (
               <WorkCard key={w.id} work={w} priority={i < 2} />
             ))}

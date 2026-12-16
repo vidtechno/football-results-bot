@@ -10,7 +10,7 @@ import { formatUZS } from '@/lib/utils/currency';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { TopupModal } from '@/components/wallet/TopupModal';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
-import { MAIN_NAV, accountMenu, isActive } from '@/components/layout/navConfig';
+import { MAIN_NAV, LIBRARY_NAV, accountMenu, isActive } from '@/components/layout/navConfig';
 
 export function Navbar() {
   const router = useRouter();
@@ -60,9 +60,19 @@ export function Navbar() {
               {item.label}
             </Link>
           ))}
+          <Link
+            href={user ? LIBRARY_NAV.href : `/kirish?returnUrl=${LIBRARY_NAV.href}`}
+            className={clsx(
+              'flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
+              isActive(pathname, LIBRARY_NAV) ? 'bg-emerald-50 text-emerald-900' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+            )}
+          >
+            <LIBRARY_NAV.icon className="h-4 w-4" />
+            {LIBRARY_NAV.label}
+          </Link>
         </nav>
 
-        <form onSubmit={submit} role="search" className="relative hidden flex-1 md:block md:max-w-sm lg:ml-auto">
+        <form onSubmit={submit} role="search" className="relative hidden flex-1 md:block md:max-w-sm lg:ml-auto lg:max-w-[220px] xl:max-w-sm">
           <label htmlFor="nav-search" className="sr-only">Qidirish</label>
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input

@@ -75,6 +75,13 @@ export function WorkForm({
           <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
             <div>
               <ImageUploadDropzone value={value.cover_url} onChange={(url) => set('cover_url', url)} type="cover" workId={workId} label="Muqova" recommendedRatio="2:3" />
+              <p className="mt-2 text-[11px] leading-snug text-stone-500">
+                Muqovangiz yo‘qmi? Telegramda{' '}
+                <a href="https://t.me/diyorbek_anorboyev" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-700 underline underline-offset-2">
+                  @diyorbek_anorboyev
+                </a>{' '}
+                ga yozing — muqovani bepul tayyorlab beramiz.
+              </p>
             </div>
             <div className="space-y-4">
               <Field label="Kitob nomi" htmlFor="w-title" required counter={`${value.title.length}/160`}>

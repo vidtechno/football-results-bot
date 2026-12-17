@@ -91,10 +91,10 @@ export default async function HomePage() {
       <section aria-label="Manbora haqida" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
           <div className="flex flex-col justify-center">
             <h1 className="font-display text-[34px] font-extrabold leading-[1.08] tracking-tight text-stone-900 sm:text-5xl">
-              O‘zbek kitoblarini<br className="hidden sm:block" /> onlayn o‘qing
+              Ilhom beradigan<br className="hidden sm:block" /> har bir satr uchun
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
-              Yozuvchilarning yangi kitoblari bir joyda. Ko‘pini bepul o‘qiysiz, pullik kitobni bir bosishda sotib olasiz — telefonda ham, kompyuterda ham.
+              Manbora — faqat siz va mutolaa olami. Qiziqishlaringiz sizni qayerga yetaklasa, o‘sha yerda xohlaganingizcha qoling.
             </p>
             <form action="/qidiruv" method="get" role="search" className="mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-stone-300 bg-white p-1.5 pl-4 shadow-sm focus-within:border-stone-900">
               <Search className="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />

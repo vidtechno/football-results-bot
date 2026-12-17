@@ -1461,7 +1461,7 @@ export function ReaderView({
                     : 'Arial, Helvetica, system-ui, sans-serif',
               }}
               onTouchStart={handleTouchStart}
-              className="reader-article selection:bg-amber-200 selection:text-amber-950 font-normal leading-relaxed space-y-6 min-h-[300px]"
+              className="reader-article selection:bg-amber-200 selection:text-amber-950 font-normal leading-relaxed min-h-[300px]"
               dangerouslySetInnerHTML={{ __html: paginated.pages[currentPage - 1] || '' }}
             />
 

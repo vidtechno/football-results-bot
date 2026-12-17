@@ -18,7 +18,8 @@ export async function getClassicAuthors(): Promise<ClassicAuthor[]> {
   const bySlug = new Map<string, ClassicAuthor>();
   for (const work of works) {
     const name = work.credited_author_name?.trim();
-    if (!name) continue;
+    // "Manbora jamoasi" kabi platformaning o'z nomi adib emas.
+    if (!name || /manbora/i.test(name)) continue;
     const slug = classicAuthorSlug(name);
     if (!slug) continue;
     const entry = bySlug.get(slug) || { name, slug, works: [] };

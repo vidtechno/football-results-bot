@@ -56,7 +56,9 @@ export async function generateMetadata({ params: paramsPromise }: WorkDetailPage
       {
         name: authorName,
         url: work.credited_author_name?.trim()
-          ? `/adiblar/${classicAuthorSlug(work.credited_author_name)}`
+          ? /manbora/i.test(work.credited_author_name)
+            ? undefined
+            : `/adiblar/${classicAuthorSlug(work.credited_author_name)}`
           : work.authorUsername
             ? `/mualliflar/${work.authorUsername}`
             : undefined,

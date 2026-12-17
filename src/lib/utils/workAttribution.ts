@@ -30,10 +30,11 @@ export function classicAuthorSlug(name: string): string {
 /** Kitob sahifasidan muallifga havola: o'z yozuvchisi bo'lsa profili, klassik bo'lsa adib sahifasi. */
 export function getPublicWorkAuthorHref(work: PublicWork): string | null {
   const credited = work.credited_author_name?.trim();
-  if (credited) {
+  if (credited && !/manbora/i.test(credited)) {
     const slug = classicAuthorSlug(credited);
     return slug ? `/adiblar/${slug}` : null;
   }
+  if (credited) return null;
   const username = getPublicWorkAuthorUsername(work);
   return username ? `/mualliflar/${username}` : null;
 }

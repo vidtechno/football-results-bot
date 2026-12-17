@@ -8,7 +8,7 @@ import { GENRE_GROUPS } from '@/lib/config/genreGroups';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Janrlar katalogi',
+  title: 'Kitob janrlari — roman, qissa, detektiv va boshqalar',
   description:
     'O‘zbek adabiyoti va jahon kitoblari janrlar bo‘yicha: Roman, Qissa, Detektiv, Fantastika, Tarixiy, Biznes va boshqalar.',
   alternates: {

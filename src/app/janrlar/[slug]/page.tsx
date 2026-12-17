@@ -25,7 +25,8 @@ export async function generateMetadata({ params: paramsPromise }: GenreDetailPag
   const genre = await getActiveGenreBySlug(params.slug);
 
   if (!genre) {
-    return { title: 'Janr topilmadi' };
+    // Metadata bosqichida 404 — javob kodi 200 bo'lib ketmasligi uchun (loading.tsx oqimi boshlanmasdan).
+    notFound();
   }
 
   const canonicalPath = `/janrlar/${params.slug}`;

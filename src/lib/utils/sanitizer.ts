@@ -1,7 +1,7 @@
 /**
  * Strict server & client rich-text HTML sanitizer for Manbora.
  * Allows only safe semantic editorial markup:
- * <p>, <h2>, <h3>, <h4>, <blockquote>, <ul>, <ol>, <li>, <strong>, <em>, <u>, <hr>, <br>
+ * <p>, <h2>, <h3>, <h4>, <blockquote>, <ul>, <ol>, <li>, <strong>, <em>, <u>, <sup>, <hr>, <br>
  * Strictly strips scripts, iframes, objects, inputs, event handlers, and arbitrary styles.
  */
 
@@ -17,6 +17,7 @@ const ALLOWED_TAGS = new Set([
   'strong',
   'em',
   'u',
+  'sup',
   'hr',
   'br',
   'img',
@@ -156,4 +157,27 @@ export function getRichTextStats(html: string): {
     characters: charCount,
     readMinutes,
   };
+}
+
+const SUPERSCRIPT_DIGITS: Record<string, string> = {
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+  '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+};
+
+/**
+ * Izoh belgilari (¹²³⁴…) Unicode'da ikki xil blokda turadi va shriftlar ularni har xil
+ * balandlikda chizadi: ¹²³ ko'tarilgan, ⁴–⁹ esa satr chizig'iga tushib qoladi.
+ * O'qishda ularni bir xil ko'rinadigan <sup> ga aylantiramiz; bazadagi matn o'zgarmaydi.
+ * Faqat teglardan tashqaridagi matnga tegadi.
+ */
+export function superscriptDigitsToSup(html: string): string {
+  if (!html || !/[⁰¹²³⁴-⁹]/.test(html)) return html;
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) =>
+      part.startsWith('<')
+        ? part
+        : part.replace(/[⁰¹²³⁴-⁹]+/g, (run) => `<sup>${[...run].map((c) => SUPERSCRIPT_DIGITS[c]).join('')}</sup>`),
+    )
+    .join('');
 }

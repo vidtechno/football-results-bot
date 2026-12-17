@@ -55,7 +55,8 @@ export async function generateMetadata({
   const params = await paramsPromise;
   const author = await getPublicAuthorIdentity(params.username);
   if (!author) {
-    return { title: 'Muallif topilmadi' };
+    // Metadata bosqichida 404 — javob kodi 200 bo'lib ketmasligi uchun (loading.tsx oqimi boshlanmasdan).
+    notFound();
   }
 
   const profile = Array.isArray(author.profile) ? author.profile[0] : author.profile;
@@ -72,7 +73,7 @@ export async function generateMetadata({
   );
 
   return {
-    title: titles.length ? `${name} — yozuvchi, kitoblari va kitoblari` : `${name} — yozuvchi`,
+    title: titles.length ? `${name} — yozuvchi va kitoblari` : `${name} — yozuvchi`,
     description,
     keywords: authorKeywords({ name, username: params.username, genres, workTitles: titles }),
     authors: [{ name: author.pen_name, url: canonicalPath }],

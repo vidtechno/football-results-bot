@@ -1,3 +1,4 @@
+import { superscriptDigitsToSup } from '@/lib/utils/sanitizer';
 import { createAdminClient } from '@/lib/supabase/server';
 import { evaluateCanonicalChapterAccess, type ChapterAccessReason, type ChapterAccessStatus } from '@/lib/security/access';
 import type { Work, Chapter } from '@/lib/types/platform';
@@ -293,7 +294,7 @@ export async function getChapterForReading(
       .eq('chapter_id', currentChapter.id)
       .maybeSingle();
 
-    content = contentData?.content || '';
+    content = superscriptDigitsToSup(contentData?.content || '');
   }
 
   const sanitizedChapter: Chapter = {

@@ -89,7 +89,7 @@ const getCachedPublicAuthorIdentity = unstable_cache(
           .select(
             `
       *,
-      profile:profiles(id, display_name, username, avatar_url, bio, social_links, is_admin)
+      profile:profiles(id, display_name, username, avatar_url, bio, social_links)
     `,
           )
           .or(`user_id.eq.${identifier},id.eq.${identifier}`)
@@ -100,18 +100,16 @@ const getCachedPublicAuthorIdentity = unstable_cache(
           .select(
             `
           *,
-          profile:profiles!inner(id, display_name, username, avatar_url, bio, social_links, is_admin)
+          profile:profiles!inner(id, display_name, username, avatar_url, bio, social_links)
         `,
           )
           .eq('profile.username', identifier)
           .eq('status', 'approved')
           .maybeSingle();
     if (authorError) throw authorError;
-    // Platforma (admin) akkauntining yozuvchi profili ommaga ko‘rsatilmaydi
-    if (author && (author as any).profile?.is_admin) return null;
     return author;
   },
-  ['public-author-identity-v2'],
+  ['public-author-identity-v3'],
   { revalidate: 60, tags: ['public-catalogue', 'public-authors'] },
 );
 

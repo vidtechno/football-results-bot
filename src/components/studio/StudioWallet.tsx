@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Banknote, Info, ArrowDownLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
@@ -165,7 +166,7 @@ export function StudioWallet({ data, onChanged }: { data: Overview; onChanged: (
       >
         <div className="space-y-4">
           <Field label="Summa" htmlFor="po-amount" required hint={`Kamida ${formatSom(min)}, ko‘pi bilan ${formatSom(available)}`}>
-            <input id="po-amount" inputMode="numeric" className="input" value={amountNum ? amountNum.toLocaleString('ru-RU') : ''} onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/\D/g, '') })} />
+            <MoneyInput id="po-amount" className="input" value={amountNum || ''} onDigitsChange={(d) => setForm({ ...form, amount: d })} />
           </Field>
           <Field label="Karta raqami" htmlFor="po-card" required hint="Uzcard, Humo, Visa yoki Mastercard">
             <input id="po-card" inputMode="numeric" autoComplete="cc-number" className="input font-mono tracking-wider" placeholder="8600 0000 0000 0000" value={formatCard(form.cardNumber)} onChange={(e) => setForm({ ...form, cardNumber: e.target.value })} />

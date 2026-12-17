@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import React, { useState } from 'react';
 import { clsx } from 'clsx';
 import { ShieldCheck, Zap } from 'lucide-react';
@@ -87,12 +88,11 @@ export function TopupModal({
             Yoki o‘zingiz kiriting
           </label>
           <div className="relative">
-            <input
+            <MoneyInput
               id="topup-amount"
-              inputMode="numeric"
               className={clsx('input pr-16 text-lg font-bold', (tooLow || tooHigh) && 'border-rose-400')}
-              value={value ? value.toLocaleString('ru-RU') : ''}
-              onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 8))}
+              value={value || ''}
+              onDigitsChange={(d) => setAmount(d.slice(0, 8))}
               placeholder="50 000"
             />
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-400">so‘m</span>

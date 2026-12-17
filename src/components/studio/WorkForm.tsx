@@ -1,5 +1,6 @@
 'use client';
 
+import { MoneyInput } from '@/components/ui/MoneyInput';
 import React, { useEffect, useState } from 'react';
 import { Info } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
@@ -129,12 +130,11 @@ export function WorkForm({
           {value.accessType === 'paid' && (
             <>
               <Field label="Kitob narxi (so‘m)" htmlFor="w-price" hint={`${formatSom(PLATFORM_RULES.priceMin)} dan ${formatSom(PLATFORM_RULES.priceMax)} gacha`}>
-                <input
+                <MoneyInput
                   id="w-price"
-                  inputMode="numeric"
                   className="input"
-                  value={value.price ? value.price.toLocaleString('ru-RU') : ''}
-                  onChange={(e) => set('price', Number(e.target.value.replace(/\D/g, '')) || 0)}
+                  value={value.price || ''}
+                  onDigitsChange={(d) => set('price', Number(d) || 0)}
                 />
               </Field>
               {value.price > 0 && (

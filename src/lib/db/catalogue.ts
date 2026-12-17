@@ -96,7 +96,9 @@ export async function getPaginatedCatalogue(options?: {
     `,
       { count: 'exact' },
     )
-    .eq('status', 'published');
+    .eq('status', 'published')
+    // Arxivlangan kitob katalog, janr va qidiruvda ko'rinmaydi (xaridorlar kutubxonadan o'qiydi).
+    .eq('is_archived', false);
 
   if (genreWorkIds !== null) {
     if (genreWorkIds.length === 0) {

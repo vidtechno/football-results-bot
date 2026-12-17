@@ -51,6 +51,7 @@ export async function GET(request: Request) {
         )
       `)
       .eq('status', 'published')
+      .eq('is_archived', false)
       .order('published_at', { ascending: false })
       .limit(50);
 

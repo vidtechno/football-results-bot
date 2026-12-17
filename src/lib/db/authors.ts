@@ -38,6 +38,7 @@ export async function getAuthorByUsername(username: string): Promise<{
     .select('*')
     .eq('author_id', author.user_id)
     .eq('status', 'published')
+    .eq('is_archived', false)
     .is('credited_author_name', null)
     .order('published_at', { ascending: false });
 

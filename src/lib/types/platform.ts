@@ -99,6 +99,7 @@ export interface ChapterRevision {
 export interface AuthorProfile {
   user_id: string;
   pen_name: string;
+  hidden_from_directory?: boolean;
   biography: string | null;
   status: AuthorStatus;
   rejection_reason?: string | null;

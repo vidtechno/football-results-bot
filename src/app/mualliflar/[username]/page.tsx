@@ -177,6 +177,12 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
   ) as string[];
   const totalSales = (works as any[]).reduce((sum, w) => sum + Number(w.sales_count || 0), 0);
   const firstYear = (works as any[]).map((w) => w.published_at).filter(Boolean).sort()[0];
+  const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  const joinedRaw = firstYear || (author as any).created_at;
+  const joinedDate = joinedRaw ? new Date(joinedRaw) : null;
+  const joinedLabel = joinedDate && !Number.isNaN(joinedDate.getTime())
+    ? `${joinedDate.getFullYear()}-yil ${UZ_MONTHS[joinedDate.getMonth()]}dan`
+    : null;
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 pb-16">
@@ -228,20 +234,22 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
               <dd className="text-lg font-bold text-stone-900">{totalWorks}</dd>
               <dt className="text-stone-500">kitob</dt>
             </div>
-            <div>
-              <dd className="text-lg font-bold text-stone-900">{totalReads.toLocaleString('ru-RU')}</dd>
-              <dt className="text-stone-500">o‘quvchi</dt>
-            </div>
+            {totalReads > 0 && (
+              <div>
+                <dd className="text-lg font-bold text-stone-900">{totalReads.toLocaleString('ru-RU')}</dd>
+                <dt className="text-stone-500">marta o‘qilgan</dt>
+              </div>
+            )}
             {totalSales > 0 && (
               <div>
                 <dd className="text-lg font-bold text-stone-900">{totalSales.toLocaleString('ru-RU')}</dd>
                 <dt className="text-stone-500">sotuv</dt>
               </div>
             )}
-            {firstYear && (
+            {joinedLabel && (
               <div>
-                <dd className="text-lg font-bold text-stone-900">{String(firstYear).slice(0, 4)}</dd>
-                <dt className="text-stone-500">yildan beri</dt>
+                <dd className="text-lg font-bold text-stone-900">{joinedLabel}</dd>
+                <dt className="text-stone-500">Manbora’da</dt>
               </div>
             )}
           </dl>

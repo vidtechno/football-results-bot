@@ -76,7 +76,19 @@ function PasswordInput({
   );
 }
 
-export function AuthShell({ title, subtitle, children, wide }: { title: string; subtitle?: string; children: React.ReactNode; wide?: boolean }) {
+export function AuthShell({
+  title,
+  subtitle,
+  children,
+  wide,
+  tab,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  wide?: boolean;
+  tab?: 'login' | 'register';
+}) {
   return (
     <div className={clsx('mx-auto my-6 w-full px-1 sm:my-12', wide ? 'max-w-2xl' : 'max-w-md')}>
       <div className="mb-6 text-center">
@@ -86,7 +98,31 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
         <h1 className="mt-4 font-display text-2xl font-bold text-stone-900">{title}</h1>
         {subtitle && <p className="mt-1.5 text-sm text-stone-600">{subtitle}</p>}
       </div>
-      <div className="card card-pad">{children}</div>
+      <div className="card overflow-hidden">
+        {tab && (
+          <nav aria-label="Kirish yoki ro‘yxatdan o‘tish" className="grid grid-cols-2 border-b border-stone-200 text-center text-[15px] font-semibold">
+            {([
+              { v: 'login', href: '/kirish', label: 'Kirish' },
+              { v: 'register', href: '/royxatdan-otish', label: 'Ro‘yxatdan o‘tish' },
+            ] as const).map((t) => (
+              <Link
+                key={t.v}
+                href={t.href}
+                aria-current={tab === t.v ? 'page' : undefined}
+                className={clsx(
+                  'relative py-3.5 transition-colors',
+                  tab === t.v
+                    ? 'text-stone-900 after:absolute after:inset-x-6 after:bottom-0 after:h-[3px] after:rounded-full after:bg-emerald-600'
+                    : 'bg-stone-50 text-stone-500 hover:bg-stone-100 hover:text-stone-800',
+                )}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="card-pad">{children}</div>
+      </div>
     </div>
   );
 }
@@ -137,7 +173,7 @@ export function LoginForm({ redirectTo, notice }: { redirectTo: string; notice?:
   }
 
   return (
-    <AuthShell title="Xush kelibsiz!" subtitle="Username va parolingiz bilan kiring">
+    <AuthShell tab="login" title="Xush kelibsiz!" subtitle="Akkauntingizga username va parol bilan kiring">
       <form onSubmit={submit} className="space-y-4" noValidate>
         {notice && !error && !deviceLimit && <Alert tone="info">{notice}</Alert>}
         {error && <Alert tone="error">{error}</Alert>}
@@ -186,24 +222,33 @@ export function LoginForm({ redirectTo, notice }: { redirectTo: string; notice?:
         </Field>
         <Field label="Parol" required htmlFor="password">
           <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" placeholder="••••••••" />
+          <div className="mt-2 text-right">
+            <button type="button" onClick={() => setShowForgot((s) => !s)} className="text-sm font-medium text-stone-500 hover:text-stone-800">
+              Parolni unutdingizmi?
+            </button>
+          </div>
         </Field>
-        <button type="submit" disabled={busy} className="btn btn-primary w-full">
-          {busy ? <Spinner /> : null} Kirish
-        </button>
-        <div className="flex items-center justify-between text-sm">
-          <button type="button" onClick={() => setShowForgot((s) => !s)} className="font-medium text-stone-500 hover:text-stone-800">
-            Parolni unutdingizmi?
-          </button>
-          <Link href="/royxatdan-otish" className="font-semibold text-emerald-800 hover:underline">
-            Ro‘yxatdan o‘tish
-          </Link>
-        </div>
         {showForgot && (
           <Alert tone="info" title="Parolni tiklash">
             Telegram orqali <a className="font-semibold underline" href="https://t.me/manbora_admin" target="_blank" rel="noreferrer">@manbora_admin</a> ga
             username’ingizni yozing. Shaxsingiz tasdiqlangach, yangi parol o‘rnatib beramiz.
           </Alert>
         )}
+        <button type="submit" disabled={busy} className="btn btn-primary w-full">
+          {busy ? <Spinner /> : null} Kirish
+        </button>
+
+        <div className="relative py-1 text-center">
+          <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-stone-200" />
+          <span className="relative bg-white px-3 text-sm text-stone-500">Manbora’da yangimisiz?</span>
+        </div>
+        <Link
+          href="/royxatdan-otish"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-emerald-600 px-4 py-3 text-[15px] font-semibold text-emerald-800 transition hover:bg-emerald-50"
+        >
+          Ro‘yxatdan o‘tish — bepul <ArrowRight className="h-4 w-4" />
+        </Link>
+        <p className="text-center text-xs text-stone-500">Kitobxon yoki yozuvchi sifatida bir daqiqada akkaunt oching.</p>
       </form>
     </AuthShell>
   );
@@ -255,6 +300,7 @@ export function RegisterForm({ initialRole = 'reader', redirectTo }: { initialRo
 
   return (
     <AuthShell
+      tab="register"
       wide={role === 'writer'}
       title={role === 'writer' ? 'Yozuvchi sifatida ro‘yxatdan o‘tish' : 'Ro‘yxatdan o‘tish'}
       subtitle={role === 'writer' ? 'Akkaunt yarating va yozuvchilikka ariza topshiring' : 'Bir daqiqada akkaunt yarating va o‘qishni boshlang'}
@@ -363,7 +409,7 @@ export function RegisterForm({ initialRole = 'reader', redirectTo }: { initialRo
         <p className="text-center text-sm text-stone-600">
           Akkauntingiz bormi?{' '}
           <Link href="/kirish" className="font-semibold text-emerald-800 hover:underline">
-            Kirish
+            Kirish →
           </Link>
         </p>
       </form>

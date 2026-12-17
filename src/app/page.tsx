@@ -56,6 +56,7 @@ export default async function HomePage() {
       .from('author_profiles')
       .select('user_id, pen_name, full_name, profile:profiles(id, display_name, username, avatar_url)')
       .eq('status', 'approved')
+      .eq('hidden_from_directory', false)
       .limit(12),
   ]);
 

@@ -159,19 +159,31 @@ export function WriterApplicationFields({
         </Field>
       </div>
 
-      <label className={clsx('flex cursor-pointer items-start gap-3 rounded-2xl border bg-stone-50 p-3.5 text-sm text-stone-700', errorField === 'acceptTerms' ? 'border-rose-300' : 'border-stone-200')}>
+      <label
+        className={clsx(
+          'flex cursor-pointer items-start gap-3.5 rounded-2xl border-2 p-4 text-[15px] leading-relaxed transition-colors',
+          value.acceptTerms
+            ? 'border-emerald-600 bg-emerald-50 text-stone-800'
+            : errorField === 'acceptTerms'
+              ? 'border-rose-400 bg-rose-50 text-stone-800'
+              : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400',
+        )}
+      >
         <input
           type="checkbox"
-          className="mt-0.5 h-4 w-4 accent-emerald-700"
+          className="mt-0.5 h-6 w-6 shrink-0 cursor-pointer rounded-md accent-emerald-700"
           checked={value.acceptTerms}
           onChange={(e) => set('acceptTerms', e.target.checked)}
         />
         <span>
-          Kitoblar o‘zimga tegishli ekanini tasdiqlayman va{' '}
-          <Link href="/qaydlar" target="_blank" className="font-semibold text-emerald-800 underline">
-            platforma qoidalari
-          </Link>
-          ga roziman. Har bir sotuvdan 70% menga, 30% platformaga tegishli bo‘lishini bilaman.
+          <span className="block font-semibold text-stone-900">Shartlarga roziman</span>
+          <span className="mt-1 block">
+            Kitoblar o‘zimga tegishli ekanini tasdiqlayman va{' '}
+            <Link href="/qaydlar" target="_blank" className="font-semibold text-emerald-800 underline">
+              platforma qoidalari
+            </Link>
+            ga roziman. Har bir sotuvdan 70% menga, 30% platformaga tegishli bo‘lishini bilaman.
+          </span>
         </span>
       </label>
     </div>

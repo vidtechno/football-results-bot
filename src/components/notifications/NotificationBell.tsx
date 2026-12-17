@@ -57,8 +57,9 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
       {isOpen && (
         <div
           className={clsx(
-            'absolute right-0 mt-2 bg-white rounded-2xl border border-[#E4E4E7] shadow-xl z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-150',
-            isMobile ? 'w-80 max-w-[90vw]' : 'w-88',
+            'bg-white rounded-2xl border border-[#E4E4E7] shadow-xl z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-150',
+            // Telefonda ekran bo‘yicha deyarli to‘liq kenglik, kompyuterda 400px
+            'fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[400px]',
           )}
         >
           {/* Header */}
@@ -88,7 +89,7 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
           </div>
 
           {/* List */}
-          <div className="max-h-72 overflow-y-auto divide-y divide-[#F4F4F5] text-xs">
+          <div className="max-h-[min(60vh,440px)] overflow-y-auto divide-y divide-[#F4F4F5] text-xs">
             {notifications.length === 0 ? (
               <div className="p-6 text-center text-[#A1A1AA] font-medium text-xs">
                 Hozircha yangi bildirishnomalar yo‘q
@@ -107,19 +108,19 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
                       setIsOpen(false);
                     }}
                     className={clsx(
-                      'p-3 block transition-colors hover:bg-[#FAFAFA]',
+                      'px-4 py-3 block transition-colors hover:bg-[#FAFAFA]',
                       isUnread && 'bg-emerald-50/40',
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-bold text-[#18181B] text-xs line-clamp-1">
+                      <p className="font-bold text-[#18181B] text-[13px] leading-snug line-clamp-2">
                         {item.title}
                       </p>
                       {isUnread && (
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1" />
                       )}
                     </div>
-                    <p className="text-[11px] text-[#71717A] mt-0.5 line-clamp-2">
+                    <p className="text-xs leading-snug text-[#71717A] mt-1 line-clamp-3">
                       {item.body || item.message || item.summary || ''}
                     </p>
                     <span className="text-[10px] text-[#A1A1AA] block mt-1">

@@ -6,6 +6,7 @@ import { Bell, Check, Sparkles, BookOpen, Clock, AlertCircle } from 'lucide-reac
 import { getCurrentProfile, createAdminClient } from '@/lib/supabase/server';
 import { formatUzbekDate } from '@/lib/utils/formatters';
 import { NotificationsReadStatus } from '@/components/notifications/NotificationsReadStatus';
+import { ADMIN_NOTIFICATION_TYPE } from '@/lib/notifications/kinds';
 import { NOTIFICATIONS_ENABLED } from '@/lib/config/features';
 
 export const revalidate = 0;
@@ -34,6 +35,7 @@ export default async function BildirishnomalarPage() {
     .from('in_site_notifications')
     .select('*')
     .eq('user_id', profile.id)
+    .neq('type', ADMIN_NOTIFICATION_TYPE)
     .order('created_at', { ascending: false })
     .limit(50);
 

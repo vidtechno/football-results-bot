@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentProfile, createAdminClient } from '@/lib/supabase/server';
 import { NOTIFICATIONS_ENABLED } from '@/lib/config/features';
+import { ADMIN_NOTIFICATION_TYPE } from '@/lib/notifications/kinds';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,12 +26,14 @@ export async function GET(req: NextRequest) {
         .from('in_site_notifications')
         .select('*')
         .eq('user_id', profile.id)
+        .neq('type', ADMIN_NOTIFICATION_TYPE)
         .order('created_at', { ascending: false })
         .limit(40),
       admin
         .from('in_site_notifications')
         .select('id', { count: 'exact', head: true })
         .eq('user_id', profile.id)
+        .neq('type', ADMIN_NOTIFICATION_TYPE)
         .eq('is_read', false)
         .is('read_at', null),
     ]);
@@ -75,6 +78,7 @@ export async function POST(req: NextRequest) {
         .from('in_site_notifications')
         .update({ is_read: true, read_at: nowIso })
         .eq('user_id', profile.id)
+        .neq('type', ADMIN_NOTIFICATION_TYPE)
         .eq('is_read', false);
 
       if (error) {
@@ -83,6 +87,7 @@ export async function POST(req: NextRequest) {
           .from('in_site_notifications')
           .update({ is_read: true })
           .eq('user_id', profile.id)
+          .neq('type', ADMIN_NOTIFICATION_TYPE)
           .eq('is_read', false);
       }
 

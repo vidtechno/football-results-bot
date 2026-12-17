@@ -33,6 +33,7 @@ import { Finance } from './sections/Finance';
 import { Stats } from './sections/Stats';
 import { Support } from './sections/Support';
 import { SettingsSection } from './sections/Settings';
+import { AdminNotifications } from './AdminNotifications';
 
 export type AdminTab =
   | 'dashboard'
@@ -90,9 +91,10 @@ export function AdminApp() {
     return () => clearInterval(t);
   }, [user, forbidden, refresh]);
 
-  const go = (t: AdminTab) => {
+  const go = (t: AdminTab, thread?: string) => {
     setTab(t);
-    router.replace(t === 'dashboard' ? '/diyoration' : `/diyoration?tab=${t}`, { scroll: false });
+    const qs = t === 'dashboard' ? '' : `?tab=${t}${thread ? `&thread=${encodeURIComponent(thread)}` : ''}`;
+    router.replace(`/diyoration${qs}`, { scroll: false });
     window.scrollTo({ top: 0 });
   };
 
@@ -128,9 +130,12 @@ export function AdminApp() {
               <p className="text-[11px] font-medium text-stone-500">Boshqaruv paneli</p>
             </div>
           </div>
-          <Link href="/" className="btn btn-ghost btn-sm">
-            <ArrowLeft className="h-4 w-4" /> Saytga qaytish
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <AdminNotifications go={go} refreshKey={overview} />
+            <Link href="/" className="btn btn-ghost btn-sm">
+              <ArrowLeft className="h-4 w-4" /> Saytga qaytish
+            </Link>
+          </div>
         </div>
         {/* Mobil navigatsiya */}
         <nav className="scroll-x gap-1 border-t border-stone-100 px-3 py-2 lg:hidden">

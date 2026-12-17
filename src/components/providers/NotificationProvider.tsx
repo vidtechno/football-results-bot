@@ -1,5 +1,6 @@
 'use client';
 
+import { isAdminNotification } from '@/lib/notifications/kinds';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { supabase } from '@/lib/supabase/client';
@@ -160,6 +161,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           setNotifications((previous) => {
             const incoming = payload.new as NotificationItem | undefined;
             const removed = payload.old as Partial<NotificationItem> | undefined;
+            // Admin xizmat xabarlari shaxsiy qo‘ng‘iroqchaga tushmaydi
+            if (incoming && isAdminNotification(incoming as any)) return previous;
             let next = previous;
             if (payload.eventType === 'INSERT' && incoming?.id) {
               next = [incoming, ...previous.filter((item) => item.id !== incoming.id)].slice(0, 40);

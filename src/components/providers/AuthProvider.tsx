@@ -58,6 +58,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const res = await fetch('/api/auth/profile', { headers });
           if (res.ok) {
             const data = await res.json();
+            if (!data.profile) {
+              // Sessiya serverda tan olinmadi (qurilma chiqarib yuborilgan yoki limitdan tashqari kirish).
+              await supabase.auth.signOut({ scope: 'local' });
+              if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/kirish')) {
+                window.location.assign('/kirish?reason=device');
+              }
+              return null;
+            }
             return {
               profile: data.profile as Profile,
               isAdmin: Boolean(data.isAdmin),
@@ -161,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     try {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
     } catch {
       // ignore
     }

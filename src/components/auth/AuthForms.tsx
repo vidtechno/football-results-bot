@@ -10,6 +10,20 @@ import { Alert, Field, Spinner } from '@/components/ui/kit';
 import { WriterApplicationFields, EMPTY_WRITER_FORM, type WriterForm } from '@/components/auth/WriterApplicationFields';
 import { normalizeUsername, validateUsername } from '@/lib/config/platform';
 
+type LimitDevice = { id: string; label: string; lastActiveAt: string };
+
+function formatDeviceTime(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const diff = Math.max(0, Date.now() - d.getTime());
+  const min = Math.round(diff / 60000);
+  if (min < 2) return 'hozir';
+  if (min < 60) return `${min} daqiqa oldin`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} soat oldin`;
+  return `${Math.round(h / 24)} kun oldin`;
+}
+
 async function postJson(url: string, body: unknown) {
   const res = await fetch(url, {
     method: 'POST',
@@ -77,7 +91,7 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
   );
 }
 
-export function LoginForm({ redirectTo }: { redirectTo: string }) {
+export function LoginForm({ redirectTo, notice }: { redirectTo: string; notice?: string }) {
   const router = useRouter();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
@@ -85,17 +99,26 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [busy, setBusy] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  const [deviceLimit, setDeviceLimit] = useState<{ message: string; devices: LimitDevice[]; canReplace: boolean } | null>(null);
+
+  async function doLogin(replaceSessionIds?: string[]) {
     setError(null);
-    if (!login.trim() || !password) {
-      setError('Username va parolni kiriting');
-      return;
-    }
     setBusy(true);
     try {
-      const json = await postJson('/api/auth/login', { login, password });
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ login, password, replaceSessionIds }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.status === 409 && json.code === 'DEVICE_LIMIT') {
+        setDeviceLimit({ message: json.error, devices: json.devices || [], canReplace: Boolean(json.canReplace) });
+        setBusy(false);
+        return;
+      }
+      if (!res.ok || !json.success) throw new Error(json.error || 'Xatolik yuz berdi');
       await applySession(json.session);
+      setDeviceLimit(null);
       router.replace(redirectTo);
       router.refresh();
     } catch (err: any) {
@@ -104,10 +127,48 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
     }
   }
 
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!login.trim() || !password) {
+      setError('Username va parolni kiriting');
+      return;
+    }
+    await doLogin();
+  }
+
   return (
     <AuthShell title="Xush kelibsiz!" subtitle="Username va parolingiz bilan kiring">
       <form onSubmit={submit} className="space-y-4" noValidate>
+        {notice && !error && !deviceLimit && <Alert tone="info">{notice}</Alert>}
         {error && <Alert tone="error">{error}</Alert>}
+        {deviceLimit && (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" role="alert">
+            <p className="font-semibold">{deviceLimit.message}</p>
+            <ul className="mt-3 space-y-2">
+              {deviceLimit.devices.map((d) => (
+                <li key={d.id} className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-amber-200">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-stone-900">{d.label}</span>
+                    <span className="block text-xs text-stone-500">Oxirgi faollik: {formatDeviceTime(d.lastActiveAt)}</span>
+                  </span>
+                  {deviceLimit.canReplace && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => doLogin([d.id])}
+                      className="shrink-0 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-700 disabled:opacity-50"
+                    >
+                      Chiqarish
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-amber-900/80">
+              Bitta akkauntdan bir vaqtda faqat 2 ta qurilmada foydalanish mumkin. Chiqarilgan qurilmada akkauntdan avtomatik chiqiladi.
+            </p>
+          </div>
+        )}
         <Field label="Username" required htmlFor="login">
           <div className="relative">
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">@</span>

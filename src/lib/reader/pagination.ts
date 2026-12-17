@@ -2,10 +2,10 @@
  * High-performance deterministic reader pagination engine.
  *
  * Requirements:
- * - Target approximately 200 words per page.
+ * - Target approximately 300 words per page.
  * - Never split in the middle of a word.
  * - Preserve whole paragraphs and HTML formatting (headings, quotes, lists, bold, italic).
- * - Pages may slightly exceed 200 words to preserve paragraph boundaries.
+ * - Pages may slightly exceed 300 words to preserve paragraph boundaries.
  * - Zero words lost, zero words duplicated.
  * - Deterministic: returning readers always arrive at the exact same logical page.
  */
@@ -123,11 +123,11 @@ function splitLongParagraph(block: string, targetWords: number): string[] {
 }
 
 /**
- * Paginates chapter HTML content deterministically into ~200 word pages.
+ * Paginates chapter HTML content deterministically into ~300 word pages.
  */
 export function paginateChapterContent(
   htmlContent: string,
-  targetWordsPerPage: number = 200,
+  targetWordsPerPage: number = 300,
 ): PaginatedChapter {
   if (!htmlContent || !htmlContent.trim()) {
     return {
@@ -139,7 +139,7 @@ export function paginateChapterContent(
 
   const totalWords = countHtmlWords(htmlContent);
 
-  // If content is 200 words or less, single page presentation
+  // If content fits on one page, single page presentation
   if (totalWords <= targetWordsPerPage) {
     return {
       pages: [htmlContent],
@@ -164,12 +164,12 @@ export function paginateChapterContent(
   for (const block of blocks) {
     const blockWords = countHtmlWords(block);
 
-    // If adding this block exceeds target AND current page already has a reasonable chunk (>= 120 words),
+    // If adding this block exceeds target AND current page already has a reasonable chunk (>= 60% of target),
     // finalize current page and start a new one.
     if (
       currentPageBlocks.length > 0 &&
       currentWordCount + blockWords > targetWordsPerPage &&
-      currentWordCount >= 120
+      currentWordCount >= Math.round(targetWordsPerPage * 0.6)
     ) {
       pages.push(currentPageBlocks.join(''));
       currentPageBlocks = [block];

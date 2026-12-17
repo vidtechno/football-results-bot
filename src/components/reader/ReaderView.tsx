@@ -216,12 +216,12 @@ export function ReaderView({
       work.access_type !== 'free' &&
       Number(work.full_work_price || 0) > 0);
 
-  // ~200-Word Deterministic Pagination Engine
+  // ~300-Word Deterministic Pagination Engine
   const paginated = useMemo(() => {
     if (!hasAccess || !currentChapter.content) {
       return { pages: [''], totalWords: 0, totalPages: 1 };
     }
-    return paginateChapterContent(currentChapter.content, 200);
+    return paginateChapterContent(currentChapter.content, 300);
   }, [hasAccess, currentChapter.content]);
 
   // Current page state (1-indexed) initialized using freshest progress
@@ -784,6 +784,29 @@ export function ReaderView({
     router.push(`/asarlar/${work.slug}/${nextChapter.slug}`);
   }, [isLoggedIn, nextChapter, router, work.id, work.slug]);
 
+  // Mobile swipe navigation between pages (horizontal swipe only, ignores text selection)
+  const touchStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, []);
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start) return;
+      const sel = typeof window !== 'undefined' ? window.getSelection()?.toString() : '';
+      if (sel) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Date.now() - start.t > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+      if (dx < 0) goToNextPage();
+      else goToPrevPage();
+    },
+    [goToNextPage, goToPrevPage],
+  );
+
   // Keyboard navigation
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -835,6 +858,7 @@ export function ReaderView({
       className={clsx(
         'min-h-screen transition-colors duration-200 antialiased selection:bg-amber-200 selection:text-amber-950 pb-32',
         themeClass,
+        theme === 'dark' && 'dark',
       )}
     >
       {/* Top Page Progress Indicator Bar */}
@@ -932,193 +956,216 @@ export function ReaderView({
           </div>
         </div>
 
+      </header>
+
         {/* Preferences Drawer Panel */}
-        {showSettings && (
-          <div className="max-w-md mx-auto mt-2 p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl space-y-5 animate-in fade-in slide-in-from-top-2 duration-150 text-stone-800 dark:text-stone-200">
-            {/* Theme picker */}
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
-                Mavzu
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTheme('light');
-                    savePrefs({ theme: 'light' });
-                  }}
-                  className={clsx(
-                    'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
-                    theme === 'light'
-                      ? 'bg-white border-amber-600 text-stone-900 shadow-xs ring-1 ring-amber-600'
-                      : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200',
-                  )}
-                >
-                  <Sun className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Yorug‘</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTheme('sepia');
-                    savePrefs({ theme: 'sepia' });
-                  }}
-                  className={clsx(
-                    'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
-                    theme === 'sepia'
-                      ? 'bg-[#F4ECD8] border-amber-800 text-[#3C3226] shadow-xs ring-1 ring-amber-800'
-                      : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200',
-                  )}
-                >
-                  <Coffee className="w-3.5 h-3.5 text-amber-800" />
-                  <span>Sepiya</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTheme('dark');
-                    savePrefs({ theme: 'dark' });
-                  }}
-                  className={clsx(
-                    'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
-                    theme === 'dark'
-                      ? 'bg-stone-950 border-amber-500 text-stone-100 shadow-xs ring-1 ring-amber-500'
-                      : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200',
-                  )}
-                >
-                  <Moon className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Tungi</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Font Family */}
-            <label className="flex items-center justify-between gap-4 rounded-xl border border-stone-200 dark:border-stone-700 p-3 text-xs font-bold">
-              <span>Bob tugaganda avtomatik davom etish</span>
-              <input type="checkbox" checked={autoAdvance} onChange={(e) => { setAutoAdvance(e.target.checked); savePrefs({ autoAdvance: e.target.checked }); }} className="accent-amber-600" />
+      {showSettings && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reader-settings-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSettings(false);
+          }}
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] sm:p-4 animate-in fade-in duration-150"
+        >
+        <div className="w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-5 animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 text-stone-800 dark:text-stone-200">
+          <div className="mx-auto -mt-1 mb-1 h-1.5 w-10 rounded-full bg-stone-200 dark:bg-stone-700 sm:hidden" />
+          <div className="flex items-center justify-between">
+            <h2 id="reader-settings-title" className="text-base font-black">Mutolaa sozlamalari</h2>
+            <button
+              type="button"
+              onClick={() => setShowSettings(false)}
+              className="rounded-xl p-2 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+              aria-label="Yopish"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          {/* Theme picker */}
+          <div>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+              Mavzu
             </label>
-
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
-                Shrift turi
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFontFamily('inter');
-                    savePrefs({ fontFamily: 'inter' });
-                  }}
-                  className={clsx(
-                    'py-2 px-3 rounded-xl border text-xs font-sans font-bold transition-all',
-                    fontFamily === 'inter'
-                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs'
-                      : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400',
-                  )}
-                >
-                  Inter
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFontFamily('system');
-                    savePrefs({ fontFamily: 'system' });
-                  }}
-                  className={clsx(
-                    'py-2 px-3 rounded-xl border text-xs font-sans font-bold transition-all',
-                    fontFamily === 'system'
-                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs'
-                      : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400',
-                  )}
-                >
-                  Tizim shrifti
-                </button>
-              </div>
-            </div>
-
-            {/* Font Size */}
-            <div>
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                  Hajm
-                </label>
-                <span className="text-xs font-mono font-bold text-amber-600">{fontSize}px</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-stone-400">A-</span>
-                <input
-                  type="range"
-                  min={14}
-                  max={28}
-                  step={1}
-                  value={fontSize}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    setFontSize(val);
-                    savePrefs({ fontSize: val });
-                  }}
-                  className="w-full accent-amber-600"
-                />
-                <span className="text-sm font-bold text-stone-700 dark:text-stone-300">A+</span>
-              </div>
-            </div>
-
-            {/* Line Height */}
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
-                Qatorlar oralig‘i
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['normal', 'relaxed', 'loose'] as LineHeight[]).map((lh) => (
-                  <button
-                    key={lh}
-                    type="button"
-                    onClick={() => {
-                      setLineHeight(lh);
-                      savePrefs({ lineHeight: lh });
-                    }}
-                    className={clsx(
-                      'py-1.5 px-2 rounded-xl border text-xs font-medium transition-all capitalize',
-                      lineHeight === lh
-                        ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold'
-                        : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-500',
-                    )}
-                  >
-                    {lh === 'normal' ? 'Ixcham' : lh === 'relaxed' ? 'Qulay' : 'Keng'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Content Width */}
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
-                Matn kengligi
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['narrow', 'medium', 'wide'] as ContentWidth[]).map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    onClick={() => {
-                      setContentWidth(w);
-                      savePrefs({ contentWidth: w });
-                    }}
-                    className={clsx(
-                      'py-1.5 px-2 rounded-xl border text-xs font-medium transition-all capitalize',
-                      contentWidth === w
-                        ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold'
-                        : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-500',
-                    )}
-                  >
-                    {w === 'narrow' ? 'Tor' : w === 'medium' ? 'O‘rta' : 'Keng'}
-                  </button>
-                ))}
-              </div>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTheme('light');
+                  savePrefs({ theme: 'light' });
+                }}
+                className={clsx(
+                  'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
+                  theme === 'light'
+                    ? 'bg-white border-amber-600 text-stone-900 shadow-xs ring-1 ring-amber-600'
+                    : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700',
+                )}
+              >
+                <Sun className="w-3.5 h-3.5 text-amber-600" />
+                <span>Yorug‘</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTheme('sepia');
+                  savePrefs({ theme: 'sepia' });
+                }}
+                className={clsx(
+                  'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
+                  theme === 'sepia'
+                    ? 'bg-[#F4ECD8] border-amber-800 text-[#3C3226] shadow-xs ring-1 ring-amber-800'
+                    : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700',
+                )}
+              >
+                <Coffee className="w-3.5 h-3.5 text-amber-800" />
+                <span>Sepiya</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTheme('dark');
+                  savePrefs({ theme: 'dark' });
+                }}
+                className={clsx(
+                  'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
+                  theme === 'dark'
+                    ? 'bg-stone-950 border-amber-500 text-stone-100 shadow-xs ring-1 ring-amber-500'
+                    : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700',
+                )}
+              >
+                <Moon className="w-3.5 h-3.5 text-amber-400" />
+                <span>Tungi</span>
+              </button>
             </div>
           </div>
-        )}
-      </header>
+
+          {/* Font Family */}
+          <label className="flex items-center justify-between gap-4 rounded-xl border border-stone-200 dark:border-stone-700 p-3 text-xs font-bold">
+            <span>Bob tugaganda avtomatik davom etish</span>
+            <input type="checkbox" checked={autoAdvance} onChange={(e) => { setAutoAdvance(e.target.checked); savePrefs({ autoAdvance: e.target.checked }); }} className="accent-amber-600" />
+          </label>
+
+          <div>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+              Shrift turi
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setFontFamily('inter');
+                  savePrefs({ fontFamily: 'inter' });
+                }}
+                className={clsx(
+                  'py-2 px-3 rounded-xl border text-xs font-sans font-bold transition-all',
+                  fontFamily === 'inter'
+                    ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs'
+                    : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400',
+                )}
+              >
+                Inter
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFontFamily('system');
+                  savePrefs({ fontFamily: 'system' });
+                }}
+                className={clsx(
+                  'py-2 px-3 rounded-xl border text-xs font-sans font-bold transition-all',
+                  fontFamily === 'system'
+                    ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs'
+                    : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400',
+                )}
+              >
+                Tizim shrifti
+              </button>
+            </div>
+          </div>
+
+          {/* Font Size */}
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                Hajm
+              </label>
+              <span className="text-xs font-mono font-bold text-amber-600">{fontSize}px</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold text-stone-400">A-</span>
+              <input
+                type="range"
+                min={14}
+                max={28}
+                step={1}
+                value={fontSize}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setFontSize(val);
+                  savePrefs({ fontSize: val });
+                }}
+                className="w-full accent-amber-600"
+              />
+              <span className="text-sm font-bold text-stone-700 dark:text-stone-300">A+</span>
+            </div>
+          </div>
+
+          {/* Line Height */}
+          <div>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+              Qatorlar oralig‘i
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['normal', 'relaxed', 'loose'] as LineHeight[]).map((lh) => (
+                <button
+                  key={lh}
+                  type="button"
+                  onClick={() => {
+                    setLineHeight(lh);
+                    savePrefs({ lineHeight: lh });
+                  }}
+                  className={clsx(
+                    'py-1.5 px-2 rounded-xl border text-xs font-medium transition-all capitalize',
+                    lineHeight === lh
+                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold'
+                      : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-500',
+                  )}
+                >
+                  {lh === 'normal' ? 'Ixcham' : lh === 'relaxed' ? 'Qulay' : 'Keng'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Content Width */}
+          <div>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+              Matn kengligi
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['narrow', 'medium', 'wide'] as ContentWidth[]).map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => {
+                    setContentWidth(w);
+                    savePrefs({ contentWidth: w });
+                  }}
+                  className={clsx(
+                    'py-1.5 px-2 rounded-xl border text-xs font-medium transition-all capitalize',
+                    contentWidth === w
+                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold'
+                      : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-500',
+                  )}
+                >
+                  {w === 'narrow' ? 'Tor' : w === 'medium' ? 'O‘rta' : 'Keng'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        </div>
+      )}
 
       {/* Persistent desktop reading tools */}
       <aside className="fixed right-5 top-20 bottom-5 z-30 hidden w-60 xl:flex flex-col rounded-3xl border border-stone-200/80 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 p-4 shadow-lg backdrop-blur-md">
@@ -1386,13 +1433,16 @@ export function ReaderView({
           )}
         </header>
 
-        {/* Chapter Body (Paginated ~200 words) or Paywall Unlock Card */}
+        {/* Chapter Body (Paginated ~300 words) or Paywall Unlock Card */}
         {hasAccess ? (
           <div className="space-y-8">
             <article
               ref={articleRef}
               onMouseUp={captureSelection}
-              onTouchEnd={captureSelection}
+              onTouchEnd={(e) => {
+                captureSelection();
+                handleTouchEnd(e);
+              }}
               style={{
                 fontSize: `${fontSize}px`,
                 lineHeight:
@@ -1402,6 +1452,7 @@ export function ReaderView({
                     ? 'var(--font-sans-family)'
                     : 'Arial, Helvetica, system-ui, sans-serif',
               }}
+              onTouchStart={handleTouchStart}
               className="reader-article selection:bg-amber-200 selection:text-amber-950 font-normal leading-relaxed space-y-6 min-h-[300px]"
               dangerouslySetInnerHTML={{ __html: paginated.pages[currentPage - 1] || '' }}
             />
@@ -1437,7 +1488,7 @@ export function ReaderView({
               <CompletionCard workTitle={work.title} authorName={getPublicWorkAuthorName(work)} coverUrl={work.cover_url} />
             )}
 
-            {/* Within-Chapter Pagination Controls (~200 words per page) */}
+            {/* Within-Chapter Pagination Controls (~300 words per page) */}
             {paginated.totalPages > 1 && (
               <div className="pt-6 border-t border-stone-200/60 dark:border-stone-800 flex items-center justify-between gap-3">
                 <button

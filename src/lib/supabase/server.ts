@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { createServerClient as createSSRServerClient } from '@supabase/ssr';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { sessionIdFromToken } from '@/lib/server/sessionToken';
 import { cookies } from 'next/headers';
 import type { Profile } from '@/lib/types/platform';
 
@@ -118,6 +119,7 @@ export const getCurrentProfile = requestCache(async function getCurrentProfile(
   authHeader?: string | null
 ): Promise<Profile | null> {
   let authenticatedUser: any = null;
+  let accessToken: string | null = null;
 
   // Anonymous traffic is the common path. Avoid two remote auth/profile calls when
   // the request has neither a bearer token nor any Supabase session cookie.
@@ -147,6 +149,7 @@ export const getCurrentProfile = requestCache(async function getCurrentProfile(
         const { data: { user }, error } = await adminClient.auth.getUser(token);
         if (!error && user) {
           authenticatedUser = user;
+          accessToken = token;
         }
       } catch {
         // invalid bearer
@@ -161,6 +164,8 @@ export const getCurrentProfile = requestCache(async function getCurrentProfile(
       const { data: { user }, error } = await ssrClient.auth.getUser();
       if (!error && user) {
         authenticatedUser = user;
+        const { data: { session } } = await ssrClient.auth.getSession();
+        accessToken = session?.access_token || null;
       }
     } catch {
       // In contexts where cookies() is not available
@@ -180,6 +185,7 @@ export const getCurrentProfile = requestCache(async function getCurrentProfile(
         const { data: { user }, error } = await adminClient.auth.getUser(legacyToken);
         if (!error && user) {
           authenticatedUser = user;
+          accessToken = legacyToken;
         }
       }
     } catch {
@@ -191,12 +197,21 @@ export const getCurrentProfile = requestCache(async function getCurrentProfile(
     return null;
   }
 
+  // Qurilma cheklovi: sessiya saytning kirish API'si orqali ro'yxatga olingan bo'lishi shart.
+  // Chiqarib yuborilgan yoki Supabase'ga to'g'ridan-to'g'ri ochilgan sessiya — "kirmagan" hisoblanadi.
+  const sessionId = sessionIdFromToken(accessToken);
+
   try {
-    let { data: profile, error: profError } = await adminClient
-      .from('profiles')
-      .select('*')
-      .eq('id', authenticatedUser.id)
-      .maybeSingle();
+    const [profileRes, deviceRes] = await Promise.all([
+      adminClient.from('profiles').select('*').eq('id', authenticatedUser.id).maybeSingle(),
+      sessionId
+        ? adminClient.from('user_device_sessions').select('session_id').eq('session_id', sessionId).maybeSingle()
+        : Promise.resolve({ data: { session_id: null }, error: null } as any),
+    ]);
+    if (sessionId && !deviceRes.error && !deviceRes.data) {
+      return null;
+    }
+    let { data: profile, error: profError } = profileRes;
 
     if (profError) {
       console.warn('public.profiles jadvalini o‘qishda xatolik:', profError.message);

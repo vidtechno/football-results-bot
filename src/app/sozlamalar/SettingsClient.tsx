@@ -6,6 +6,7 @@ import { Save, KeyRound } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { ImageUploadDropzone } from '@/components/ui/ImageUploadDropzone';
 import { api } from '@/lib/client/api';
+import { DevicesCard } from './DevicesCard';
 import { Alert, Card, Field, PageHeader, Spinner } from '@/components/ui/kit';
 
 export default function SettingsClient() {
@@ -139,6 +140,8 @@ export default function SettingsClient() {
           </button>
         </Card>
       </form>
+
+      <DevicesCard />
     </div>
   );
 }

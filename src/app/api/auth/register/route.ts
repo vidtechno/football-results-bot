@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { handle, ok, fail, readJson } from '@/lib/server/guard';
 import { signInWithEmailPassword } from '@/lib/server/auth';
+import { enforceDeviceLimit } from '@/lib/server/devices';
 import { normalizeUsername, usernameToAuthEmail, validateUsername } from '@/lib/config/platform';
 import { validateWriterApplication, type WriterApplicationInput } from '@/lib/writer/application';
 
@@ -64,5 +65,6 @@ export const POST = handle(async (request: Request) => {
   }
 
   const session = await signInWithEmailPassword(email, password);
+  await enforceDeviceLimit({ userId, accessToken: session.access_token, request });
   return ok({ session, writerApplied: Boolean(writerRow) });
 });

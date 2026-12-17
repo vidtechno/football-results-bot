@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getPublicWorkAuthorName, getPublicWorkAuthorUsername } from '@/lib/utils/workAttribution';
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import { ArrowRight, Star, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, Search } from 'lucide-react';
 import { getPublishedWorks, getActiveGenres } from '@/lib/db/queries';
 import { createCatalogueClient } from '@/lib/supabase/catalogue';
 import { WorkCard } from '@/components/work/WorkCard';
@@ -11,7 +11,6 @@ import { ContinueReadingSection } from '@/components/home/ContinueReadingSection
 import { sortByRank, sortByNewest } from '@/lib/ranking';
 import { serializeJsonLd, SITE_URL } from '@/lib/seo/jsonLd';
 import type { Work } from '@/lib/types/platform';
-import { formatUZS } from '@/lib/utils/currency';
 
 export const revalidate = 60;
 
@@ -48,14 +47,6 @@ function Shelf({ id, title, href, works, priority = false }: { id: string; title
   );
 }
 
-function plain(text?: string | null) {
-  return (text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function priceText(w: Work) {
-  return w.access_type === 'paid_full_work' && Number(w.full_work_price) > 0 ? formatUZS(w.full_work_price) : 'Bepul';
-}
-
 export default async function HomePage() {
   const supabase = createCatalogueClient();
   const [allWorks, genres, authorsRes] = await Promise.all([
@@ -69,7 +60,6 @@ export default async function HomePage() {
   ]);
 
   const ranked = sortByRank(allWorks);
-  const featured = ranked[0] || null;
   const topList = ranked.slice(0, 5);
   const newWorks = sortByNewest(allWorks).slice(0, 12);
   const freeWorks = ranked.filter((w) => w.access_type === 'free').slice(0, 12);
@@ -94,51 +84,31 @@ export default async function HomePage() {
     })),
   };
 
-  const featuredAuthor = featured ? getPublicWorkAuthorName(featured as any) : '';
-  const featuredGenre = featured ? (featured as any).work_genres?.[0]?.genre?.name : null;
-
   return (
     <div className="flex flex-col gap-12 pb-12 sm:gap-16">
-      <h1 className="sr-only">Manbora — o‘zbek kitoblarini onlayn o‘qing</h1>
-
-      {/* Tanlangan kitob + Top ro'yxat */}
-      {featured && (
-        <section aria-label="Tavsiya etilgan kitob" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
-          <article className="grid gap-6 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-            <Link href={`/asarlar/${featured.slug}`} className="group mx-auto block w-44 sm:mx-0 sm:w-full">
-              <div className="book-cover relative aspect-[2/3] overflow-hidden rounded-md bg-stone-200 transition duration-300 group-hover:-translate-y-1">
-                {featured.cover_url ? (
-                  <Image src={featured.cover_url} alt={`${featured.title} — kitob muqovasi`} fill sizes="240px" className="object-cover" priority />
-                ) : (
-                  <span className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-lg font-bold text-stone-500">{featured.title}</span>
-                )}
-              </div>
-            </Link>
-            <div className="flex flex-col justify-center">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Hafta kitobi</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-stone-900 sm:text-[42px]">
-                <Link href={`/asarlar/${featured.slug}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{featured.title}</Link>
-              </h2>
-              <p className="mt-2 text-base text-stone-600">
-                {featuredAuthor}
-                {featuredGenre ? <span className="text-stone-400"> · {featuredGenre}</span> : null}
-              </p>
-              {plain(featured.description) && (
-                <p className="mt-4 line-clamp-4 max-w-xl text-[15px] leading-relaxed text-stone-600">{plain(featured.description)}</p>
-              )}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href={`/asarlar/${featured.slug}`} className="btn btn-primary btn-lg">
-                  <BookOpen className="h-5 w-5" /> {priceText(featured) === 'Bepul' ? 'Bepul o‘qish' : 'O‘qishni boshlash'}
-                </Link>
-                {priceText(featured) !== 'Bepul' && <span className="text-base font-bold text-stone-900">{priceText(featured)}</span>}
-                {Number(featured.average_rating) > 0 && (
-                  <span className="inline-flex items-center gap-1 text-sm text-stone-600">
-                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" /> {Number(featured.average_rating).toFixed(1)}
-                  </span>
-                )}
-              </div>
+      {/* Kirish qismi + Top ro'yxat */}
+      <section aria-label="Manbora haqida" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
+          <div className="flex flex-col justify-center">
+            <h1 className="font-display text-[34px] font-extrabold leading-[1.08] tracking-tight text-stone-900 sm:text-5xl">
+              O‘zbek kitoblarini<br className="hidden sm:block" /> onlayn o‘qing
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
+              Yozuvchilarning yangi kitoblari bir joyda. Ko‘pini bepul o‘qiysiz, pullik kitobni bir bosishda sotib olasiz — telefonda ham, kompyuterda ham.
+            </p>
+            <form action="/qidiruv" method="get" role="search" className="mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-stone-300 bg-white p-1.5 pl-4 shadow-sm focus-within:border-stone-900">
+              <Search className="h-5 w-5 shrink-0 text-stone-400" aria-hidden="true" />
+              <label htmlFor="home-search" className="sr-only">Kitob yoki yozuvchini qidirish</label>
+              <input id="home-search" name="q" type="search" placeholder="Kitob nomi yoki yozuvchi…" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-stone-900 outline-none placeholder:text-stone-400" />
+              <button type="submit" className="btn btn-primary shrink-0">Qidirish</button>
+            </form>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <Link href="/asarlar" className="inline-flex items-center gap-1.5 font-semibold text-stone-900 hover:underline">
+                <BookOpen className="h-4 w-4" /> Barcha kitoblar
+              </Link>
+              <Link href="/janrlar" className="font-semibold text-stone-600 hover:text-stone-900">Janrlar</Link>
+              <Link href="/yozuvchi-bolish" className="font-semibold text-emerald-700 hover:text-emerald-800">Yozuvchimisiz? Kitobingizni joylang →</Link>
             </div>
-          </article>
+          </div>
 
           <aside aria-labelledby="top-kitoblar" className="lg:border-l lg:border-stone-200 lg:pl-10">
             <h2 id="top-kitoblar" className="font-display text-lg font-extrabold text-stone-900">Eng ko‘p o‘qilayotganlar</h2>
@@ -162,8 +132,7 @@ export default async function HomePage() {
               Reytingni ko‘rish <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </aside>
-        </section>
-      )}
+      </section>
 
       {/* Janrlar — oddiy matnli qator */}
       {genres.length > 0 && (

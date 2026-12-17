@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://manbora.uz/kirish' },
 };
 
-type Props = { searchParams?: Promise<{ redirect?: string; returnUrl?: string }> };
+type Props = { searchParams?: Promise<{ redirect?: string; returnUrl?: string; reason?: string }> };
 
 export default async function KirishPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -21,5 +21,5 @@ export default async function KirishPage({ searchParams }: Props) {
   if (profile) {
     redirect(getSafeRedirectUrl(raw, profile.is_admin ? '/diyoration' : '/kabinet'));
   }
-  return <LoginForm redirectTo={getSafeRedirectUrl(raw, '/kabinet')} />;
+  return <LoginForm redirectTo={getSafeRedirectUrl(raw, '/kabinet')} notice={sp?.reason === 'device' ? 'Bu qurilmada akkauntdan chiqildi: akkauntingizga boshqa qurilmadan kirildi yoki bu qurilma chiqarib yuborildi. Qayta kirishingiz mumkin.' : undefined} />;
 }

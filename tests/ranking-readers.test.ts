@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sortByReaders } from './ranking';
+import { sortByReaders } from '@/lib/ranking';
 
 describe('sortByReaders', () => {
   it('orders by readers, then views, then sales, then newest', () => {

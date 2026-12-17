@@ -72,7 +72,10 @@ export async function getPublishedWorks(options?: {
   } else if (options?.sortBy === 'price_desc') {
     q = q.order('full_work_price', { ascending: false });
   } else if (options?.sortBy === 'popular') {
-    q = q.order('view_count', { ascending: false }).order('published_at', { ascending: false });
+    q = q
+      .order('unique_readers_count', { ascending: false })
+      .order('view_count', { ascending: false })
+      .order('published_at', { ascending: false });
   } else if (options?.sortBy === 'rating') {
     q = q.order('average_rating', { ascending: false }).order('rating_count', { ascending: false });
   } else if (options?.sortBy === 'updated') {

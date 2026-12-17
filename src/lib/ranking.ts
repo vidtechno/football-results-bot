@@ -51,6 +51,23 @@ export function sortByRank<T extends RankableWork>(works: T[], now: number = Dat
   return [...works].sort((a, b) => rankScore(b, now) - rankScore(a, now));
 }
 
+/**
+ * "Eng ko‘p o‘qilayotganlar" / "Ommabop": faqat haqiqiy mutolaa bo‘yicha —
+ * o‘quvchilar soni, so‘ng ko‘rishlar, sotuvlar; teng bo‘lsa yangisi oldinda.
+ * Bu yerda yangilik bonusi yo‘q, shuning uchun hech kim o‘qimagan kitob tepaga chiqmaydi.
+ */
+export function sortByReaders<T extends RankableWork>(works: T[]): T[] {
+  const n = (v: number | null | undefined) => Math.max(0, Number(v || 0));
+  const t = (w: RankableWork) => new Date(w.published_at || w.created_at || 0).getTime() || 0;
+  return [...works].sort(
+    (a, b) =>
+      n(b.unique_readers_count) - n(a.unique_readers_count) ||
+      n(b.view_count) - n(a.view_count) ||
+      n(b.sales_count) - n(a.sales_count) ||
+      t(b) - t(a),
+  );
+}
+
 export function sortByNewest<T extends RankableWork>(works: T[]): T[] {
   const t = (w: RankableWork) => new Date(w.published_at || w.created_at || 0).getTime();
   return [...works].sort((a, b) => t(b) - t(a));

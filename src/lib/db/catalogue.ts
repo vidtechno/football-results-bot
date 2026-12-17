@@ -209,7 +209,10 @@ export async function getPaginatedCatalogue(options?: {
   } else if (options?.sortBy === 'rating') {
     q = q.order('average_rating', { ascending: false }).order('rating_count', { ascending: false });
   } else if (options?.sortBy === 'popular') {
-    q = q.order('view_count', { ascending: false }).order('average_rating', { ascending: false });
+    q = q
+      .order('unique_readers_count', { ascending: false })
+      .order('view_count', { ascending: false })
+      .order('published_at', { ascending: false });
   } else {
     q = q.order('published_at', { ascending: false }).order('id', { ascending: true });
   }

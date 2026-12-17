@@ -8,7 +8,7 @@ import { getPublishedWorks, getActiveGenres } from '@/lib/db/queries';
 import { createCatalogueClient } from '@/lib/supabase/catalogue';
 import { WorkCard } from '@/components/work/WorkCard';
 import { ContinueReadingSection } from '@/components/home/ContinueReadingSection';
-import { sortByRank, sortByNewest } from '@/lib/ranking';
+import { sortByRank, sortByNewest, sortByReaders } from '@/lib/ranking';
 import { serializeJsonLd, SITE_URL } from '@/lib/seo/jsonLd';
 import type { Work } from '@/lib/types/platform';
 
@@ -61,7 +61,8 @@ export default async function HomePage() {
   ]);
 
   const ranked = sortByRank(allWorks);
-  const topList = ranked.slice(0, 5);
+  const mostRead = sortByReaders(allWorks);
+  const topList = mostRead.slice(0, 5);
   const newWorks = sortByNewest(allWorks).slice(0, 12);
   const freeWorks = ranked.filter((w) => w.access_type === 'free').slice(0, 12);
   const fewBooks = allWorks.length < 8; // kitob kam bo'lsa javonlar bir-birini takrorlamasin
@@ -157,7 +158,7 @@ export default async function HomePage() {
           <Shelf id="yangi-kitoblar" title="Yangi kitoblar" href="/asarlar?sort=newest" works={newWorks} priority />
           <ContinueReadingSection />
           {freeWorks.length >= 4 && <Shelf id="bepul-kitoblar" title="Bepul o‘qing" href="/asarlar?access=free" works={freeWorks} />}
-          <Shelf id="ommabop" title="Ommabop" href="/asarlar?sort=popular" works={ranked.slice(0, 12)} />
+          <Shelf id="ommabop" title="Ommabop" href="/asarlar?sort=popular" works={mostRead.slice(0, 12)} />
         </>
       )}
       {fewBooks && <ContinueReadingSection />}

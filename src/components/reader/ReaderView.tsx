@@ -997,7 +997,7 @@ export function ReaderView({
                 className={clsx(
                   'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all',
                   theme === 'light'
-                    ? 'bg-white border-amber-600 text-stone-900 shadow-xs ring-1 ring-amber-600'
+                    ? 'bg-white border-amber-600 text-stone-900 shadow-xs ring-1 ring-amber-600 dark:bg-stone-800 dark:text-stone-100'
                     : 'bg-stone-100 border-transparent text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700',
                 )}
               >
@@ -1059,7 +1059,7 @@ export function ReaderView({
                 className={clsx(
                   'py-2 px-3 rounded-xl border text-xs font-sans font-bold transition-all',
                   fontFamily === 'inter'
-                    ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs'
+                    ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs dark:bg-amber-950/60 dark:border-amber-600 dark:text-amber-200'
                     : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400',
                 )}
               >
@@ -1074,7 +1074,7 @@ export function ReaderView({
                 className={clsx(
                   'py-2 px-3 rounded-xl border text-xs font-sans font-bold transition-all',
                   fontFamily === 'system'
-                    ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs'
+                    ? 'bg-amber-100/80 border-amber-400 text-stone-900 shadow-xs dark:bg-amber-950/60 dark:border-amber-600 dark:text-amber-200'
                     : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400',
                 )}
               >
@@ -1127,7 +1127,7 @@ export function ReaderView({
                   className={clsx(
                     'py-1.5 px-2 rounded-xl border text-xs font-medium transition-all capitalize',
                     lineHeight === lh
-                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold'
+                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold dark:bg-amber-950/60 dark:border-amber-600 dark:text-amber-200'
                       : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-500',
                   )}
                 >
@@ -1154,7 +1154,7 @@ export function ReaderView({
                   className={clsx(
                     'py-1.5 px-2 rounded-xl border text-xs font-medium transition-all capitalize',
                     contentWidth === w
-                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold'
+                      ? 'bg-amber-100/80 border-amber-400 text-stone-900 font-bold dark:bg-amber-950/60 dark:border-amber-600 dark:text-amber-200'
                       : 'bg-stone-50 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-500',
                   )}
                 >

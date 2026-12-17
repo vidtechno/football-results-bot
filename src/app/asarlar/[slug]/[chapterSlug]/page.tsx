@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import { getPublicWorkAuthorName } from '@/lib/utils/workAttribution';
 import { WorkAnalyticsTracker } from '@/components/analytics/WorkAnalyticsTracker';
 import { serializeJsonLd } from '@/lib/seo/jsonLd';
+import { isSelfNumberedTitle } from '@/lib/utils/chapterTitles';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0; // Fresh access check on each read, zero shared caching
@@ -32,12 +33,13 @@ export async function generateMetadata({
 
   const authorName = getPublicWorkAuthorName(work);
   const canonicalPath = `/asarlar/${params.slug}/${params.chapterSlug}`;
-  const description = `«${work.title}» (${authorName}) — ${chapter.chapter_number}-bob: ${chapter.title}. Kitobni Manbora’da onlayn o‘qing.`;
+  const chapterLabel = isSelfNumberedTitle(chapter.title) ? chapter.title : `${chapter.chapter_number}-bob: ${chapter.title}`;
+  const description = `«${work.title}» (${authorName}) — ${chapterLabel}. Kitobni Manbora’da onlayn o‘qing.`;
   const publiclyIndexable =
     chapter.isFirstPublished &&
     (work.access_type === 'free' || Boolean(chapter.is_free) || Boolean(chapter.is_preview_free));
   return {
-    title: `${work.title}, ${chapter.chapter_number}-bob: ${chapter.title} — ${authorName}`,
+    title: `${work.title}, ${chapterLabel} — ${authorName}`,
     description,
     alternates: {
       canonical: canonicalPath,

@@ -37,6 +37,7 @@ import { trackAnalytics } from '@/lib/analytics/client';
 import { CompletionCard } from './CompletionCard';
 import { getPublicWorkAuthorName } from '@/lib/utils/workAttribution';
 import { isWorkFullyFree } from '@/lib/utils/workAccess';
+import { hasSelfNumberedTitles } from '@/lib/utils/chapterTitles';
 
 interface ReaderViewProps {
   work: Work;
@@ -195,6 +196,9 @@ export function ReaderView({
 
   // Chapter indices
   const currentIndex = allChapters.findIndex((c) => c.id === currentChapter.id);
+  // Klassik kitoblarda bob nomining o‘zida raqam bo‘ladi ("1. RA’NONING EGASI"), so‘zboshi esa raqamsiz.
+  // Bunday kitobda "N-bob" yorlig‘i chalg‘itadi, shuning uchun ko‘rsatilmaydi.
+  const selfNumberedTitles = hasSelfNumberedTitles(allChapters);
   const prevChapter = currentIndex > 0 ? allChapters[currentIndex - 1] : null;
   const nextChapter =
     currentIndex >= 0 && currentIndex < allChapters.length - 1
@@ -1193,7 +1197,7 @@ export function ReaderView({
                     : 'hover:bg-stone-100 dark:hover:bg-stone-800',
                 )}
               >
-                <span className="w-5 shrink-0 font-mono opacity-50">{chap.chapter_number}.</span>
+                {!selfNumberedTitles && <span className="w-5 shrink-0 font-mono opacity-50">{chap.chapter_number}.</span>}
                 <span className="line-clamp-2 flex-1 font-semibold">{chap.title}</span>
                 {isLocked && <Lock className="h-3 w-3 shrink-0 text-amber-700" />}
               </Link>
@@ -1345,9 +1349,11 @@ export function ReaderView({
                       )}
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-5 font-mono text-stone-400 text-[11px]">
-                          {chap.chapter_number}.
-                        </span>
+                        {!selfNumberedTitles && (
+                          <span className="w-5 font-mono text-stone-400 text-[11px]">
+                            {chap.chapter_number}.
+                          </span>
+                        )}
                         <span className="truncate">{chap.title}</span>
                       </div>
                       <div className="flex-shrink-0 ml-2">
@@ -1414,9 +1420,11 @@ export function ReaderView({
 
         {/* Chapter Header */}
         <header className="text-center max-w-2xl mx-auto space-y-3 pb-8 border-b border-stone-200/60 dark:border-stone-800">
-          <span className="text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-2 block">
-            {currentChapter.chapter_number}-bob
-          </span>
+          {!selfNumberedTitles && (
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-2 block">
+              {currentChapter.chapter_number}-bob
+            </span>
+          )}
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight leading-snug">
             {currentChapter.title}
           </h1>

@@ -12,6 +12,7 @@ import { WorkReviewsSection } from '@/components/reviews/WorkReviewsSection';
 import { getPublicWorkAuthorName, getPublicWorkAuthorUsername } from '@/lib/utils/workAttribution';
 import { WorkAnalyticsTracker } from '@/components/analytics/WorkAnalyticsTracker';
 import { getWorkChaptersAccessMap } from '@/lib/security/access';
+import { hasSelfNumberedTitles } from '@/lib/utils/chapterTitles';
 import { seoDescription, serializeJsonLd, workKeywords, SITE_URL } from '@/lib/seo/jsonLd';
 
 export const revalidate = 30;
@@ -262,6 +263,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
   ].filter(Boolean) as string[];
 
   const VISIBLE_CHAPTERS = 12;
+  const selfNumberedTitles = hasSelfNumberedTitles(chapters);
   const renderChapter = (ch: (typeof chapters)[number]) => {
     const access = chapterAccessMap[ch.id];
     const isLocked = access ? access.isLocked : !ch.is_free || isPaidFullWork;
@@ -283,9 +285,11 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
           prefetch={!isLocked}
           className="group flex items-center gap-4 py-3.5 transition-colors hover:bg-stone-50 sm:px-2"
         >
-          <span className="w-7 shrink-0 text-sm tabular-nums text-stone-400">
-            {String(ch.chapter_number).padStart(2, '0')}
-          </span>
+          {!selfNumberedTitles && (
+            <span className="w-7 shrink-0 text-sm tabular-nums text-stone-400">
+              {String(ch.chapter_number).padStart(2, '0')}
+            </span>
+          )}
           <span className="min-w-0 flex-1 truncate text-[15px] text-stone-900 group-hover:text-emerald-700">
             {ch.title}
           </span>

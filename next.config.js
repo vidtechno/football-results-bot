@@ -32,6 +32,8 @@ const nextConfig = {
       { source: '/plus', destination: '/', permanent: true },
       { source: '/tarjima-asarlar', destination: '/asarlar', permanent: true },
       { source: '/muallif/analitika', destination: '/muallif?tab=stats', permanent: false },
+      // Kitob manzili tozalandi (2026-12): eski havolalar va Google indeksi yangisiga o'tadi.
+      { source: '/asarlar/otkan-kunlar-e0ht/:path*', destination: '/asarlar/otkan-kunlar/:path*', permanent: true },
     ];
   },
 };

@@ -30,9 +30,11 @@ export async function generateMetadata({ params: paramsPromise }: GenreDetailPag
   }
 
   const canonicalPath = `/janrlar/${params.slug}`;
+  // Janr tavsifi odatda bir qisqa jumla — Google uchun uni umumiy matn bilan to'ldiramiz.
+  const genreIntro = (genre.description || '').trim().replace(/[.!]?$/, genre.description ? '.' : '');
   const description = seoDescription(
-    genre.description,
-    `${genre.name} janridagi sara o‘zbek kitoblari, hikoyalar va qissalarni Manbora platformasida o‘qing.`,
+    `${genreIntro ? `${genreIntro} ` : ''}${genre.name} janridagi o‘zbek tilidagi kitoblar, romanlar va hikoyalarni Manbora’da onlayn o‘qing — bepul va pullik kitoblar.`,
+    `${genre.name} janridagi kitoblarni Manbora’da onlayn o‘qing.`,
   );
   return {
     title: `${genre.name} kitoblari — onlayn o‘qish`,

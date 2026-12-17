@@ -9,7 +9,7 @@ import { getCurrentProfile, createServerClient } from '@/lib/supabase/server';
 import { formatUZS } from '@/lib/utils/currency';
 import { WorkSocialToolbar } from '@/components/social/WorkSocialToolbar';
 import { WorkReviewsSection } from '@/components/reviews/WorkReviewsSection';
-import { getPublicWorkAuthorName, getPublicWorkAuthorUsername } from '@/lib/utils/workAttribution';
+import { getPublicWorkAuthorName, getPublicWorkAuthorHref, classicAuthorSlug } from '@/lib/utils/workAttribution';
 import { WorkAnalyticsTracker } from '@/components/analytics/WorkAnalyticsTracker';
 import { getWorkChaptersAccessMap } from '@/lib/security/access';
 import { hasSelfNumberedTitles } from '@/lib/utils/chapterTitles';
@@ -34,8 +34,12 @@ export async function generateMetadata({ params: paramsPromise }: WorkDetailPage
   const canonicalPath = `/asarlar/${work.slug}`;
   const kind = work.type === 'serialized_story' ? 'hikoya' : 'kitob';
   const priceNote = work.access_type === 'free' ? 'bepul' : 'onlayn';
+  // Tavsif o'zi kitob nomi bilan boshlansa, "«Nom» — Muallif kitobi." qo'shimchasini takrorlamaymiz.
+  const plainDescription = (work.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const normTitle = (v: string) => v.toLowerCase().replace(/[«»"“”„‘’'`ʻʼ]/g, '');
+  const descriptionStartsWithTitle = normTitle(plainDescription.slice(0, work.title.length + 4)).includes(normTitle(work.title));
   const description = seoDescription(
-    `«${work.title}» — ${authorName} ${kind}i. ${work.description || ''}`,
+    descriptionStartsWithTitle ? plainDescription : `«${work.title}» — ${authorName} ${kind}i. ${plainDescription}`,
     `«${work.title}» — ${authorName}. ${kind[0].toUpperCase()}${kind.slice(1)}ni Manbora’da ${priceNote} o‘qing.`,
   );
   const fullTitle = `${work.title} — ${authorName} | ${priceNote === 'bepul' ? 'Bepul o‘qish' : 'Onlayn o‘qish'}`;
@@ -51,7 +55,11 @@ export async function generateMetadata({ params: paramsPromise }: WorkDetailPage
     authors: [
       {
         name: authorName,
-        url: work.authorUsername ? `/mualliflar/${work.authorUsername}` : undefined,
+        url: work.credited_author_name?.trim()
+          ? `/adiblar/${classicAuthorSlug(work.credited_author_name)}`
+          : work.authorUsername
+            ? `/mualliflar/${work.authorUsername}`
+            : undefined,
       },
     ],
     category: work.genres[0]?.name,
@@ -123,7 +131,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
   const isPaidFullWork = !isFree;
 
   const authorName = getPublicWorkAuthorName(work);
-  const authorUsername = getPublicWorkAuthorUsername(work);
+  const authorHref = getPublicWorkAuthorHref(work);
   const firstChapter = chapters.length > 0 ? chapters[0] : null;
 
   // Fetch social follower count and follow state server-side
@@ -163,7 +171,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
     return Boolean(access && !access.isLocked && access.accessReason !== 'free');
   });
   const workUrl = `https://manbora.uz/asarlar/${work.slug}`;
-  const authorUrl = authorUsername ? `https://manbora.uz/mualliflar/${authorUsername}` : undefined;
+  const authorUrl = authorHref ? `https://manbora.uz${authorHref}` : undefined;
   const workSchemaType = work.type === 'serialized_story' ? 'ShortStory' : 'Book';
   const genreNames = (work.genres || []).map((genre) => genre.name).filter(Boolean);
   const paidOffer =
@@ -357,8 +365,8 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
           </h1>
 
           <p className="mt-3 text-base text-stone-600">
-            {authorUsername ? (
-              <Link href={`/mualliflar/${authorUsername}`} className="font-semibold text-stone-900 hover:underline underline-offset-4">
+            {authorHref ? (
+              <Link href={authorHref} className="font-semibold text-stone-900 hover:underline underline-offset-4">
                 {authorName}
               </Link>
             ) : (

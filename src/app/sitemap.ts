@@ -1,16 +1,18 @@
 import { MetadataRoute } from 'next';
 import { getActiveGenres, getApprovedAuthors } from '@/lib/db/queries';
 import { getAllPublishedSitemapWorks } from '@/lib/seo/sitemapData';
+import { getClassicAuthors } from '@/lib/db/classicAuthors';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://manbora.uz';
 
-  const [works, genres, authors] = await Promise.all([
+  const [works, genres, authors, classicAuthors] = await Promise.all([
     getAllPublishedSitemapWorks(),
     getActiveGenres(),
     getApprovedAuthors(500),
+    getClassicAuthors().catch(() => []),
   ]);
   const latestContentDate = works[0]
     ? new Date(works[0].updated_at || works[0].published_at || works[0].created_at)
@@ -50,5 +52,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...workRoutes, ...genreRoutes, ...authorRoutes];
+  const classicAuthorRoutes: MetadataRoute.Sitemap = classicAuthors.map((a) => ({
+    url: `${baseUrl}/adiblar/${a.slug}`,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...workRoutes, ...genreRoutes, ...authorRoutes, ...classicAuthorRoutes];
 }

@@ -15,7 +15,7 @@ export function NotificationsReadStatus() {
   }, [markAllAsRead, unreadCount]);
 
   return (
-    <p className="text-xs sm:text-sm text-[#78716C] font-medium" aria-live="polite">
+    <p className="text-xs sm:text-sm text-[#71717A] font-medium" aria-live="polite">
       {unreadCount > 0 ? `${unreadCount} ta o‘qilmagan xabar` : 'Barcha xabarlar o‘qilgan'}
     </p>
   );

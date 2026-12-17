@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Search, Sparkles, BookOpen, Compass } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { getPaginatedCatalogue, getActiveGenres } from '@/lib/db/queries';
 import { WorkCard } from '@/components/work/WorkCard';
 import { CataloguePagination } from '@/components/catalogue/CataloguePagination';
@@ -71,17 +71,13 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
       <div id="search-results-top" />
 
       {/* Header */}
-      <div className="space-y-2 text-center max-w-xl mx-auto pt-2 sm:pt-4">
-        <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight">
-          Kitoblarni qidirish
-        </h1>
-        <p className="text-xs sm:text-sm text-[#78716C] font-medium">
-          Minglab kitoblar, yangilanuvchi davomli hikoyalar va sara kitoblar orasidan qidiring
-        </p>
-      </div>
+      <header>
+        <h1 className="page-title">Qidiruv</h1>
+        <p className="mt-2 text-[15px] text-stone-500">Kitob nomi, yozuvchi yoki janr bo‘yicha qidiring.</p>
+      </header>
 
       {/* Search Box */}
-      <div className="max-w-2xl mx-auto space-y-4">
+      <div className="max-w-3xl space-y-3">
         <form method="GET" action="/qidiruv" className="relative">
           <Search className="w-5 h-5 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -90,7 +86,7 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
             defaultValue={query}
             autoFocus
             placeholder="Kitob nomi, muallif ismi, janr yoki mavzu..."
-            className="w-full pl-12 pr-28 py-3.5 sm:py-4 rounded-3xl bg-white border-2 border-[#EAE5DD] focus:border-[#B45309] focus:ring-4 focus:ring-amber-500/15 outline-hidden text-sm sm:text-base text-stone-900 placeholder-stone-400 shadow-sm transition-all"
+            className="w-full pl-12 pr-28 py-3.5 rounded-xl bg-white border border-stone-300 focus:border-stone-900 focus:ring-4 focus:ring-stone-900/5 outline-hidden text-base text-stone-900 placeholder-stone-400 transition-all"
           />
           {genreSlug && <input type="hidden" name="genre" value={genreSlug} />}
           {typeFilter && <input type="hidden" name="type" value={typeFilter} />}
@@ -98,23 +94,20 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
 
           <button
             type="submit"
-            className="absolute right-2 top-1/2 -translate-y-1/2 px-5 py-2.5 rounded-2xl bg-[#1C1917] hover:bg-[#292524] text-white font-bold text-xs sm:text-sm transition-colors shadow-xs"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 px-5 py-2.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm transition-colors"
           >
             Qidirish
           </button>
         </form>
 
         {/* Trending Searches Tags */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-stone-500">
-          <span className="font-semibold text-stone-400 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            Ommabop qidiruvlar:
-          </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
+          <span className="text-stone-400">Ko‘p qidiriladi:</span>
           {TRENDING_SEARCHES.map((term) => (
             <Link
               key={term}
               href={`/qidiruv?q=${encodeURIComponent(term)}`}
-              className="px-2.5 py-1 rounded-full bg-white border border-[#EAE5DD] hover:border-amber-400 hover:text-amber-800 transition-colors"
+              className="text-stone-700 underline-offset-4 hover:text-stone-900 hover:underline"
             >
               {term}
             </Link>
@@ -123,46 +116,46 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
       </div>
 
       {/* Filter & Sort Controls */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="space-y-3 border-y border-stone-200 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           {/* Type filters */}
           <div className="flex flex-wrap items-center gap-1.5">
             <Link
               href={`/qidiruv${query ? `?q=${query}` : ''}`}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
                 !typeFilter && !accessFilter && !genreSlug
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:bg-stone-100'
               }`}
             >
               Barchasi
             </Link>
             <Link
               href={`/qidiruv?type=book${query ? `&q=${query}` : ''}${accessFilter ? `&access=${accessFilter}` : ''}`}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
                 typeFilter === 'book'
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:bg-stone-100'
               }`}
             >
               Kitoblar
             </Link>
             <Link
               href={`/qidiruv?type=serialized_story${query ? `&q=${query}` : ''}${accessFilter ? `&access=${accessFilter}` : ''}`}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
                 typeFilter === 'serialized_story'
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:bg-stone-100'
               }`}
             >
               Hikoyalar
             </Link>
             <Link
               href={`/qidiruv?access=free${query ? `&q=${query}` : ''}${typeFilter ? `&type=${typeFilter}` : ''}`}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
                 accessFilter === 'free'
-                  ? 'bg-[#B45309] text-white shadow-xs'
-                  : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:bg-stone-100'
               }`}
             >
               Bepul
@@ -170,7 +163,7 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
           </div>
 
           {/* Results count indicator */}
-          <div className="text-stone-500 font-semibold text-xs">
+          <div className="text-stone-500 text-sm">
             {totalCount > 0 ? (
               <span>Topildi: <strong className="text-stone-900">{totalCount}</strong> ta kitob</span>
             ) : (
@@ -180,13 +173,13 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
         </div>
 
         {/* Quick Genre Chips */}
-        <div className="pt-2 border-t border-stone-100 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-sm">
           <Link
             href={`/qidiruv${query ? `?q=${query}` : ''}`}
-            className={`px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0 transition-colors ${
+            className={`px-3 py-1 rounded-full whitespace-nowrap shrink-0 transition-colors ${
               !genreSlug
-                ? 'bg-amber-100 text-amber-900 border border-amber-300 font-black'
-                : 'bg-[#FAF8F5] border border-[#EAE5DD] text-stone-600 hover:bg-stone-100'
+                ? 'bg-stone-900 text-white border border-stone-900'
+                : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-300'
             }`}
           >
             Barcha janrlar
@@ -197,10 +190,10 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
               <Link
                 key={g.id}
                 href={`/qidiruv?genre=${g.slug}${query ? `&q=${query}` : ''}${typeFilter ? `&type=${typeFilter}` : ''}`}
-                className={`px-3 py-1 rounded-full font-bold whitespace-nowrap shrink-0 transition-colors ${
+                className={`px-3 py-1 rounded-full whitespace-nowrap shrink-0 transition-colors ${
                   isSelected
-                    ? 'bg-amber-100 text-amber-900 border border-amber-300 font-black'
-                    : 'bg-[#FAF8F5] border border-[#EAE5DD] text-stone-600 hover:bg-stone-100'
+                    ? 'bg-stone-900 text-white border border-stone-900'
+                    : 'bg-white border border-stone-200 text-stone-600 hover:border-stone-300'
                 }`}
               >
                 {g.name}
@@ -212,7 +205,7 @@ export default async function QidiruvPage({ searchParams: searchParamsPromise }:
 
       {/* Results or Empty State */}
       {works.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
+        <div className="py-12 text-center space-y-3">
           <Search className="w-10 h-10 text-stone-300 mx-auto" />
           <h3 className="font-sans font-bold text-stone-800 text-base">Hech qanday kitob topilmadi</h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">

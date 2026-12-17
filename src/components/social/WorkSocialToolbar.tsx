@@ -37,7 +37,7 @@ export function WorkSocialToolbar({
         <button
           type="button"
           onClick={() => setIsShareOpen(true)}
-          className="px-4 py-2 rounded-2xl bg-white border border-stone-200 hover:border-amber-400 text-stone-700 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors shadow-2xs"
+          className="px-4 py-2 min-h-[42px] rounded-xl bg-white border border-stone-200 hover:border-stone-300 hover:bg-stone-50 text-stone-800 font-semibold text-sm flex items-center gap-2 transition-colors"
           title="Ulashish"
         >
           <Share2 className="w-4 h-4 text-stone-500" />
@@ -47,7 +47,7 @@ export function WorkSocialToolbar({
         <button
           type="button"
           onClick={() => setIsReportOpen(true)}
-          className="p-2.5 rounded-2xl bg-white border border-stone-200 hover:border-rose-400 text-stone-400 hover:text-rose-600 transition-colors shadow-2xs"
+          className="h-[42px] w-[42px] inline-flex items-center justify-center rounded-xl bg-white border border-stone-200 hover:border-rose-300 text-stone-400 hover:text-rose-600 transition-colors"
           title="Shikoyat qilish"
         >
           <Flag className="w-4 h-4" />

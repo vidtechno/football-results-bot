@@ -115,7 +115,7 @@ export function CabinetGenrePreferences() {
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-[#EAE5DD] bg-white p-6 sm:p-8 shadow-xs max-w-2xl space-y-5 animate-pulse">
+      <div className="rounded-3xl border border-[#E4E4E7] bg-white p-6 sm:p-8 shadow-xs max-w-2xl space-y-5 animate-pulse">
         <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
           <div className="h-10 w-10 rounded-2xl bg-stone-200 shrink-0" />
           <div className="space-y-2 flex-1">
@@ -165,7 +165,7 @@ export function CabinetGenrePreferences() {
 
   if (genres.length === 0) {
     return (
-      <div className="rounded-3xl border border-[#EAE5DD] bg-white p-6 sm:p-8 shadow-xs max-w-2xl text-center py-10 text-xs text-stone-500">
+      <div className="rounded-3xl border border-[#E4E4E7] bg-white p-6 sm:p-8 shadow-xs max-w-2xl text-center py-10 text-xs text-stone-500">
         Hozircha faol janrlar ro‘yxati mavjud emas.
       </div>
     );
@@ -174,7 +174,7 @@ export function CabinetGenrePreferences() {
   const isValidCount = selectedIds.length >= 3 && selectedIds.length <= 5;
 
   return (
-    <div className="rounded-3xl border border-[#EAE5DD] bg-white p-6 sm:p-8 shadow-xs max-w-2xl space-y-5">
+    <div className="rounded-3xl border border-[#E4E4E7] bg-white p-6 sm:p-8 shadow-xs max-w-2xl space-y-5">
       <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
           <Sparkles className="h-5 w-5" />

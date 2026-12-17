@@ -44,8 +44,8 @@ export default async function BildirishnomalarPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight flex items-center gap-2.5">
-            <Bell className="w-7 h-7 text-amber-600" />
+          <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#18181B] tracking-tight flex items-center gap-2.5">
+            <Bell className="w-7 h-7 text-emerald-600" />
             <span>Bildirishnomalar</span>
           </h1>
           <NotificationsReadStatus />
@@ -54,7 +54,7 @@ export default async function BildirishnomalarPage() {
 
       {/* List */}
       {list.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
+        <div className="p-12 text-center bg-white rounded-3xl border border-[#E4E4E7] shadow-xs space-y-3">
           <Bell className="w-10 h-10 text-stone-300 mx-auto" />
           <h3 className="font-sans font-bold text-stone-800 text-base">Hozircha bildirishnomalar yo‘q</h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">
@@ -75,14 +75,14 @@ export default async function BildirishnomalarPage() {
               <div
                 className={`p-4 sm:p-5 rounded-3xl border transition-all flex items-start gap-3.5 ${
                   isUnread
-                    ? 'bg-amber-50/50 border-amber-200/80 shadow-xs'
-                    : 'bg-white border-[#EAE5DD]'
+                    ? 'bg-emerald-50/50 border-emerald-200/80 shadow-xs'
+                    : 'bg-white border-[#E4E4E7]'
                 }`}
               >
                 <div
                   className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${
                     n.type === 'new_chapter'
-                      ? 'bg-amber-100 text-amber-800'
+                      ? 'bg-emerald-100 text-emerald-800'
                       : n.type === 'promotion'
                       ? 'bg-purple-100 text-purple-800'
                       : n.type === 'topup_approved'

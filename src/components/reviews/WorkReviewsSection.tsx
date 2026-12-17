@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useTransition } from 'react';
 import Image from 'next/image';
-import { Star, ThumbsUp, AlertTriangle, Eye, EyeOff, MessageSquare, Send, CheckCircle2 } from 'lucide-react';
+import { Star, ThumbsUp, AlertTriangle, Eye, EyeOff, Send, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { formatUzbekDate } from '@/lib/utils/formatters';
 
@@ -167,43 +167,24 @@ export function WorkReviewsSection({
   const totalReviews = reviews.length || initialRatingCount;
 
   return (
-    <section className="space-y-6 pt-4">
-      {/* Header with Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-200 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center">
-            <MessageSquare className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-stone-900 tracking-tight">
-              Kitobxonlar fikrlari va taqrizlar
-            </h2>
-            <p className="text-xs text-stone-500">
-              Ushbu kitobni o‘qigan kitobxonlarning xolis baholari
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 self-start sm:self-auto">
-          <div className="flex items-center gap-1.5 bg-amber-50 px-3.5 py-1.5 rounded-2xl border border-amber-200/80">
-            <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-            <span className="font-black text-sm text-stone-900">{avgRating}</span>
-            <span className="text-xs text-stone-500">/ 5</span>
-          </div>
-          <span className="text-xs text-stone-500 font-semibold">
-            {totalReviews} ta taqriz
-          </span>
+    <section className="space-y-6 border-t border-stone-200 pt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="font-display text-2xl font-extrabold text-stone-900">Taqrizlar</h2>
+        <div className="flex items-center gap-2 text-sm text-stone-500">
+          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+          <span className="font-semibold text-stone-900">{avgRating}</span>
+          <span>· {totalReviews} ta taqriz</span>
         </div>
       </div>
 
       {/* Review Submission Box */}
-      <div className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-7 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-stone-200 p-5 sm:p-6 space-y-4">
         <h3 className="font-bold text-stone-900 text-sm sm:text-base">
           O‘z taqrizi va bahoingizni qoldiring
         </h3>
 
         {!user ? (
-          <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-lg bg-stone-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <span className="text-stone-600 font-medium">
               Fikr bildirish va baho qo‘yish uchun tizimga kiring.
             </span>
@@ -268,7 +249,7 @@ export function WorkReviewsSection({
                 placeholder="Taqriz sarlavhasi (ixtiyoriy)..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#FAF8F5] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs sm:text-sm text-stone-900"
+                className="w-full px-4 py-2.5 rounded-lg bg-white border border-stone-200 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-hidden text-xs sm:text-sm text-stone-900"
               />
             </div>
 
@@ -280,7 +261,7 @@ export function WorkReviewsSection({
                 placeholder="Kitob haqidagi xolis fikrlaringiz, syujet yoki uslub haqida yozing..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs sm:text-sm text-stone-900"
+                className="w-full px-4 py-3 rounded-lg bg-white border border-stone-200 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-hidden text-xs sm:text-sm text-stone-900"
               />
             </div>
 
@@ -291,7 +272,7 @@ export function WorkReviewsSection({
                   type="checkbox"
                   checked={containsSpoilers}
                   onChange={(e) => setContainsSpoilers(e.target.checked)}
-                  className="rounded-md border-stone-300 text-amber-600 focus:ring-amber-500"
+                  className="rounded-md border-stone-300 text-emerald-600 focus:ring-emerald-500"
                 />
                 <span>Taqrizda syujet tafsilotlari (spoyler) mavjud</span>
               </label>
@@ -299,7 +280,7 @@ export function WorkReviewsSection({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition-colors shadow-xs flex items-center gap-2 disabled:opacity-50"
+                className="btn btn-primary disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{isSubmitting ? 'Saqlanmoqda...' : 'Taqrizni chop etish'}</span>
@@ -312,9 +293,9 @@ export function WorkReviewsSection({
       {/* Reviews List */}
       <div className="space-y-4">
         {isLoading ? (
-          <div className="p-8 text-center text-xs text-stone-400">Taqrizlar yuklanmoqda...</div>
+          <div className="py-6 text-sm text-stone-400">Taqrizlar yuklanmoqda…</div>
         ) : reviews.length === 0 ? (
-          <div className="p-8 text-center bg-white rounded-3xl border border-stone-200 text-xs text-stone-500">
+          <div className="py-6 text-sm text-stone-500">
             Hozircha ushbu kitobga taqriz yozilmagan. Birinchi bo‘lib o‘z fikringizni bildiring!
           </div>
         ) : (
@@ -325,12 +306,12 @@ export function WorkReviewsSection({
             return (
               <div
                 key={r.id}
-                className="bg-white rounded-3xl border border-stone-200 p-5 sm:p-6 shadow-2xs space-y-3"
+                className="border-b border-stone-200 pb-5 space-y-3"
               >
                 {/* User & Rating Info */}
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="relative w-10 h-10 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center overflow-hidden shrink-0">
+                    <div className="relative w-10 h-10 rounded-full bg-stone-200 text-stone-700 font-semibold flex items-center justify-center overflow-hidden shrink-0">
                       {r.user?.avatar_url ? (
                         <Image src={r.user.avatar_url} alt={r.user.display_name} fill className="object-cover" />
                       ) : (
@@ -369,7 +350,7 @@ export function WorkReviewsSection({
                     </div>
                     <button
                       onClick={() => toggleSpoiler(r.id)}
-                      className="text-xs font-bold text-amber-800 hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-semibold text-stone-800 hover:underline inline-flex items-center gap-1"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Taqrizni baribir ko‘rsatish</span>
@@ -387,8 +368,8 @@ export function WorkReviewsSection({
                     onClick={() => handleVoteHelpful(r.id)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl transition-colors font-semibold ${
                       hasVoted
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                        : 'bg-[#FAF8F5] text-stone-600 hover:bg-stone-100 border border-stone-200'
+                        ? 'bg-stone-900 text-white border border-stone-900'
+                        : 'bg-white text-stone-600 hover:bg-stone-50 border border-stone-200'
                     }`}
                   >
                     <ThumbsUp className="w-3.5 h-3.5" />

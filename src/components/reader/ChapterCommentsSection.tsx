@@ -291,8 +291,8 @@ export function ChapterCommentsSection({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-amber-100 text-amber-900">
-            <MessageSquare className="w-4 h-4 text-amber-800" />
+          <div className="p-2 rounded-xl bg-emerald-100 text-emerald-900">
+            <MessageSquare className="w-4 h-4 text-emerald-800" />
           </div>
           <div>
             <h3 className="font-sans font-black text-lg text-stone-900 tracking-tight">
@@ -320,12 +320,12 @@ export function ChapterCommentsSection({
               <span>{profile?.display_name || user.email?.split('@')[0] || 'Siz'} sifatida yozing:</span>
             </span>
 
-            <label className="flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
+            <label className="flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl">
               <input
                 type="checkbox"
                 checked={isSpoiler}
                 onChange={(e) => setIsSpoiler(e.target.checked)}
-                className="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500 border-stone-300"
+                className="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500 border-stone-300"
               />
               <span>Spoiler</span>
             </label>
@@ -336,7 +336,7 @@ export function ChapterCommentsSection({
             onChange={(e) => setContent(e.target.value)}
             placeholder="Bob haqidagi taassurotlaringizni yozing..."
             rows={3}
-            className="w-full p-3 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:border-amber-600 focus:ring-1 focus:ring-amber-400 outline-hidden resize-none transition-all placeholder:text-stone-400"
+            className="w-full p-3 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:border-emerald-600 focus:ring-1 focus:ring-emerald-400 outline-hidden resize-none transition-all placeholder:text-stone-400"
             required
           />
 
@@ -361,8 +361,8 @@ export function ChapterCommentsSection({
           </div>
         </form>
       ) : (
-        <div className="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-4 text-center space-y-2">
-          <p className="text-xs text-amber-950 font-bold">
+        <div className="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 text-center space-y-2">
+          <p className="text-xs text-emerald-950 font-bold">
             Fikr bildirish va boshqa kitobxonlar bilan munozara qilish uchun tizimga kiring.
           </p>
           <Link
@@ -396,7 +396,7 @@ export function ChapterCommentsSection({
                 {/* User Header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-black text-xs flex items-center justify-center uppercase shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center uppercase shrink-0">
                       {(c.user?.display_name || 'U').charAt(0)}
                     </div>
                     <div>
@@ -405,7 +405,7 @@ export function ChapterCommentsSection({
                           {c.user?.display_name || 'Kitobxon'}
                         </span>
                         {isAuthor && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black text-[9px] uppercase tracking-wider border border-amber-300">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-black text-[9px] uppercase tracking-wider border border-emerald-300">
                             Muallif
                           </span>
                         )}
@@ -429,7 +429,7 @@ export function ChapterCommentsSection({
                       <button
                         type="button"
                         onClick={() => startEditing(c)}
-                        className="p-1 text-stone-400 hover:text-amber-700 transition-colors"
+                        className="p-1 text-stone-400 hover:text-emerald-700 transition-colors"
                         title="Izohni tahrirlash"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -454,17 +454,17 @@ export function ChapterCommentsSection({
                     <textarea
                       value={editContent}
                       onChange={(e) => setEditContent(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:bg-white focus:border-amber-600 outline-hidden resize-none"
+                      className="w-full p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:bg-white focus:border-emerald-600 outline-hidden resize-none"
                       rows={3}
                       required
                     />
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-amber-900">
+                      <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-emerald-900">
                         <input
                           type="checkbox"
                           checked={editIsSpoiler}
                           onChange={(e) => setEditIsSpoiler(e.target.checked)}
-                          className="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500"
+                          className="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500"
                         />
                         <span>Spoiler</span>
                       </label>
@@ -479,7 +479,7 @@ export function ChapterCommentsSection({
                         <button
                           type="submit"
                           disabled={savingEdit || !editContent.trim()}
-                          className="px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold disabled:opacity-50 flex items-center gap-1"
+                          className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50 flex items-center gap-1"
                         >
                           {savingEdit ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                           <span>Saqlash</span>
@@ -492,15 +492,15 @@ export function ChapterCommentsSection({
                     Ushbu izoh muallif tomonidan o‘chirildi.
                   </p>
                 ) : c.is_spoiler && !isSpoilerVisible ? (
-                  <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
+                  <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 text-emerald-700" />
                       <span>Ushbu izohda syujet tafsilotlari (spoiler) mavjud</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleSpoiler(c.id)}
-                      className="px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-950 font-bold text-[10px] hover:bg-amber-300 transition-colors shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-emerald-200/80 text-emerald-950 font-bold text-[10px] hover:bg-emerald-300 transition-colors shrink-0"
                     >
                       Ko‘rish
                     </button>
@@ -508,7 +508,7 @@ export function ChapterCommentsSection({
                 ) : (
                   <div className="space-y-1">
                     {c.is_spoiler && (
-                      <div className="flex items-center gap-1 text-[10px] font-bold text-amber-700">
+                      <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-700">
                         <EyeOff className="w-3 h-3" />
                         <span>Spoiler</span>
                       </div>
@@ -529,7 +529,7 @@ export function ChapterCommentsSection({
                           setReplyingTo(replyingTo === c.id ? null : c.id);
                           setReplyContent('');
                         }}
-                        className="text-stone-500 hover:text-amber-800 font-bold flex items-center gap-1 text-[11px]"
+                        className="text-stone-500 hover:text-emerald-800 font-bold flex items-center gap-1 text-[11px]"
                       >
                         <Reply className="w-3.5 h-3.5" />
                         <span>Javob berish</span>
@@ -540,13 +540,13 @@ export function ChapterCommentsSection({
 
                 {/* Reply Form */}
                 {replyingTo === c.id && (
-                  <form onSubmit={(e) => handlePostComment(e, c.id)} className="pl-4 pt-2 border-l-2 border-amber-200 space-y-2">
+                  <form onSubmit={(e) => handlePostComment(e, c.id)} className="pl-4 pt-2 border-l-2 border-emerald-200 space-y-2">
                     <input
                       type="text"
                       value={replyContent}
                       onChange={(e) => setReplyContent(e.target.value)}
                       placeholder="Javobingizni yozing..."
-                      className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:bg-white focus:border-amber-600 outline-hidden"
+                      className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:bg-white focus:border-emerald-600 outline-hidden"
                       required
                     />
                     <div className="flex items-center justify-end gap-2">
@@ -584,7 +584,7 @@ export function ChapterCommentsSection({
                                 {reply.user?.display_name || 'Kitobxon'}
                               </span>
                               {isReplyAuthor && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black text-[8px] uppercase tracking-wider border border-amber-300">
+                                <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-black text-[8px] uppercase tracking-wider border border-emerald-300">
                                   Muallif
                                 </span>
                               )}
@@ -605,7 +605,7 @@ export function ChapterCommentsSection({
                                 <button
                                   type="button"
                                   onClick={() => startEditing(reply)}
-                                  className="p-0.5 text-stone-400 hover:text-amber-700 transition-colors"
+                                  className="p-0.5 text-stone-400 hover:text-emerald-700 transition-colors"
                                   title="Tahrirlash"
                                 >
                                   <Pencil className="w-3 h-3" />
@@ -630,7 +630,7 @@ export function ChapterCommentsSection({
                                 type="text"
                                 value={editContent}
                                 onChange={(e) => setEditContent(e.target.value)}
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-xs focus:border-amber-600 outline-hidden"
+                                className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-xs focus:border-emerald-600 outline-hidden"
                                 required
                               />
                               <div className="flex items-center justify-end gap-2">
@@ -644,7 +644,7 @@ export function ChapterCommentsSection({
                                 <button
                                   type="submit"
                                   disabled={savingEdit || !editContent.trim()}
-                                  className="px-2.5 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold disabled:opacity-50 flex items-center gap-1"
+                                  className="px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold disabled:opacity-50 flex items-center gap-1"
                                 >
                                   {savingEdit ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : null}
                                   <span>Saqlash</span>

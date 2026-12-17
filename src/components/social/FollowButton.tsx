@@ -54,7 +54,7 @@ export function FollowButton({
         href="/muallif"
         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs transition-colors shadow-2xs min-h-[44px]"
       >
-        <PenTool className="w-3.5 h-3.5 text-amber-700" />
+        <PenTool className="w-3.5 h-3.5 " />
         <span>Muallif studiyasi</span>
       </Link>
     );
@@ -127,20 +127,20 @@ export function FollowButton({
           isFollowing
             ? isHovered
               ? 'bg-rose-50 border-rose-300 text-rose-700'
-              : 'bg-amber-100/70 border-amber-300 text-amber-900 shadow-2xs'
-            : 'bg-white border-[#EAE5DD] text-stone-700 hover:border-amber-400 hover:text-amber-800'
+              : 'bg-stone-900 border-stone-900 text-white'
+            : 'bg-white border-stone-200 text-stone-700 hover:border-stone-300 hover:bg-stone-50'
         }`}
       >
         {isPending ? (
-          <Loader2 className="w-4 h-4 animate-spin text-amber-600" />
+          <Loader2 className="w-4 h-4 animate-spin text-stone-500" />
         ) : type === 'work' ? (
           isFollowing ? (
-            <BellRing className="w-4 h-4 text-amber-700" />
+            <BellRing className="w-4 h-4 " />
           ) : (
             <Bell className="w-4 h-4" />
           )
         ) : isFollowing ? (
-          <UserCheck className="w-4 h-4 text-amber-700" />
+          <UserCheck className="w-4 h-4 " />
         ) : (
           <UserPlus className="w-4 h-4" />
         )}
@@ -155,12 +155,12 @@ export function FollowButton({
       disabled={isPending}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`px-4 py-2 rounded-2xl border font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-2xs min-h-[44px] ${
+      className={`px-4 py-2 rounded-xl border font-semibold text-sm transition-colors flex items-center justify-center gap-2 min-h-[42px] ${
         isFollowing
           ? isHovered
-            ? 'bg-rose-600 text-white border-rose-600 shadow-rose-200'
-            : 'bg-amber-600 text-white border-amber-600 hover:bg-rose-600 hover:border-rose-600'
-          : 'bg-white text-stone-800 border-[#EAE5DD] hover:border-amber-500 hover:text-amber-700'
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-stone-900 text-white border-stone-900'
+          : 'bg-white text-stone-800 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
       }`}
     >
       {isPending ? (
@@ -196,7 +196,7 @@ export function FollowButton({
           className={`ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
             isFollowing
               ? 'bg-black/20 text-white'
-              : 'bg-[#FAF8F5] text-stone-600 border border-[#EAE5DD]'
+              : 'bg-[#FAFAFA] text-stone-600 border border-[#E4E4E7]'
           }`}
         >
           {followerCount}

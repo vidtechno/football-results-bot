@@ -3,25 +3,14 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
-import {
-  BookOpen,
-  User,
-  Calendar,
-  Lock,
-  Unlock,
-  Bookmark,
-  ChevronRight,
-  Clock,
-} from 'lucide-react';
+import { BookOpen, Lock, ChevronRight, ChevronDown } from 'lucide-react';
 import { getWorkBySlug, getWorkMetadataBySlug } from '@/lib/db/queries';
 import { getCurrentProfile, createServerClient } from '@/lib/supabase/server';
 import { formatUZS } from '@/lib/utils/currency';
-import { formatUzbekDate } from '@/lib/utils/formatters';
 import { WorkSocialToolbar } from '@/components/social/WorkSocialToolbar';
 import { WorkReviewsSection } from '@/components/reviews/WorkReviewsSection';
 import { getPublicWorkAuthorName, getPublicWorkAuthorUsername } from '@/lib/utils/workAttribution';
 import { WorkAnalyticsTracker } from '@/components/analytics/WorkAnalyticsTracker';
-import { PublicWorkStats } from '@/components/analytics/PublicWorkStats';
 import { getWorkChaptersAccessMap } from '@/lib/security/access';
 import { seoDescription, serializeJsonLd, workKeywords, SITE_URL } from '@/lib/seo/jsonLd';
 
@@ -252,263 +241,222 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
     ],
   };
 
-  return (
-    <div className="space-y-8 sm:space-y-12 pb-16">
-      <WorkAnalyticsTracker workId={work.id} />
-      {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-xs text-stone-500 font-medium truncate">
-        <Link href="/" className="hover:text-amber-900 transition-colors">
-          Bosh sahifa
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+  const readMinutes = Math.max(1, Math.round(Number(work.total_words || 0) / 200));
+  const ratingCount = Number(work.rating_count || 0);
+  const ratingValue = Number(work.average_rating || 0);
+  const viewCount = Number(work.view_count || 0);
+  const priceLabel = isFree ? 'Bepul' : formatUZS(work.full_work_price || 0);
+  const needsPurchase = isPaidFullWork && !isWorkUnlocked;
+  const hasFreeFirstChapter = Boolean(
+    needsPurchase && firstChapter && chapterAccessMap[firstChapter.id] && !chapterAccessMap[firstChapter.id].isLocked,
+  );
+  const metaItems = [
+    ratingCount > 0 ? `★ ${ratingValue.toFixed(1)} (${ratingCount})` : null,
+    `${chapters.length} ta bob`,
+    Number(work.total_words || 0) > 0 ? `~${readMinutes} daqiqa` : null,
+    viewCount > 0 ? `${viewCount.toLocaleString('ru-RU')} marta ko‘rilgan` : null,
+    work.completion_status === 'completed' ? 'Tugallangan' : 'Davom etmoqda',
+  ].filter(Boolean) as string[];
+
+  const VISIBLE_CHAPTERS = 12;
+  const renderChapter = (ch: (typeof chapters)[number]) => {
+    const access = chapterAccessMap[ch.id];
+    const isLocked = access ? access.isLocked : !ch.is_free || isPaidFullWork;
+    const reason = access?.accessReason;
+    const status =
+      reason === 'author'
+        ? { text: 'Muallif', tone: 'text-violet-700' }
+        : reason === 'admin'
+          ? { text: 'Admin', tone: 'text-sky-700' }
+          : reason === 'purchased' || reason === 'entitled'
+            ? { text: 'Sotib olingan', tone: 'text-emerald-700' }
+            : !isLocked && !isFree
+              ? { text: 'Bepul', tone: 'text-emerald-700' }
+              : null;
+    return (
+      <li key={ch.id}>
         <Link
-          href="/asarlar"
-          className="hover:text-amber-900 transition-colors"
+          href={`/asarlar/${work.slug}/${ch.slug}`}
+          prefetch={!isLocked}
+          className="group flex items-center gap-4 py-3.5 transition-colors hover:bg-stone-50 sm:px-2"
         >
-          Kitoblar
+          <span className="w-7 shrink-0 text-sm tabular-nums text-stone-400">
+            {String(ch.chapter_number).padStart(2, '0')}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[15px] text-stone-900 group-hover:text-emerald-700">
+            {ch.title}
+          </span>
+          {status ? (
+            <span className={`shrink-0 text-xs font-semibold ${status.tone}`}>{status.text}</span>
+          ) : isLocked ? (
+            <Lock className="h-4 w-4 shrink-0 text-stone-400" aria-label="Yopiq" />
+          ) : null}
+          <ChevronRight className="h-4 w-4 shrink-0 text-stone-300 group-hover:text-stone-500" />
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-        <span className="text-stone-800 font-bold truncate">{work.title}</span>
+      </li>
+    );
+  };
+
+  return (
+    <div className="pb-24 md:pb-16">
+      <WorkAnalyticsTracker workId={work.id} />
+
+      <nav aria-label="Yo‘l" className="flex items-center gap-1.5 text-[13px] text-stone-500 min-w-0">
+        <Link href="/" className="hover:text-stone-900 transition-colors shrink-0">Bosh sahifa</Link>
+        <ChevronRight className="w-3.5 h-3.5 text-stone-300 shrink-0" />
+        <Link href="/asarlar" className="hover:text-stone-900 transition-colors shrink-0">Kitoblar</Link>
+        <ChevronRight className="w-3.5 h-3.5 text-stone-300 shrink-0" />
+        <span className="text-stone-700 truncate">{work.title}</span>
       </nav>
 
-      {/* Main Work Header Card */}
-      <div className="editorial-card bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 lg:p-10 shadow-xs">
-        <div className="flex flex-col md:flex-row gap-6 sm:gap-10 items-start">
-          {/* Cover Art (2:3 Aspect Ratio with book spine shadow) */}
-          <div className="relative aspect-[2/3] w-full sm:w-56 md:w-64 max-w-[260px] mx-auto md:mx-0 flex-shrink-0 bg-stone-100 rounded-2xl overflow-hidden book-cover-shadow border border-stone-200">
+      <article className="mt-6 grid gap-8 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr] md:gap-12">
+        <div className="mx-auto w-44 sm:w-56 md:w-full">
+          <div className="book-cover relative aspect-[2/3] w-full overflow-hidden rounded-md bg-stone-200">
             {work.cover_url ? (
               <Image
                 src={work.cover_url}
                 alt={`${work.title} — ${authorName} kitobi muqovasi`}
                 fill
                 priority
-                sizes="(max-width: 768px) 260px, 300px"
+                sizes="(max-width: 768px) 224px, 280px"
                 className="object-cover"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                <BookOpen className="w-12 h-12 text-amber-800 mb-2" />
-                <span className="text-xs font-bold text-stone-500">{work.title}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Details & Actions */}
-          <div className="flex-1 space-y-5 w-full">
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${
-                    isFree
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80'
-                      : 'bg-amber-50 text-amber-900 border border-amber-200/80'
-                  }`}
-                >
-                  {isFree
-                    ? 'Bepul mutolaa'
-                    : `Kitob narxi: ${formatUZS(work.full_work_price || 0)}`}
-                </span>
-
-                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700">
-                  {work.type === 'serialized_story' ? 'Hikoya' : 'Kitob'}
-                </span>
-
-                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700">
-                  {work.completion_status === 'completed' ? 'Tugallangan' : 'Davom etmoqda'}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight leading-snug">
-                {work.title}
-              </h1>
-
-              {/* Author link */}
-              <div className="flex items-center gap-2 pt-1 text-sm font-semibold text-stone-600">
-                <User className="w-4 h-4 text-stone-400" />
-                <span>Muallif:</span>
-                {authorUsername ? (
-                  <Link
-                    href={`/mualliflar/${authorUsername}`}
-                    className="text-amber-900 hover:text-amber-700 font-bold hover:underline"
-                  >
-                    {authorName}
-                  </Link>
-                ) : (
-                  <span className="font-bold text-stone-900">{authorName}</span>
-                )}
-              </div>
-            </div>
-
-            {/* Description */}
-            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal max-w-2xl whitespace-pre-line">
-              {work.description || 'Ushbu kitobga hali batafsil tavsif kiritilmagan.'}
-            </p>
-
-            {/* Genres */}
-            {work.genres && work.genres.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-xs font-bold text-stone-400">Janrlar:</span>
-                {work.genres.map((g) => (
-                  <Link
-                    key={g.id}
-                    href={`/asarlar?genre=${g.slug}`}
-                    className="px-3 py-1 rounded-xl bg-stone-100 hover:bg-amber-100/70 hover:text-amber-950 text-stone-700 text-xs font-semibold transition-colors"
-                  >
-                    {g.name}
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            {/* CTAs & Social Toolbar */}
-            <div className="pt-3 flex flex-wrap items-center gap-3">
-              {firstChapter ? (
-                isPaidFullWork && !isWorkUnlocked ? (
-                  <Link
-                    href={`/asarlar/${work.slug}/${firstChapter.slug}`}
-                    className="px-7 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center gap-2"
-                  >
-                    <Lock className="w-4 h-4 text-stone-950" />
-                    <span>Kitobni sotib olish — {formatUZS(work.full_work_price || 0)}</span>
-                  </Link>
-                ) : (
-                  <Link
-                    href={`/asarlar/${work.slug}/${firstChapter.slug}`}
-                    className="px-7 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center gap-2"
-                  >
-                    <BookOpen className="w-4 h-4 text-stone-950" />
-                    <span>Mutolaani boshlash</span>
-                  </Link>
-                )
-              ) : (
-                <div className="px-5 py-3 rounded-2xl bg-stone-100 text-stone-500 font-bold text-xs">
-                  Hozircha boblar e’lon qilinmagan
+              <div className="flex h-full w-full flex-col justify-between bg-stone-900 p-5 text-white">
+                <BookOpen className="h-6 w-6 text-emerald-400" />
+                <div>
+                  <p className="font-display text-xl font-bold leading-tight">{work.title}</p>
+                  <p className="mt-2 text-xs text-stone-400">{authorName}</p>
                 </div>
-              )}
-
-              <WorkSocialToolbar
-                workId={work.id}
-                workTitle={work.title}
-                authorName={authorName}
-                initialIsFollowing={initialIsFollowing}
-                initialFollowerCount={followerCount}
-              />
-
-              {authorUsername && (
-                <Link
-                  href={`/mualliflar/${authorUsername}`}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 text-xs font-black text-emerald-900 transition-colors hover:border-emerald-300 hover:bg-emerald-100"
-                >
-                  <User className="h-4 w-4" />
-                  <span>Muallif profilini ko‘rish</span>
-                </Link>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
-      </div>
 
-      <PublicWorkStats workId={work.id} initialFollowers={followerCount} />
+        <div className="min-w-0">
+          {work.genres && work.genres.length > 0 && (
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-emerald-700">
+              {work.genres.map((g) => (
+                <Link key={g.id} href={`/asarlar?genre=${g.slug}`} className="hover:underline underline-offset-4">
+                  {g.name}
+                </Link>
+              ))}
+              {work.type === 'serialized_story' && <span className="text-amber-700">Hikoya</span>}
+            </p>
+          )}
 
-      {/* Chapters Table of Contents */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-amber-800" />
-            <h2 className="text-lg sm:text-xl font-bold text-stone-900 tracking-tight">
-              Mundarija ({chapters.length} ta bob)
-            </h2>
+          <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.1] text-stone-900 sm:text-[42px]">
+            {work.title}
+          </h1>
+
+          <p className="mt-3 text-base text-stone-600">
+            {authorUsername ? (
+              <Link href={`/mualliflar/${authorUsername}`} className="font-semibold text-stone-900 hover:underline underline-offset-4">
+                {authorName}
+              </Link>
+            ) : (
+              <span className="font-semibold text-stone-900">{authorName}</span>
+            )}
+          </p>
+
+          <ul className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-500">
+            {metaItems.map((item, index) => (
+              <li key={item} className="flex items-center gap-2">
+                {index > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-stone-300" />}
+                <span className={item.startsWith('★') ? 'font-semibold text-stone-800' : undefined}>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs text-stone-500">{isFree ? 'Narxi' : needsPurchase ? 'To‘liq kitob narxi' : 'Holati'}</p>
+                <p className={`mt-0.5 text-2xl font-bold ${isFree ? 'text-emerald-700' : 'text-stone-900'}`}>
+                  {isFree || needsPurchase ? priceLabel : 'Sizda ochiq'}
+                </p>
+              </div>
+              {firstChapter ? (
+                <div className="flex flex-wrap gap-2">
+                  {hasFreeFirstChapter && (
+                    <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-secondary">
+                      1-bobni bepul o‘qish
+                    </Link>
+                  )}
+                  <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-primary px-6">
+                    {needsPurchase ? <Lock className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
+                    {needsPurchase ? 'Sotib olish' : 'O‘qishni boshlash'}
+                  </Link>
+                </div>
+              ) : (
+                <p className="text-sm text-stone-500">Boblar hali e’lon qilinmagan</p>
+              )}
+            </div>
+            {needsPurchase && (
+              <p className="mt-3 border-t border-stone-100 pt-3 text-xs text-stone-500">
+                Bir marta to‘laysiz — kitob kutubxonangizda doim qoladi. To‘lov hisobingiz balansidan yechiladi.
+              </p>
+            )}
           </div>
+
+          <div className="mt-4">
+            <WorkSocialToolbar
+              workId={work.id}
+              workTitle={work.title}
+              authorName={authorName}
+              initialIsFollowing={initialIsFollowing}
+              initialFollowerCount={followerCount}
+            />
+          </div>
+
+          <section className="mt-10">
+            <h2 className="text-lg font-bold text-stone-900">Kitob haqida</h2>
+            <p className="mt-3 max-w-2xl whitespace-pre-line text-[15px] leading-7 text-stone-700">
+              {work.description || 'Ushbu kitobga hali tavsif kiritilmagan.'}
+            </p>
+          </section>
+        </div>
+      </article>
+
+      <section className="mt-14 border-t border-stone-200 pt-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-2xl font-extrabold text-stone-900">Mundarija</h2>
+          <span className="text-sm text-stone-500">{chapters.length} ta bob</span>
         </div>
 
         {chapters.length === 0 ? (
-          <div className="p-8 text-center bg-white rounded-3xl border border-stone-200 text-stone-500 text-xs font-semibold shadow-xs">
-            Tez orada birinchi boblar e’lon qilinadi.
-          </div>
+          <p className="mt-6 text-sm text-stone-500">Tez orada birinchi boblar e’lon qilinadi.</p>
         ) : (
-          <div className="bg-white rounded-3xl border border-stone-200 divide-y divide-stone-100 overflow-hidden shadow-xs">
-            {chapters.map((ch) => {
-              const access = chapterAccessMap[ch.id];
-              const isPurchased = access?.isPurchased;
-              const isLocked = access ? access.isLocked : !ch.is_free || isPaidFullWork;
-
-              return (
-                <Link
-                  key={ch.id}
-                  href={`/asarlar/${work.slug}/${ch.slug}`}
-                  prefetch={!isLocked}
-                  className="group p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-amber-50/40 transition-colors"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-stone-100 group-hover:bg-amber-100 text-stone-700 group-hover:text-amber-900 flex items-center justify-center text-xs font-mono font-bold flex-shrink-0 transition-colors">
-                      {ch.chapter_number}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-stone-900 group-hover:text-amber-900 truncate transition-colors">
-                        {ch.title}
-                      </h4>
-                      {ch.published_at && (
-                        <span className="text-[11px] text-stone-400 font-medium">
-                          {formatUzbekDate(ch.published_at)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    {access?.accessReason === 'author' ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-50 text-purple-900 border border-purple-200/70">
-                        <Unlock className="w-3 h-3 text-purple-700" />
-                        <span>Muallif uchun ochiq</span>
-                      </span>
-                    ) : access?.accessReason === 'admin' ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-900 border border-blue-200/70">
-                        <Unlock className="w-3 h-3 text-blue-700" />
-                        <span>Admin uchun ochiq</span>
-                      </span>
-                    ) : access?.accessReason === 'purchased' ||
-                      access?.accessReason === 'entitled' ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
-                        <Unlock className="w-3 h-3 text-emerald-700" />
-                        <span>Sotib olingan</span>
-                      </span>
-                    ) : isFree ||
-                      access?.accessReason === 'free' ||
-                      ch.is_free ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
-                        <Unlock className="w-3 h-3 text-emerald-700" />
-                        <span>Bepul</span>
-                      </span>
-                    ) : isPaidFullWork ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200/70">
-                        <Lock className="w-3 h-3 text-amber-700" />
-                        <span>Kitobni sotib oling</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200/70">
-                        <Lock className="w-3 h-3 text-amber-700" />
-                        <span>{formatUZS(ch.price)}</span>
-                      </span>
-                    )}
-                    <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-amber-900 transition-colors" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <>
+            <ol className="mt-4 divide-y divide-stone-200 border-y border-stone-200">
+              {chapters.slice(0, VISIBLE_CHAPTERS).map(renderChapter)}
+            </ol>
+            {chapters.length > VISIBLE_CHAPTERS && (
+              <details className="group/toc">
+                <summary className="flex cursor-pointer list-none items-center justify-center gap-1 py-4 text-sm font-semibold text-stone-700 hover:text-stone-900 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open/toc:hidden">Barcha boblar ({chapters.length})</span>
+                  <span className="hidden group-open/toc:inline">Yig‘ish</span>
+                  <ChevronDown className="h-4 w-4 transition-transform group-open/toc:rotate-180" />
+                </summary>
+                <ol className="divide-y divide-stone-200 border-b border-stone-200">
+                  {chapters.slice(VISIBLE_CHAPTERS).map(renderChapter)}
+                </ol>
+              </details>
+            )}
+          </>
         )}
       </section>
 
-      {/* Reviews & Ratings Section */}
-      <WorkReviewsSection
-        workId={work.id}
-        workSlug={work.slug}
-        workTitle={work.title}
-        initialAverageRating={Number(work.average_rating || 0)}
-        initialRatingCount={Number(work.rating_count || 0)}
-      />
+      <div className="mt-14">
+        <WorkReviewsSection
+          workId={work.id}
+          workSlug={work.slug}
+          workTitle={work.title}
+          initialAverageRating={Number(work.average_rating || 0)}
+          initialRatingCount={Number(work.rating_count || 0)}
+        />
+      </div>
 
-      {/* Structured Data (JSON-LD Book) */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -516,32 +464,14 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
         }}
       />
 
-      {/* Mobile Sticky Read / Purchase CTA Bar */}
       {firstChapter && (
-        <div className="md:hidden fixed bottom-[68px] left-0 right-0 z-30 p-3 bg-white/95 backdrop-blur-md border-t border-stone-200/80 shadow-lg px-4 flex items-center justify-between gap-3">
+        <div className="md:hidden fixed bottom-[68px] left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-stone-200 bg-white/95 px-4 py-3 backdrop-blur">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-stone-900 truncate">{work.title}</p>
-            <p className="text-[11px] text-stone-500 truncate">
-              {isFree
-                ? 'Bepul mutolaa'
-                : `Kitob narxi: ${formatUZS(work.full_work_price || 0)}`}
-            </p>
+            <p className="truncate text-sm font-semibold text-stone-900">{work.title}</p>
+            <p className={`text-xs ${isFree ? 'text-emerald-700' : 'text-stone-500'}`}>{priceLabel}</p>
           </div>
-          <Link
-            href={`/asarlar/${work.slug}/${firstChapter.slug}`}
-            className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-xs shadow-sm flex items-center gap-1.5 flex-shrink-0 active:scale-95 transition-transform"
-          >
-            {isPaidFullWork && !isWorkUnlocked ? (
-              <>
-                <Lock className="w-3.5 h-3.5" />
-                <span>Xarid qilish</span>
-              </>
-            ) : (
-              <>
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>O‘qish</span>
-              </>
-            )}
+          <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-primary btn-sm shrink-0 px-4">
+            {needsPurchase ? 'Sotib olish' : 'O‘qish'}
           </Link>
         </div>
       )}

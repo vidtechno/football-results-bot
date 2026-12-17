@@ -10,7 +10,7 @@ interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
-      className={clsx('animate-pulse rounded-2xl bg-[#EAE5DD]/60', className)}
+      className={clsx('animate-pulse rounded-2xl bg-[#E4E4E7]/60', className)}
       {...props}
     />
   );
@@ -19,10 +19,10 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
 export function WorkCardSkeleton() {
   return (
     <div className="space-y-3">
-      <div className="aspect-2/3 w-full rounded-2xl bg-[#EAE5DD]/60 animate-pulse" />
+      <div className="aspect-2/3 w-full rounded-2xl bg-[#E4E4E7]/60 animate-pulse" />
       <div className="space-y-1.5 px-0.5">
-        <div className="h-4 w-3/4 rounded-md bg-[#EAE5DD]/60 animate-pulse" />
-        <div className="h-3 w-1/2 rounded-md bg-[#EAE5DD]/40 animate-pulse" />
+        <div className="h-4 w-3/4 rounded-md bg-[#E4E4E7]/60 animate-pulse" />
+        <div className="h-3 w-1/2 rounded-md bg-[#E4E4E7]/40 animate-pulse" />
       </div>
     </div>
   );

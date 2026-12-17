@@ -137,7 +137,7 @@ export function ReportModal({
               <select
                 value={selectedReason}
                 onChange={(e) => setSelectedReason(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FAF8F5] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs text-stone-800"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FAFAFA] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs text-stone-800"
               >
                 {REPORT_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -155,7 +155,7 @@ export function ReportModal({
                 placeholder="Qoidabuzarlik yoki muammo haqida batafsil ma’lumot..."
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FAF8F5] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs text-stone-800"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FAFAFA] border border-stone-200 focus:bg-white focus:border-amber-600 focus:ring-2 focus:ring-amber-100 outline-hidden text-xs text-stone-800"
               />
             </div>
 

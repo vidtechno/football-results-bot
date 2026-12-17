@@ -4,8 +4,8 @@
 
 :root {
   color-scheme: light;
-  --background: #faf8f5;
-  --foreground: #1c1917;
+  --background: #f7f7f8;
+  --foreground: #18181b;
   --font-ui:
     var(--font-inter), Inter, Arial, Helvetica, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
@@ -17,8 +17,8 @@
 
 html,
 body {
-  background-color: #faf8f5 !important;
-  color: #1c1917 !important;
+  background-color: #f7f7f8 !important;
+  color: #18181b !important;
   overflow-x: hidden;
   max-width: 100vw;
 }
@@ -48,45 +48,45 @@ h6 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f4efeb;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d7cec5;
+  background: #d4d4d8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b8ada2;
+  background: #a1a1aa;
 }
 
 /* Editorial Glass & Navigation */
 .glass-header {
-  background: rgba(250, 248, 245, 0.94) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(234, 229, 221, 0.9);
+  border-bottom: 1px solid rgba(228, 228, 231, 0.9);
 }
 
 .glass-bottom-nav {
-  background: rgba(250, 248, 245, 0.96) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(234, 229, 221, 0.9);
+  border-top: 1px solid rgba(228, 228, 231, 0.9);
   box-shadow: 0 -4px 20px -2px rgba(44, 39, 32, 0.06);
 }
 
 /* Editorial Literary Cards */
 .editorial-card {
   background: #ffffff !important;
-  border: 1px solid #eae5dd;
+  border: 1px solid #e4e4e7;
   border-radius: 1.25rem;
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 2px 10px -2px rgba(44, 39, 32, 0.04);
 }
 
 .editorial-card:hover {
-  border-color: #d6ccc0;
+  border-color: #d4d4d8;
   transform: translateY(-2px);
   box-shadow: 0 12px 28px -6px rgba(44, 39, 32, 0.1);
 }
@@ -335,34 +335,6 @@ h6 {
   }
 }
 
-.genre-hero {
-  box-shadow: 0 20px 50px -34px rgba(28, 25, 23, 0.28);
-}
-.genre-group {
-  animation: section-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.genre-group:nth-child(2) {
-  animation-delay: 70ms;
-}
-.genre-group:nth-child(3) {
-  animation-delay: 140ms;
-}
-.genre-group:nth-child(4) {
-  animation-delay: 210ms;
-}
-.genre-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 34px -24px rgba(28, 25, 23, 0.35);
-}
-@media (prefers-reduced-motion: reduce) {
-  .genre-group {
-    animation: none;
-  }
-  .genre-card:hover {
-    transform: none;
-  }
-}
-
 /* Author acquisition landing page */
 .author-landing > section {
   animation: section-reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -418,8 +390,8 @@ h6 {
 
 /* Reading Mode Themes */
 .reader-theme-light {
-  background-color: #faf8f5 !important;
-  color: #1c1917 !important;
+  background-color: #ffffff !important;
+  color: #18181b !important;
 }
 
 .reader-theme-light article {
@@ -491,7 +463,7 @@ h6 {
 .reader-article hr {
   border: 0;
   height: 1px;
-  background: #d7cec5;
+  background: #d4d4d8;
   margin: 2em auto;
   width: 50%;
 }
@@ -549,15 +521,15 @@ h6 {
 .ProseMirror th,
 .ProseMirror td {
   min-width: 3rem;
-  border: 1px solid #d7cec5;
+  border: 1px solid #e4e4e7;
   padding: 0.65rem 0.75rem;
   vertical-align: top;
 }
 
 .reader-article th,
 .ProseMirror th {
-  background: #f4efeb;
-  color: #292524;
+  background: #f4f4f5;
+  color: #27272a;
   font-weight: 800;
   text-align: left;
 }
@@ -594,7 +566,8 @@ h6 {
    ========================================================================== */
 @layer components {
   .font-display {
-    font-family: var(--font-display), Georgia, 'Times New Roman', serif;
+    font-family: var(--font-display), var(--font-ui);
+    letter-spacing: -0.02em;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-4 min-h-[42px] whitespace-nowrap;
@@ -606,10 +579,10 @@ h6 {
     @apply px-6 py-3.5 text-base min-h-[52px] rounded-2xl;
   }
   .btn-primary {
-    @apply bg-emerald-800 text-white shadow-[0_8px_24px_-10px_rgba(6,78,59,0.6)] hover:bg-emerald-900 active:scale-[0.98] focus-visible:ring-emerald-200;
+    @apply bg-emerald-600 text-white shadow-[0_1px_2px_rgba(5,150,105,0.3),0_6px_16px_-6px_rgba(5,150,105,0.55)] hover:bg-emerald-700 active:scale-[0.98] focus-visible:ring-emerald-200;
   }
   .btn-accent {
-    @apply bg-amber-500 text-stone-950 shadow-[0_8px_24px_-12px_rgba(217,119,6,0.7)] hover:bg-amber-400 active:scale-[0.98] focus-visible:ring-amber-200;
+    @apply bg-stone-900 text-white shadow-sm hover:bg-stone-800 active:scale-[0.98] focus-visible:ring-stone-300;
   }
   .btn-secondary {
     @apply bg-white text-stone-800 border border-stone-200 shadow-sm hover:border-stone-300 hover:bg-stone-50 active:scale-[0.98] focus-visible:ring-stone-200;
@@ -624,7 +597,7 @@ h6 {
     @apply bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 focus-visible:ring-rose-100;
   }
   .card {
-    @apply rounded-3xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.04),0_12px_32px_-18px_rgba(28,25,23,0.18)];
+    @apply rounded-2xl border border-stone-200/70 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04),0_8px_24px_-16px_rgba(24,24,27,0.12)];
   }
   .card-pad {
     @apply p-5 sm:p-6;
@@ -639,7 +612,7 @@ h6 {
     @apply mt-1.5 text-xs font-medium text-rose-600;
   }
   .input {
-    @apply w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[15px] text-stone-900 placeholder-stone-400 shadow-sm transition-all focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:bg-stone-50 disabled:text-stone-500;
+    @apply w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[15px] text-stone-900 placeholder-stone-400 transition-all focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 disabled:bg-stone-50 disabled:text-stone-500;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors;
@@ -648,16 +621,16 @@ h6 {
     @apply border-stone-200 bg-white text-stone-700 hover:border-stone-300;
   }
   .chip-on {
-    @apply border-emerald-700 bg-emerald-50 text-emerald-900;
+    @apply border-stone-900 bg-stone-900 text-white;
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
   }
   .page-title {
-    @apply font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl;
+    @apply font-display text-2xl font-extrabold text-stone-900 sm:text-3xl;
   }
   .section-title {
-    @apply font-display text-xl font-bold tracking-tight text-stone-900 sm:text-2xl;
+    @apply font-display text-xl font-extrabold text-stone-900 sm:text-2xl;
   }
   .tab {
     @apply relative shrink-0 rounded-xl px-3.5 py-2 text-sm font-semibold text-stone-600 transition-colors hover:text-stone-900;
@@ -671,6 +644,27 @@ h6 {
   }
   .scroll-x::-webkit-scrollbar {
     display: none;
+  }
+  /* Kitob muqovasi: real kitobdek soya va chap tomonda umurtqa (spine) chizig'i */
+  .book-cover {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.12),
+      0 10px 24px -12px rgba(0, 0, 0, 0.35);
+  }
+  .book-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0, rgba(255, 255, 255, 0.12) 2px, rgba(0, 0, 0, 0.06) 5px, transparent 10px);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .group:hover .book-cover {
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.12),
+      0 18px 32px -14px rgba(0, 0, 0, 0.4);
   }
   .no-scrollbar,
   .scrollbar-none,

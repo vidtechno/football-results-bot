@@ -4,12 +4,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Plus, LogOut, ChevronDown, PenTool } from 'lucide-react';
+import { Search, Plus, LogOut, ChevronDown } from 'lucide-react';
 import { clsx } from 'clsx';
 import { formatUZS } from '@/lib/utils/currency';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { TopupModal } from '@/components/wallet/TopupModal';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { Logo } from '@/components/layout/Logo';
 import { MAIN_NAV, LIBRARY_NAV, accountMenu, isActive } from '@/components/layout/navConfig';
 
 export function Navbar() {
@@ -41,10 +42,10 @@ export function Navbar() {
   const groups = accountMenu({ isAdmin, writerStatus: author?.status, username: profile?.username });
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FAF8F5]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6 lg:px-8">
-        <Link href="/" aria-label="Manbora — bosh sahifa" className="shrink-0 font-display text-2xl font-bold italic tracking-tight text-stone-900">
-          Manbora
+        <Link href="/" aria-label="Manbora — bosh sahifa" className="shrink-0">
+          <Logo />
         </Link>
 
         <nav aria-label="Asosiy menyu" className="hidden items-center gap-1 lg:flex">
@@ -53,8 +54,10 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               className={clsx(
-                'rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
-                isActive(pathname, item) ? 'bg-emerald-50 text-emerald-900' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+                'relative px-3 py-2 text-[15px] font-medium transition-colors',
+                isActive(pathname, item)
+                  ? 'text-stone-900 after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-stone-900'
+                  : 'text-stone-500 hover:text-stone-900',
               )}
             >
               {item.label}
@@ -63,8 +66,10 @@ export function Navbar() {
           <Link
             href={user ? LIBRARY_NAV.href : `/kirish?returnUrl=${LIBRARY_NAV.href}`}
             className={clsx(
-              'flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
-              isActive(pathname, LIBRARY_NAV) ? 'bg-emerald-50 text-emerald-900' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+              'relative flex items-center gap-1.5 px-3 py-2 text-[15px] font-medium transition-colors',
+              isActive(pathname, LIBRARY_NAV)
+                ? 'text-stone-900 after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-stone-900'
+                : 'text-stone-500 hover:text-stone-900',
             )}
           >
             <LIBRARY_NAV.icon className="h-4 w-4" />
@@ -72,7 +77,7 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <form onSubmit={submit} role="search" className="relative hidden flex-1 md:block md:max-w-sm lg:ml-auto lg:max-w-[220px] xl:max-w-sm">
+        <form onSubmit={submit} role="search" className="relative hidden min-w-[180px] flex-1 md:block md:max-w-xs lg:ml-auto xl:max-w-sm">
           <label htmlFor="nav-search" className="sr-only">Qidirish</label>
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
@@ -81,7 +86,7 @@ export function Navbar() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Kitob yoki yozuvchi…"
-            className="input h-10 pl-10"
+            className="h-10 w-full rounded-full border border-stone-200 bg-stone-100 pl-10 pr-4 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-stone-300 focus:bg-white"
           />
         </form>
 
@@ -93,11 +98,11 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setTopup(true)}
-                className="flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white pl-3 pr-1 text-xs font-bold text-emerald-900 hover:border-emerald-400"
+                className="flex h-9 items-center gap-1.5 rounded-full border border-stone-200 bg-white pl-3.5 pr-1 text-[13px] font-semibold text-stone-900 hover:border-stone-300"
                 aria-label="Balansni to‘ldirish"
               >
                 <span>{formatUZS(balance || 0)}</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-800 text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white">
                   <Plus className="h-4 w-4" />
                 </span>
               </button>
@@ -152,9 +157,6 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/yozuvchi-bolish" className="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 xl:flex">
-                <PenTool className="h-4 w-4" /> Yozuvchilarga
-              </Link>
               <Link href="/royxatdan-otish" className="btn btn-secondary btn-sm hidden sm:inline-flex">Ro‘yxatdan o‘tish</Link>
               <Link href="/kirish" className="btn btn-primary btn-sm">Kirish</Link>
             </>

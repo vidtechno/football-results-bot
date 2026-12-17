@@ -18,7 +18,7 @@ describe('Kitob va hikoya turlari', () => {
   it('kitob kartochkasida hikoyalar alohida belgilanadi', () => {
     const card = read('src/components/work/WorkCard.tsx');
     expect(card).toContain("work.type === 'serialized_story'");
-    expect(card).toContain('{isStory && <span className="font-semibold text-amber-700">Hikoya</span>}');
+    expect(card).toMatch(/\{isStory && <span className="[^"]*">Hikoya<\/span>\}/);
   });
 
 });

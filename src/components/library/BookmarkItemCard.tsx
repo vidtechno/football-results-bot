@@ -61,7 +61,7 @@ export function BookmarkItemCard({ bookmark }: BookmarkItemCardProps) {
   };
 
   return (
-    <div className="bg-white p-4 rounded-3xl border border-[#EAE5DD] flex items-center gap-4 shadow-xs hover:border-amber-400 transition-colors">
+    <div className="bg-white p-4 rounded-3xl border border-[#E4E4E7] flex items-center gap-4 shadow-xs hover:border-emerald-400 transition-colors">
       <div className="relative w-16 h-24 rounded-2xl bg-stone-100 overflow-hidden shrink-0 shadow-2xs border border-stone-200">
         {w.cover_url ? (
           <Image src={w.cover_url} alt={w.title} fill className="object-cover" sizes="64px" />
@@ -74,7 +74,7 @@ export function BookmarkItemCard({ bookmark }: BookmarkItemCardProps) {
 
       <div className="flex-1 min-w-0 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">
             <Bookmark className="w-3 h-3 fill-amber-600 text-amber-600" />
             <span>{bookmark.page_number}-sahifa</span>
           </span>
@@ -93,7 +93,7 @@ export function BookmarkItemCard({ bookmark }: BookmarkItemCardProps) {
         <p className="text-xs text-stone-500 truncate">{getPublicWorkAuthorName(w)}</p>
 
         {ch && (
-          <p className="text-[11px] text-amber-800 font-semibold truncate">
+          <p className="text-[11px] text-emerald-800 font-semibold truncate">
             {ch.chapter_number}-bob: {ch.title}
           </p>
         )}
@@ -105,7 +105,7 @@ export function BookmarkItemCard({ bookmark }: BookmarkItemCardProps) {
           </div>
           <div className="w-full bg-stone-100 h-1.5 rounded-full overflow-hidden">
             <div
-              className="bg-amber-600 h-full rounded-full transition-all"
+              className="bg-emerald-600 h-full rounded-full transition-all"
               style={{ width: `${Math.max(5, bookmark.progress_percent)}%` }}
             />
           </div>
@@ -113,7 +113,7 @@ export function BookmarkItemCard({ bookmark }: BookmarkItemCardProps) {
 
         <Link
           href={readUrl}
-          className="inline-flex items-center gap-1 mt-1 px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition-colors"
+          className="inline-flex items-center gap-1 mt-1 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors"
         >
           <span>Xatcho‘pdan o‘qish</span>
           <ArrowRight className="w-3 h-3" />

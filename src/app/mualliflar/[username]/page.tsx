@@ -188,76 +188,78 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
         <span className="text-stone-800">{author.pen_name}</span>
       </nav>
 
-      <section className="card overflow-hidden">
-        <div className="bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 px-5 py-6 sm:px-8 sm:py-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-3xl bg-gradient-to-br from-amber-200 to-emerald-200 shadow-sm ring-4 ring-white sm:h-28 sm:w-28">
-              {profile?.avatar_url ? (
-                <Image src={profile.avatar_url} alt={`${author.pen_name} — yozuvchi`} fill className="object-cover" sizes="112px" priority />
-              ) : (
-                <span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-bold text-emerald-900">
-                  {author.pen_name.slice(0, 1).toUpperCase()}
-                </span>
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h1 className="font-display text-3xl font-bold leading-tight text-stone-900 sm:text-4xl">{author.pen_name}</h1>
-                  <p className="mt-1 text-sm text-stone-500">
-                    Yozuvchi{genreNames.length ? ` · ${genreNames.slice(0, 3).join(', ')}` : ''}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {isOwnProfile && (
-                    <>
-                      <Link href="/muallif" className="btn btn-primary btn-sm"><PenTool className="h-4 w-4" /> Studiya</Link>
-                      <Link href="/muallif/asar/yangi" className="btn btn-accent btn-sm"><PlusCircle className="h-4 w-4" /> Yangi kitob</Link>
-                      <Link href="/sozlamalar" className="btn btn-secondary btn-sm"><Settings className="h-4 w-4" /> Sozlamalar</Link>
-                    </>
-                  )}
-                  <ProfileShareButton authorName={author.pen_name} />
-                </div>
-              </div>
-
-              {(profile?.bio || author.biography) && (
-                <p className="mt-4 max-w-2xl whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{profile?.bio || author.biography}</p>
-              )}
-
-              {socialsList.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {socialsList.map((s) => (
-                    <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="chip chip-off gap-1.5">
-                      {s.icon} {s.label}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+      <header className="flex flex-col gap-6 border-b border-stone-200 pb-8 sm:flex-row sm:items-start">
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-stone-900 sm:h-24 sm:w-24">
+          {profile?.avatar_url ? (
+            <Image src={profile.avatar_url} alt={`${author.pen_name} — yozuvchi`} fill className="object-cover" sizes="96px" priority />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center font-display text-3xl font-bold text-white">
+              {author.pen_name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
         </div>
 
-        <dl className="grid grid-cols-3 divide-x divide-stone-100 border-t border-stone-100 text-center">
-          <div className="px-2 py-4">
-            <dd className="text-xl font-bold text-stone-900 sm:text-2xl">{totalWorks}</dd>
-            <dt className="mt-0.5 text-xs text-stone-500">kitob</dt>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="font-display text-3xl font-extrabold leading-tight text-stone-900 sm:text-4xl">{author.pen_name}</h1>
+              <p className="mt-1 text-sm text-stone-500">
+                Yozuvchi{genreNames.length ? ` · ${genreNames.slice(0, 3).join(', ')}` : ''}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {isOwnProfile && (
+                <>
+                  <Link href="/muallif" className="btn btn-primary btn-sm"><PenTool className="h-4 w-4" /> Studiya</Link>
+                  <Link href="/muallif/asar/yangi" className="btn btn-accent btn-sm"><PlusCircle className="h-4 w-4" /> Yangi kitob</Link>
+                  <Link href="/sozlamalar" className="btn btn-secondary btn-sm"><Settings className="h-4 w-4" /> Sozlamalar</Link>
+                </>
+              )}
+              <ProfileShareButton authorName={author.pen_name} />
+            </div>
           </div>
-          <div className="px-2 py-4">
-            <dd className="text-xl font-bold text-stone-900 sm:text-2xl">{totalReads.toLocaleString('ru-RU')}</dd>
-            <dt className="mt-0.5 text-xs text-stone-500">o‘quvchi</dt>
-          </div>
-          <div className="px-2 py-4">
-            <dd className="text-xl font-bold text-stone-900 sm:text-2xl">
-              {totalSales > 0 ? totalSales.toLocaleString('ru-RU') : firstYear ? String(firstYear).slice(0, 4) : '—'}
-            </dd>
-            <dt className="mt-0.5 text-xs text-stone-500">{totalSales > 0 ? 'sotuv' : 'yildan beri Manborada'}</dt>
-          </div>
-        </dl>
-      </section>
+
+          {(profile?.bio || author.biography) && (
+            <p className="mt-4 max-w-2xl whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{profile?.bio || author.biography}</p>
+          )}
+
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dd className="text-lg font-bold text-stone-900">{totalWorks}</dd>
+              <dt className="text-stone-500">kitob</dt>
+            </div>
+            <div>
+              <dd className="text-lg font-bold text-stone-900">{totalReads.toLocaleString('ru-RU')}</dd>
+              <dt className="text-stone-500">o‘quvchi</dt>
+            </div>
+            {totalSales > 0 && (
+              <div>
+                <dd className="text-lg font-bold text-stone-900">{totalSales.toLocaleString('ru-RU')}</dd>
+                <dt className="text-stone-500">sotuv</dt>
+              </div>
+            )}
+            {firstYear && (
+              <div>
+                <dd className="text-lg font-bold text-stone-900">{String(firstYear).slice(0, 4)}</dd>
+                <dt className="text-stone-500">yildan beri</dt>
+              </div>
+            )}
+          </dl>
+
+          {socialsList.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {socialsList.map((s) => (
+                <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="chip chip-off gap-1.5">
+                  {s.icon} {s.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
 
       <section id="asarlar" aria-labelledby="kitoblari" className="scroll-mt-24 space-y-4">
-        <h2 id="kitoblari" className="section-title">Kitoblari <span className="text-base font-normal text-stone-400">({sortedWorks.length})</span></h2>
+        <h2 id="kitoblari" className="font-display text-2xl font-extrabold text-stone-900">Kitoblari <span className="text-base font-normal text-stone-400">{sortedWorks.length}</span></h2>
         {sortedWorks.length === 0 ? (
           <div className="card card-pad text-center text-sm text-stone-500">
             <BookOpen className="mx-auto mb-2 h-8 w-8 text-stone-300" />
@@ -274,11 +276,11 @@ export default async function AuthorPublicProfilePage({ params: paramsPromise }:
 
       {authorPosts && authorPosts.length > 0 && (
         <section aria-labelledby="yangiliklar" className="space-y-3">
-          <h2 id="yangiliklar" className="section-title">Yangiliklar</h2>
-          <div className="space-y-3">
+          <h2 id="yangiliklar" className="font-display text-2xl font-extrabold text-stone-900">Yangiliklar</h2>
+          <div className="divide-y divide-stone-200 border-y border-stone-200">
             {authorPosts.slice(0, 10).map((post: any) => (
-              <article key={post.id} className="card card-pad">
-                <p className="whitespace-pre-line text-sm leading-relaxed text-stone-700">{post.content}</p>
+              <article key={post.id} className="py-5">
+                <p className="max-w-3xl whitespace-pre-line text-[15px] leading-7 text-stone-700">{post.content}</p>
                 <p className="mt-2 text-xs text-stone-400">{new Date(post.created_at).toLocaleDateString('uz-UZ')}</p>
               </article>
             ))}

@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Tag, BookOpen, ChevronLeft } from 'lucide-react';
+import { BookOpen, ChevronLeft } from 'lucide-react';
 import { getActiveGenreBySlug, getPaginatedCatalogue } from '@/lib/db/queries';
 import { WorkCard } from '@/components/work/WorkCard';
 import { CataloguePagination } from '@/components/catalogue/CataloguePagination';
@@ -98,63 +98,56 @@ export default async function GenreDetailPage({ params: paramsPromise, searchPar
           <span className="text-stone-900">{genre.name}</span>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight flex items-center gap-2.5">
-              <Tag className="w-6 h-6 text-amber-600" />
-              <span>{genre.name}</span>
-            </h1>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-stone-200 pb-6">
+          <div>
+            <h1 className="page-title">{genre.name}</h1>
             {genre.description && (
-              <p className="text-xs sm:text-sm text-[#78716C] font-medium max-w-2xl">
-                {genre.description}
-              </p>
+              <p className="mt-2 max-w-2xl text-[15px] text-stone-500">{genre.description}</p>
             )}
           </div>
-          <span className="self-start sm:self-center px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold shrink-0">
-            Jami: {totalCount} ta kitob
-          </span>
+          <span className="text-sm text-stone-500">{totalCount} ta kitob</span>
         </div>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-3xl border border-[#EAE5DD] shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
             href={`/janrlar/${genre.slug}`}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
               !accessFilter && !typeFilter
-                ? 'bg-[#B45309] text-white shadow-xs'
-                : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                ? 'bg-stone-900 text-white'
+                : 'text-stone-600 hover:bg-stone-100'
             }`}
           >
             Barchasi
           </Link>
           <Link
             href={`/janrlar/${genre.slug}?type=book${accessFilter ? `&access=${accessFilter}` : ''}`}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
               typeFilter === 'book'
-                ? 'bg-[#B45309] text-white shadow-xs'
-                : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                ? 'bg-stone-900 text-white'
+                : 'text-stone-600 hover:bg-stone-100'
             }`}
           >
             Kitoblar
           </Link>
           <Link
             href={`/janrlar/${genre.slug}?type=serialized_story${accessFilter ? `&access=${accessFilter}` : ''}`}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
               typeFilter === 'serialized_story'
-                ? 'bg-[#B45309] text-white shadow-xs'
-                : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                ? 'bg-stone-900 text-white'
+                : 'text-stone-600 hover:bg-stone-100'
             }`}
           >
             Hikoyalar
           </Link>
           <Link
             href={`/janrlar/${genre.slug}?access=free${typeFilter ? `&type=${typeFilter}` : ''}`}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
               accessFilter === 'free'
-                ? 'bg-[#B45309] text-white shadow-xs'
-                : 'bg-[#F5F2EC] hover:bg-[#EAE5DD] text-[#57534E]'
+                ? 'bg-stone-900 text-white'
+                : 'text-stone-600 hover:bg-stone-100'
             }`}
           >
             Bepul
@@ -162,7 +155,7 @@ export default async function GenreDetailPage({ params: paramsPromise, searchPar
         </div>
 
         <div className="flex items-center gap-1">
-          <span className="text-[11px] text-stone-400 font-bold mr-1">Tartiblash:</span>
+          <span className="text-xs text-stone-400 mr-1">Tartiblash:</span>
           {[
             { label: 'Yangi', value: 'newest' },
             { label: 'Ommabop', value: 'popular' },
@@ -185,7 +178,7 @@ export default async function GenreDetailPage({ params: paramsPromise, searchPar
 
       {/* Works Listing */}
       {works.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
+        <div className="p-12 text-center bg-white rounded-3xl border border-[#E4E4E7] shadow-xs space-y-3">
           <BookOpen className="w-10 h-10 text-stone-300 mx-auto" />
           <h3 className="font-sans font-bold text-stone-800 text-base">
             Bu janrda kitoblar topilmadi

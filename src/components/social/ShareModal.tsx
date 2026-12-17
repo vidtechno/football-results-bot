@@ -150,7 +150,7 @@ export function ShareModal({
               type="text"
               readOnly
               value={shareUrl}
-              className="flex-1 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-600 font-mono select-all outline-hidden"
+              className="flex-1 px-3 py-2 rounded-xl bg-[#FAFAFA] border border-stone-200 text-xs text-stone-600 font-mono select-all outline-hidden"
             />
             <button
               onClick={handleCopyLink}

@@ -39,15 +39,15 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
           if (!isOpen) refreshNotifications();
         }}
         className={clsx(
-          'relative p-2 rounded-xl text-[#78716C] hover:text-[#1C1917] hover:bg-[#F5F2EC] transition-colors shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center',
-          isOpen && 'bg-[#F5F2EC] text-[#1C1917]',
+          'relative p-2 rounded-xl text-[#71717A] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center',
+          isOpen && 'bg-[#F4F4F5] text-[#18181B]',
         )}
         aria-label={`Bildirishnomalar (${unreadCount} ta o‘qilmagan)`}
         title="Bildirishnomalar"
       >
         <Bell className={clsx(isMobile ? 'w-4.5 h-4.5' : 'w-4 h-4')} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-600 text-[9px] font-black text-white shadow-xs animate-in zoom-in">
+          <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-black text-white shadow-xs animate-in zoom-in">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -57,18 +57,18 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
       {isOpen && (
         <div
           className={clsx(
-            'absolute right-0 mt-2 bg-white rounded-2xl border border-[#EAE5DD] shadow-xl z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-150',
+            'absolute right-0 mt-2 bg-white rounded-2xl border border-[#E4E4E7] shadow-xl z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-2 duration-150',
             isMobile ? 'w-80 max-w-[90vw]' : 'w-88',
           )}
         >
           {/* Header */}
-          <div className="p-3.5 border-b border-[#F5F2EC] bg-[#FAF8F5] flex items-center justify-between">
+          <div className="p-3.5 border-b border-[#F4F4F5] bg-[#FAFAFA] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-xs text-[#1C1917]">
+              <span className="font-bold text-xs text-[#18181B]">
                 Bildirishnomalar
               </span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
+                <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
                   {unreadCount} yangi
                 </span>
               )}
@@ -79,7 +79,7 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
                 type="button"
                 onClick={markAllAsRead}
                 disabled={loading}
-                className="text-[11px] font-bold text-amber-700 hover:text-amber-900 transition-colors flex items-center gap-1 disabled:opacity-50"
+                className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 transition-colors flex items-center gap-1 disabled:opacity-50"
               >
                 {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
                 <span>O‘qildi deb belgilash</span>
@@ -88,9 +88,9 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
           </div>
 
           {/* List */}
-          <div className="max-h-72 overflow-y-auto divide-y divide-[#F5F2EC] text-xs">
+          <div className="max-h-72 overflow-y-auto divide-y divide-[#F4F4F5] text-xs">
             {notifications.length === 0 ? (
-              <div className="p-6 text-center text-[#A8A29E] font-medium text-xs">
+              <div className="p-6 text-center text-[#A1A1AA] font-medium text-xs">
                 Hozircha yangi bildirishnomalar yo‘q
               </div>
             ) : (
@@ -107,22 +107,22 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
                       setIsOpen(false);
                     }}
                     className={clsx(
-                      'p-3 block transition-colors hover:bg-[#F9F7F4]',
-                      isUnread && 'bg-amber-50/40',
+                      'p-3 block transition-colors hover:bg-[#FAFAFA]',
+                      isUnread && 'bg-emerald-50/40',
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-bold text-[#1C1917] text-xs line-clamp-1">
+                      <p className="font-bold text-[#18181B] text-xs line-clamp-1">
                         {item.title}
                       </p>
                       {isUnread && (
-                        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-1" />
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1" />
                       )}
                     </div>
-                    <p className="text-[11px] text-[#78716C] mt-0.5 line-clamp-2">
+                    <p className="text-[11px] text-[#71717A] mt-0.5 line-clamp-2">
                       {item.body || item.message || item.summary || ''}
                     </p>
-                    <span className="text-[10px] text-[#A8A29E] block mt-1">
+                    <span className="text-[10px] text-[#A1A1AA] block mt-1">
                       {formatUzbekDate(item.created_at)}
                     </span>
                   </Link>
@@ -132,11 +132,11 @@ export function NotificationBell({ isMobile = false }: { isMobile?: boolean }) {
           </div>
 
           {/* Footer */}
-          <div className="p-2.5 border-t border-[#F5F2EC] bg-[#FAF8F5] text-center">
+          <div className="p-2.5 border-t border-[#F4F4F5] bg-[#FAFAFA] text-center">
             <Link
               href="/bildirishnomalar"
               onClick={() => setIsOpen(false)}
-              className="text-xs font-bold text-amber-700 hover:text-amber-900 transition-colors inline-flex items-center gap-1"
+              className="text-xs font-bold text-emerald-700 hover:text-emerald-900 transition-colors inline-flex items-center gap-1"
             >
               <span>Barcha bildirishnomalarni ko‘rish</span>
               <ExternalLink className="w-3 h-3" />

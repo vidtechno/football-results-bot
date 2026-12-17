@@ -219,7 +219,7 @@ export default async function AsarlarPage({ searchParams: searchParamsPromise }:
 
       {/* Works Listing Grid */}
       {works.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-3">
+        <div className="p-12 text-center bg-white rounded-3xl border border-[#E4E4E7] shadow-xs space-y-3">
           <BookOpen className="w-10 h-10 text-stone-300 mx-auto" />
           <h3 className="font-sans font-bold text-stone-800 text-base">Kitoblar topilmadi</h3>
           <p className="text-xs text-stone-500 max-w-sm mx-auto">

@@ -64,12 +64,9 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
   if (!profile) {
     return (
       <div className="py-16 sm:py-24 max-w-lg mx-auto text-center space-y-6">
-        <div className="w-16 h-16 rounded-3xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto shadow-xs">
-          <Bookmark className="w-8 h-8" />
-        </div>
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-black font-sans text-stone-900">
-            Shaxsiy kutubxonangiz
+          <h1 className="page-title">
+            Kutubxonangiz
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
             Mutolaa davomiyligi, saqlangan kitoblar, sotib olingan kitoblar va sevimli mualliflaringizni ko‘rish uchun hisobingizga kiring.
@@ -216,17 +213,14 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
 
       {/* Header */}
       <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-black font-sans text-[#1C1917] tracking-tight flex items-center gap-2.5">
-          <Bookmark className="w-7 h-7 text-amber-600" />
-          <span>Mening kutubxonam</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-[#78716C] font-medium">
+        <h1 className="page-title">Kutubxonam</h1>
+        <p className="text-[15px] text-stone-500">
           Shaxsiy mutolaa progressi, to‘plamlar va obunalaringiz
         </p>
       </div>
 
       {/* 7 Tabs Bar */}
-      <div className="bg-white p-2 sm:p-2.5 rounded-3xl border border-[#EAE5DD] shadow-xs flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+      <div className="flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-stone-200 text-sm">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -234,10 +228,10 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
             <Link
               key={tab.id}
               href={`/kutubxona?tab=${tab.id}`}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-bold whitespace-nowrap shrink-0 transition-colors ${
+              className={`-mb-px flex items-center gap-1.5 border-b-2 py-3 whitespace-nowrap shrink-0 transition-colors ${
                 isActive
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                  ? 'border-stone-900 font-semibold text-stone-900'
+                  : 'border-transparent text-stone-500 hover:text-stone-900'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -309,8 +303,8 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
           const EmptyIcon = state.icon;
 
           return (
-            <div className="p-10 sm:p-14 text-center bg-white rounded-3xl border border-[#EAE5DD] shadow-xs space-y-4 max-w-lg mx-auto my-6">
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center mx-auto border border-amber-200/60 shadow-2xs">
+            <div className="p-10 sm:p-14 text-center bg-white rounded-3xl border border-[#E4E4E7] shadow-xs space-y-4 max-w-lg mx-auto my-6">
+              <div className="w-14 h-14 rounded-2xl bg-stone-100 text-stone-500 flex items-center justify-center mx-auto">
                 <EmptyIcon className="w-7 h-7" />
               </div>
               <div className="space-y-1.5">
@@ -353,7 +347,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
               return (
                 <div
                   key={item.id}
-                  className="bg-white p-4 rounded-3xl border border-[#EAE5DD] flex items-center gap-4 shadow-xs hover:border-amber-400 transition-colors"
+                  className="bg-white p-4 rounded-3xl border border-[#E4E4E7] flex items-center gap-4 shadow-xs hover:border-stone-300 transition-colors"
                 >
                   <div className="relative w-16 h-24 rounded-2xl bg-stone-100 overflow-hidden shrink-0 shadow-2xs border border-stone-200">
                     {w?.cover_url ? (
@@ -369,7 +363,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
                     <h3 className="font-sans font-bold text-stone-900 text-sm truncate">{w?.title}</h3>
                     <p className="text-xs text-stone-500 truncate">{authorName}</p>
                     {chapterTitle && (
-                      <p className="text-[11px] text-amber-800 font-semibold truncate">
+                      <p className="text-[11px] text-emerald-700 font-semibold truncate">
                         {chapterNum}-bob: {chapterTitle}
                       </p>
                     )}
@@ -380,7 +374,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
                         <span>{progress}%</span>
                       </div>
                       <div className="w-full bg-stone-100 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-amber-600 h-full rounded-full transition-all" style={{ width: `${Math.max(5, progress)}%` }} />
+                        <div className="bg-emerald-600 h-full rounded-full transition-all" style={{ width: `${Math.max(5, progress)}%` }} />
                       </div>
                     </div>
 
@@ -431,7 +425,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
               return (
                 <div
                   key={p.id}
-                  className="bg-white p-4 rounded-3xl border border-[#EAE5DD] flex items-center gap-4 shadow-xs"
+                  className="bg-white p-4 rounded-3xl border border-[#E4E4E7] flex items-center gap-4 shadow-xs"
                 >
                   <div className="relative w-14 h-20 rounded-2xl bg-stone-100 overflow-hidden shrink-0 border border-stone-200">
                     {w?.cover_url ? (
@@ -458,7 +452,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
                     )}
                     <Link
                       href={readUrl}
-                      className="inline-block mt-1 px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition-colors"
+                      className="inline-block mt-1 px-3 py-1 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px] transition-colors"
                     >
                       O‘qish
                     </Link>

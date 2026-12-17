@@ -25,7 +25,7 @@ export function RecentChaptersSection({ chapters }: RecentChaptersSectionProps) 
             <Sparkles className="w-4 h-4 text-emerald-800" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight">
               Shu hafta yangi boblar
             </h2>
             <p className="text-xs text-stone-500 font-medium">
@@ -45,10 +45,10 @@ export function RecentChaptersSection({ chapters }: RecentChaptersSectionProps) 
             <Link
               key={item.id}
               href={chapterUrl}
-              className="chapter-card group flex items-start gap-3 p-3 rounded-2xl bg-white border border-[#EAE5DD] hover:border-emerald-600/40 hover:shadow-lg transition-all duration-300"
+              className="chapter-card group flex items-start gap-3 p-3 rounded-2xl bg-white border border-[#E4E4E7] hover:border-emerald-600/40 hover:shadow-lg transition-all duration-300"
             >
               {/* Cover Thumbnail */}
-              <div className="relative w-14 h-20 rounded-xl overflow-hidden bg-[#ECE6DD] border border-[#E3DDD3] shrink-0">
+              <div className="relative w-14 h-20 rounded-xl overflow-hidden bg-[#E4E4E7] border border-[#E4E4E7] shrink-0">
                 {item.work.cover_url ? (
                   <Image
                     src={item.work.cover_url}
@@ -88,7 +88,7 @@ export function RecentChaptersSection({ chapters }: RecentChaptersSectionProps) 
                     className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold ${
                       item.is_free
                         ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                     }`}
                   >
                     {item.is_free ? 'Bepul' : 'Pullik bob'}

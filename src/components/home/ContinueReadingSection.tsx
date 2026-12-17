@@ -100,7 +100,7 @@ export function ContinueReadingSection() {
     return (
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-amber-600" />
+          <Clock className="w-4 h-4 text-emerald-600" />
           <Skeleton className="h-6 w-48 rounded-lg" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -123,11 +123,11 @@ export function ContinueReadingSection() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-xl bg-amber-100 text-amber-900">
-            <Clock className="w-4 h-4 text-amber-800" />
+          <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-900">
+            <Clock className="w-4 h-4 text-emerald-800" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#1C1917] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-[#18181B] tracking-tight">
               Mutolaani davom ettirish
             </h2>
             <p className="text-xs text-stone-500 font-medium">
@@ -138,7 +138,7 @@ export function ContinueReadingSection() {
 
         <Link
           href="/kutubxona?tab=reading"
-          className="text-xs font-bold text-amber-800 hover:text-amber-950 hover:underline flex items-center gap-1 shrink-0"
+          className="text-xs font-bold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 shrink-0"
         >
           <span>Barchasi</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -149,9 +149,9 @@ export function ContinueReadingSection() {
         {/* Primary Featured Item */}
         {primaryItem && (
           <div className={`${secondaryItems.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
-            <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAE5DD] shadow-xs hover:border-amber-400 transition-colors flex flex-col sm:flex-row items-center sm:items-start gap-4">
+            <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#E4E4E7] shadow-xs hover:border-emerald-400 transition-colors flex flex-col sm:flex-row items-center sm:items-start gap-4">
               {/* Cover */}
-              <div className="relative w-28 sm:w-32 aspect-[3/4] rounded-2xl overflow-hidden shadow-sm shrink-0 border border-[#EAE5DD] bg-stone-100">
+              <div className="relative w-28 sm:w-32 aspect-[3/4] rounded-2xl overflow-hidden shadow-sm shrink-0 border border-[#E4E4E7] bg-stone-100">
                 {primaryItem.coverUrl ? (
                   <Image
                     src={primaryItem.coverUrl}
@@ -161,7 +161,7 @@ export function ContinueReadingSection() {
                     sizes="128px"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-amber-700 bg-amber-50">
+                  <div className="w-full h-full flex items-center justify-center text-emerald-700 bg-emerald-50">
                     <BookOpen className="w-8 h-8" />
                   </div>
                 )}
@@ -170,8 +170,8 @@ export function ContinueReadingSection() {
               {/* Info */}
               <div className="flex-1 min-w-0 space-y-2 text-center sm:text-left w-full">
                 <div className="flex items-center justify-center sm:justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-900 text-[10px] font-black uppercase tracking-wider">
-                    <Sparkles className="w-3 h-3 text-amber-700" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-900 text-[10px] font-black uppercase tracking-wider">
+                    <Sparkles className="w-3 h-3 text-emerald-700" />
                     <span>Oxirgi o‘qilgan</span>
                   </span>
                   <span className="text-[11px] text-stone-400 font-medium">
@@ -188,7 +188,7 @@ export function ContinueReadingSection() {
                 </p>
 
                 {primaryItem.chapterTitle ? (
-                  <p className="text-xs text-amber-800 font-bold truncate">
+                  <p className="text-xs text-emerald-800 font-bold truncate">
                     {primaryItem.chapterNumber}-bob: {primaryItem.chapterTitle}
                     {` (${primaryItem.pageNumber}-sahifa)`}
                   </p>
@@ -200,11 +200,11 @@ export function ContinueReadingSection() {
                 <div className="space-y-1 pt-1">
                   <div className="flex items-center justify-between text-[11px] font-bold">
                     <span className="text-stone-500">Mutolaa jarayoni</span>
-                    <span className="text-amber-800">{primaryItem.progressPercent}%</span>
+                    <span className="text-emerald-800">{primaryItem.progressPercent}%</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-stone-100 overflow-hidden border border-stone-200">
                     <div
-                      className="h-full bg-gradient-to-r from-amber-600 to-amber-500 rounded-full transition-all duration-500"
+                      className="h-full bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, Math.max(5, primaryItem.progressPercent))}%` }}
                     />
                   </div>
@@ -218,13 +218,13 @@ export function ContinueReadingSection() {
                   >
                     {primaryItem.isCompleted ? (
                       <>
-                        <RotateCcw className="w-4 h-4 text-amber-400" />
+                        <RotateCcw className="w-4 h-4 text-emerald-400" />
                         <span>Qayta o‘qish</span>
                       </>
                     ) : (
                       <>
                         <span>Mutolaani davom ettirish</span>
-                        <ArrowRight className="w-4 h-4 text-amber-400" />
+                        <ArrowRight className="w-4 h-4 text-emerald-400" />
                       </>
                     )}
                   </Link>
@@ -241,9 +241,9 @@ export function ContinueReadingSection() {
               <Link
                 key={item.workId}
                 href={item.resumeUrl}
-                className="group bg-white p-3.5 rounded-2xl border border-[#EAE5DD] hover:border-amber-400 transition-all flex items-center gap-3 shadow-2xs hover:shadow-xs"
+                className="group bg-white p-3.5 rounded-2xl border border-[#E4E4E7] hover:border-emerald-400 transition-all flex items-center gap-3 shadow-2xs hover:shadow-xs"
               >
-                <div className="relative w-12 h-16 rounded-xl bg-stone-100 border border-[#EAE5DD] overflow-hidden shrink-0 shadow-2xs group-hover:scale-103 transition-transform">
+                <div className="relative w-12 h-16 rounded-xl bg-stone-100 border border-[#E4E4E7] overflow-hidden shrink-0 shadow-2xs group-hover:scale-103 transition-transform">
                   {item.coverUrl ? (
                     <Image
                       src={item.coverUrl}
@@ -253,7 +253,7 @@ export function ContinueReadingSection() {
                       sizes="48px"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-amber-700 bg-amber-50">
+                    <div className="w-full h-full flex items-center justify-center text-emerald-700 bg-emerald-50">
                       <BookOpen className="w-5 h-5" />
                     </div>
                   )}
@@ -261,7 +261,7 @@ export function ContinueReadingSection() {
 
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center justify-between gap-1">
-                    <h4 className="font-bold text-stone-900 text-xs truncate group-hover:text-amber-800 transition-colors">
+                    <h4 className="font-bold text-stone-900 text-xs truncate group-hover:text-emerald-800 transition-colors">
                       {item.workTitle}
                     </h4>
                     <span className="text-[10px] text-stone-400 shrink-0 font-medium">
@@ -276,7 +276,7 @@ export function ContinueReadingSection() {
                   <div className="flex items-center gap-2 pt-0.5">
                     <div className="flex-1 h-1.5 rounded-full bg-stone-100 overflow-hidden border border-stone-200/70">
                       <div
-                        className="h-full bg-amber-600 rounded-full"
+                        className="h-full bg-emerald-600 rounded-full"
                         style={{ width: `${Math.min(100, Math.max(5, item.progressPercent))}%` }}
                       />
                     </div>

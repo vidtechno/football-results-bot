@@ -156,8 +156,11 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
   }
   const followerCount = count || 0;
   const initialIsFollowing = Boolean(followCheck.data);
-  // Check if first chapter is unlocked (which indicates active purchase entitlement or author access)
-  const isWorkUnlocked = firstChapter ? !chapterAccessMap[firstChapter.id]?.isLocked : false;
+  // Kitob ochiq: sotib olingan, muallif yoki admin. Bepul 1-bob kitobni "ochiq" qilmaydi.
+  const isWorkUnlocked = chapters.some((ch) => {
+    const access = chapterAccessMap[ch.id];
+    return Boolean(access && !access.isLocked && access.accessReason !== 'free');
+  });
   const workUrl = `https://manbora.uz/asarlar/${work.slug}`;
   const authorUrl = authorUsername ? `https://manbora.uz/mualliflar/${authorUsername}` : undefined;
   const workSchemaType = work.type === 'serialized_story' ? 'ShortStory' : 'Book';

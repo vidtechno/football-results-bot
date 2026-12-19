@@ -11,6 +11,7 @@ import { formatSom } from '@/lib/config/platform';
 import { Alert, Badge, Card, EmptyBox, PageHeader, Spinner, Tabs } from '@/components/ui/kit';
 import { StudioStats } from './StudioStats';
 import { StudioReaders } from './StudioReaders';
+import { StudioDailyChart } from './StudioDailyChart';
 import { StudioWallet } from './StudioWallet';
 import { type Overview, workStatusLine } from './types';
 
@@ -163,6 +164,7 @@ export function StudioClient() {
 
       {tab === 'statistika' && (
         <div className="space-y-8">
+          <StudioDailyChart />
           <StudioReaders />
           <div className="space-y-4">
             <h2 className="section-title">Sotuvlar va daromad</h2>

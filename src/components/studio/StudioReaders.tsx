@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Users, Eye, BookCheck } from 'lucide-react';
 import { api } from '@/lib/client/api';
-import { Alert, Card, Spinner, Tabs } from '@/components/ui/kit';
+import { Alert, Spinner, Tabs } from '@/components/ui/kit';
 
 type Row = {
   work_id: string;
@@ -41,7 +41,6 @@ export function StudioReaders() {
   if (error) return <Alert tone="error">{error}</Alert>;
   if (!data) return <div className="flex justify-center py-8"><Spinner /></div>;
   const t = data.totals;
-  const max = Math.max(1, ...data.daily.map((d) => Math.max(d.readers, d.views)));
 
   return (
     <div className="space-y-4">
@@ -56,21 +55,6 @@ export function StudioReaders() {
         <Metric icon={BookCheck} label="Oxirigacha o‘qiganlar" value={t.completed_total} />
       </div>
 
-      <Card>
-        <p className="mb-3 text-sm font-semibold text-stone-700">Oxirgi 30 kun</p>
-        <div className="flex h-28 items-end gap-[3px]">
-          {data.daily.map((d) => (
-            <div key={d.day} className="flex h-full flex-1 items-end gap-[1px]" title={`${d.day}\nO‘qiganlar: ${d.readers}\nKo‘rishlar: ${d.views}`}>
-              <div className="w-1/2 rounded-t bg-sky-300" style={{ height: `${(d.views / max) * 100}%`, minHeight: d.views ? 2 : 0 }} />
-              <div className="w-1/2 rounded-t bg-emerald-600" style={{ height: `${(d.readers / max) * 100}%`, minHeight: d.readers ? 2 : 0 }} />
-            </div>
-          ))}
-        </div>
-        <div className="mt-2 flex gap-4 text-xs text-stone-600">
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-emerald-600" />O‘qiganlar</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded bg-sky-300" />Sahifa ko‘rishlari</span>
-        </div>
-      </Card>
 
       {data.by_work.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">

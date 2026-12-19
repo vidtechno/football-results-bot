@@ -238,3 +238,35 @@ export function LoadingBlock() {
 export function TableWrap({ children }: { children: React.ReactNode }) {
   return <div className="-mx-4 overflow-x-auto sm:mx-0"><div className="min-w-full px-4 sm:px-0">{children}</div></div>;
 }
+
+/** "3 daqiqa oldin" ko'rinishidagi nisbiy vaqt. */
+export function timeAgo(value?: string | null): string {
+  if (!value) return '—';
+  const diff = Math.max(0, Date.now() - new Date(value).getTime());
+  const m = Math.floor(diff / 60_000);
+  if (m < 1) return 'hozirgina';
+  if (m < 60) return `${m} daqiqa oldin`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} soat oldin`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `${d} kun oldin`;
+  const mo = Math.floor(d / 30);
+  if (mo < 12) return `${mo} oy oldin`;
+  return `${Math.floor(mo / 12)} yil oldin`;
+}
+
+/** Oxirgi faollik 3 daqiqa ichida bo'lsa — onlayn. */
+export function isOnline(lastSeen?: string | null): boolean {
+  return !!lastSeen && Date.now() - new Date(lastSeen).getTime() < 3 * 60_000;
+}
+
+export function OnlineDot({ on, className = '' }: { on: boolean; className?: string }) {
+  return (
+    <span className={`relative inline-flex h-2.5 w-2.5 shrink-0 ${className}`} title={on ? 'Onlayn' : 'Oflayn'}>
+      {on && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
+      <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-stone-300'}`} />
+    </span>
+  );
+}
+
+export const DEVICE_LABEL: Record<string, string> = { mobile: 'Telefon', tablet: 'Planshet', desktop: 'Kompyuter' };

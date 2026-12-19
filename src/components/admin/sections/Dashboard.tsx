@@ -6,6 +6,7 @@ import { formatSom } from '@/lib/config/platform';
 import { Card, PageHeader, StatCard, StatusBadge, formatDateTime } from '@/components/ui/kit';
 import type { SectionProps } from '../AdminApp';
 import { MiniBars } from './Finance';
+import { LiveMini } from './Live';
 
 export function Dashboard({ overview, counts, go }: SectionProps & { overview: any }) {
   const f = overview?.finance || {};
@@ -18,6 +19,8 @@ export function Dashboard({ overview, counts, go }: SectionProps & { overview: a
   return (
     <div className="space-y-6">
       <PageHeader title="Bosh sahifa" subtitle="Bugun nima qilish kerak va oxirgi 30 kunlik ko‘rsatkichlar." />
+
+      <LiveMini go={go} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {todo.map((t) => (

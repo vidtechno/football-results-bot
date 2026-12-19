@@ -18,11 +18,15 @@ import {
   Settings,
   ArrowLeft,
   ShieldAlert,
+  Activity,
+  Send,
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { api } from '@/lib/client/api';
 import { Spinner } from '@/components/ui/kit';
 import { Dashboard } from './sections/Dashboard';
+import { Live } from './sections/Live';
+import { Broadcast } from './sections/Broadcast';
 import { Moderation } from './sections/Moderation';
 import { Writers } from './sections/Writers';
 import { Works } from './sections/Works';
@@ -37,6 +41,7 @@ import { AdminNotifications } from './AdminNotifications';
 
 export type AdminTab =
   | 'dashboard'
+  | 'live'
   | 'stats'
   | 'moderation'
   | 'writers'
@@ -46,12 +51,14 @@ export type AdminTab =
   | 'payouts'
   | 'finance'
   | 'support'
+  | 'broadcast'
   | 'settings';
 
 export type Counts = { writers: number; moderation: number; payouts: number; support: number; users: number };
 
 const NAV: Array<{ id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }>; count?: keyof Counts }> = [
   { id: 'dashboard', label: 'Bosh sahifa', icon: LayoutDashboard },
+  { id: 'live', label: 'Jonli (onlayn)', icon: Activity },
   { id: 'stats', label: 'Statistika', icon: BarChart3 },
   { id: 'moderation', label: 'Moderatsiya', icon: ClipboardCheck, count: 'moderation' },
   { id: 'writers', label: 'Yozuvchilar', icon: PenTool, count: 'writers' },
@@ -61,6 +68,7 @@ const NAV: Array<{ id: AdminTab; label: string; icon: React.ComponentType<{ clas
   { id: 'payouts', label: 'Pul yechish', icon: Banknote, count: 'payouts' },
   { id: 'finance', label: 'Moliya hisoboti', icon: LineChart },
   { id: 'support', label: 'Yordam chati', icon: LifeBuoy, count: 'support' },
+  { id: 'broadcast', label: 'Xabar yuborish', icon: Send },
   { id: 'settings', label: 'Sozlamalar', icon: Settings },
 ];
 
@@ -188,6 +196,7 @@ export function AdminApp() {
 
         <main className="min-w-0 flex-1">
           {tab === 'dashboard' && <Dashboard overview={overview} {...props} />}
+          {tab === 'live' && <Live {...props} />}
           {tab === 'stats' && <Stats {...props} />}
           {tab === 'moderation' && <Moderation {...props} />}
           {tab === 'writers' && <Writers {...props} />}
@@ -197,6 +206,7 @@ export function AdminApp() {
           {tab === 'payouts' && <Payouts {...props} />}
           {tab === 'finance' && <Finance {...props} />}
           {tab === 'support' && <Support {...props} initialThread={sp.get('thread')} />}
+          {tab === 'broadcast' && <Broadcast {...props} />}
           {tab === 'settings' && <SettingsSection {...props} />}
         </main>
       </div>

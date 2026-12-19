@@ -209,7 +209,7 @@ export default async function HomePage() {
         <h2 className="font-display text-base font-bold text-stone-700">Manbora — o‘zbek tilidagi kitoblar platformasi</h2>
         <p>
           Manbora’da o‘zbek yozuvchilarining romanlari, qissalari, hikoyalari va boshqa kitoblarini telefon yoki kompyuterda onlayn o‘qishingiz mumkin. Ko‘plab kitoblar bepul,
-          pullik kitoblarni esa bir marta sotib olib, umrbod o‘qiysiz. Balansni Payme, Paynet, Uzcard, Humo, Visa va Mastercard orqali to‘ldirish mumkin.
+          pullik kitoblarni esa bir marta sotib olib, umrbod o‘qiysiz. Balansni Payme, Paynet, Uzcard va Humo orqali to‘ldirish mumkin.
         </p>
         <p>
           Yozuvchilar uchun Manbora — kitob chiqarish va undan daromad qilishning oson yo‘li: kitobingizni yuklaysiz, narxini belgilaysiz, sotuvlar statistikasini kuzatasiz

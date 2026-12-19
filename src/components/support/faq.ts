@@ -1,7 +1,7 @@
 export const FAQ: Array<{ q: string; a: string }> = [
   {
     q: 'Hisobimni qanday to‘ldiraman?',
-    a: 'Yuqoridagi balans yonidagi “+” tugmasini yoki Kabinetdagi “Balansni to‘ldirish” tugmasini bosing. Payme, Paynet, Uzcard/Humo yoki Visa/Mastercard orqali 5 000 so‘mdan 1 000 000 so‘mgacha to‘ldirish mumkin. Pul to‘lovdan so‘ng avtomatik tushadi.',
+    a: 'Yuqoridagi balans yonidagi “+” tugmasini yoki Kabinetdagi “Balansni to‘ldirish” tugmasini bosing. Payme, Paynet yoki Uzcard/Humo orqali 5 000 so‘mdan 1 000 000 so‘mgacha to‘ldirish mumkin. Pul to‘lovdan so‘ng avtomatik tushadi.',
   },
   {
     q: 'To‘lov qildim, lekin balansim to‘lmadi',

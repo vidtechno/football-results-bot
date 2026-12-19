@@ -16,6 +16,9 @@ const cachedMethods = unstable_cache(
 
 /** Kassada yoqilgan to'lov tizimlari (rasmiy logotiplari bilan) — checkout.uz'dan. */
 export async function GET() {
-  const methods = isCheckoutConfigured() ? await cachedMethods() : [];
+  // Visa/Mastercard qabul qilinmaydi — ro'yxatdan chiqarib tashlaymiz.
+  const methods = (isCheckoutConfigured() ? await cachedMethods() : []).filter(
+    (m: any) => !['via_card', 'vmcard'].includes(String(m?.key || '').toLowerCase()) && !/visa|mastercard/i.test(String(m?.name || '')),
+  );
   return NextResponse.json({ success: true, methods });
 }

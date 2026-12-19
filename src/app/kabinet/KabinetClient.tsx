@@ -151,7 +151,7 @@ export default function KabinetClient() {
           </Card>
         )
       ) : data.invoices.length === 0 ? (
-        <EmptyBox icon={Wallet} title="To‘lovlar yo‘q" text="Payme, Paynet, Uzcard, Humo yoki Visa/Mastercard orqali qilingan to‘lovlar shu yerda ko‘rinadi." />
+        <EmptyBox icon={Wallet} title="To‘lovlar yo‘q" text="Payme, Paynet, Uzcard yoki Humo orqali qilingan to‘lovlar shu yerda ko‘rinadi." />
       ) : (
         <Card pad={false} className="divide-y divide-stone-100">
           {data.invoices.map((inv) => (

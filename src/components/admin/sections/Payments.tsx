@@ -34,7 +34,7 @@ export function Payments(_: SectionProps) {
     <div className="space-y-5">
       <PageHeader
         title="To‘lovlar"
-        subtitle="checkout.uz orqali hisob to‘ldirishlar (Payme, Paynet, Uzcard/Humo, Visa/Mastercard). Balans faqat to‘lov tizimi tasdiqlagach avtomatik to‘ldiriladi."
+        subtitle="checkout.uz orqali hisob to‘ldirishlar (Payme, Paynet, Uzcard/Humo). Balans faqat to‘lov tizimi tasdiqlagach avtomatik to‘ldiriladi."
       />
       <FilterChips
         value={status}

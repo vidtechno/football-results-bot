@@ -1,7 +1,7 @@
 import React from 'react';
 import { clsx } from 'clsx';
 
-// checkout.uz orqali qabul qilinadigan 4 ta to'lov tizimi, rasmiy logotiplari bilan.
+// checkout.uz orqali qabul qilinadigan to'lov tizimlari (Visa/Mastercard o'chirilgan), rasmiy logotiplari bilan.
 // Fayllar: public/payments/*
 const METHODS: Array<{ name: string; logos: Array<{ src: string; alt: string; w: number }> }> = [
   { name: 'Payme', logos: [{ src: '/payments/payme.svg', alt: 'Payme', w: 58 }] },
@@ -13,18 +13,11 @@ const METHODS: Array<{ name: string; logos: Array<{ src: string; alt: string; w:
       { src: '/payments/humo.png', alt: 'Humo', w: 36 },
     ],
   },
-  {
-    name: 'Visa / Mastercard',
-    logos: [
-      { src: '/payments/visa.svg', alt: 'Visa', w: 44 },
-      { src: '/payments/mastercard.svg', alt: 'Mastercard', w: 34 },
-    ],
-  },
 ];
 
 export function PaymentMethodLogos({ className, compact }: { className?: string; compact?: boolean }) {
   return (
-    <div className={clsx('grid grid-cols-2 gap-2 sm:grid-cols-4', className)}>
+    <div className={clsx('grid grid-cols-3 gap-2', className)}>
       {METHODS.map((m) => (
         <div
           key={m.name}

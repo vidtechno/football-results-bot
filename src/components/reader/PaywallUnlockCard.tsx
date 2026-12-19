@@ -121,7 +121,7 @@ export function PaywallUnlockCard({
           ) : (
             <div className="space-y-3">
               <p className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-left text-sm text-amber-900">
-                Balansda <strong>{formatUZS(missing)}</strong> yetishmayapti. Balansni Payme, Paynet, Uzcard, Humo yoki Visa/Mastercard orqali bir zumda to‘ldiring.
+                Balansda <strong>{formatUZS(missing)}</strong> yetishmayapti. Balansni Payme, Paynet, Uzcard yoki Humo orqali bir zumda to‘ldiring.
               </p>
               <button type="button" onClick={() => setShowTopup(true)} className="btn btn-accent btn-lg w-full sm:w-auto">
                 <Wallet className="h-5 w-5" /> Balansni to‘ldirish

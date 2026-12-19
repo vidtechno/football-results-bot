@@ -10,6 +10,8 @@ import {
   workHasSales,
   revalidateCatalogue,
   notifyAdmins,
+  assertFreeWorkAllowed,
+  getFreeWorkQuota,
 } from '@/lib/studio/service';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -36,6 +38,7 @@ export const GET = handle(async (request: Request, { params }: Ctx) => {
     chapters: (chapters || []).map((c: any) => ({ ...c, revision: revByChapter.get(c.id) || null })),
     revision: revision || null,
     hasSales: await workHasSales(id),
+    freeQuota: await getFreeWorkQuota(profile.id, id),
   });
 });
 
@@ -53,6 +56,7 @@ export const PATCH = handle(async (request: Request, { params }: Ctx) => {
   const db = createAdminClient();
 
   const direct: Record<string, unknown> = { ...pricingFields(body) };
+  if (direct.access_type === 'free' && work.access_type !== 'free') await assertFreeWorkAllowed(profile.id, id);
   if (body.completion_status !== undefined) {
     direct.completion_status = body.completion_status === 'completed' ? 'completed' : 'ongoing';
   }

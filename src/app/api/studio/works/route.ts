@@ -7,6 +7,7 @@ import {
   pricingFields,
   uniqueWorkSlug,
   setWorkGenres,
+  assertFreeWorkAllowed,
 } from '@/lib/studio/service';
 
 /** Yangi kitob (qoralama) yaratadi. */
@@ -16,6 +17,7 @@ export const POST = handle(async (request: Request) => {
   const content = validateContentFields(body, true);
   const genres = validateGenres(body.genre_ids ?? []) as string[];
   const pricing = pricingFields({ accessType: body.accessType || 'free', price: body.price, firstChapterFree: body.firstChapterFree });
+  if (pricing.access_type === 'free') await assertFreeWorkAllowed(profile.id);
   const db = createAdminClient();
 
   const { data: work, error } = await db

@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
 import { HttpError } from '@/lib/server/guard';
-import { normalizePricing } from '@/lib/config/platform';
+import { normalizePricing, PLATFORM_RULES } from '@/lib/config/platform';
 import { slugify } from '@/lib/utils/formatters';
 import { sanitizeRichText, getRichTextStats } from '@/lib/utils/sanitizer';
 
@@ -183,5 +183,36 @@ export async function notifyAdmins(title: string, body: string, linkUrl: string)
     }
   } catch {
     // best-effort
+  }
+}
+
+/**
+ * Bepul kitoblar cheklovi: bitta yozuvchi ko‘pi bilan PLATFORM_RULES.maxFreeWorks ta bepul kitob joylaydi.
+ * Arxivdagi kitoblar hisoblanmaydi. Administrator (platformaning mumtoz kitoblari) cheklanmaydi.
+ */
+export async function getFreeWorkQuota(authorId: string, excludeWorkId?: string) {
+  const db = createAdminClient();
+  const { data: prof } = await db.from('profiles').select('is_admin').eq('id', authorId).maybeSingle();
+  const limit = PLATFORM_RULES.maxFreeWorks;
+  if (prof?.is_admin) return { used: 0, limit, exempt: true, canAddFree: true };
+  let q = db
+    .from('works')
+    .select('id', { count: 'exact', head: true })
+    .eq('author_id', authorId)
+    .eq('access_type', 'free')
+    .neq('status', 'archived');
+  if (excludeWorkId) q = q.neq('id', excludeWorkId);
+  const { count } = await q;
+  const used = count || 0;
+  return { used, limit, exempt: false, canAddFree: used < limit };
+}
+
+export async function assertFreeWorkAllowed(authorId: string, excludeWorkId?: string) {
+  const quota = await getFreeWorkQuota(authorId, excludeWorkId);
+  if (!quota.canAddFree) {
+    throw new HttpError(
+      400,
+      `Bepul kitoblar soni ${quota.limit} tadan oshmasligi kerak. Sizda allaqachon ${quota.used} ta bepul kitob bor — bu kitobga narx qo‘ying (kamida ${PLATFORM_RULES.priceMin.toLocaleString('ru-RU').replace(/\s/g, ' ')} so‘m).`,
+    );
   }
 }

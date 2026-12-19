@@ -179,7 +179,7 @@ export function WriterApplicationFields({
           <span className="block font-semibold text-stone-900">Shartlarga roziman</span>
           <span className="mt-1 block">
             Kitoblar o‘zimga tegishli ekanini tasdiqlayman va{' '}
-            <Link href="/qaydlar" target="_blank" className="font-semibold text-emerald-800 underline">
+            <Link href="/yordam" target="_blank" className="font-semibold text-emerald-800 underline">
               platforma qoidalari
             </Link>
             ga roziman. Har bir sotuvdan 70% menga, 30% platformaga tegishli bo‘lishini bilaman.

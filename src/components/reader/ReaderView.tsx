@@ -38,6 +38,17 @@ import { CompletionCard } from './CompletionCard';
 import { getPublicWorkAuthorName } from '@/lib/utils/workAttribution';
 import { isWorkFullyFree } from '@/lib/utils/workAccess';
 import { hasSelfNumberedTitles } from '@/lib/utils/chapterTitles';
+import { findQuoteRange, supportsCssHighlights } from '@/lib/reader/highlightRange';
+import {
+  MARK_COLORS,
+  MarksHint,
+  MarksPanel,
+  NoteSheet,
+  SelectionToolbar,
+  type MarkColor,
+  type ReaderBookmarkItem,
+  type ReaderMark,
+} from './ReaderMarks';
 
 interface ReaderViewProps {
   work: Work;
@@ -336,58 +347,7 @@ export function ReaderView({
     [theme, fontFamily, fontSize, lineHeight, contentWidth, autoAdvance],
   );
 
-  type Annotation = { id: string; page_number: number; quote: string; note?: string | null; color: 'yellow' | 'green' | 'blue' | 'pink' };
-  const [annotations, setAnnotations] = useState<Annotation[]>([]);
-  const [showAnnotations, setShowAnnotations] = useState(false);
-  const [selectedQuote, setSelectedQuote] = useState('');
-  const [annotationNote, setAnnotationNote] = useState('');
-  const [annotationColor, setAnnotationColor] = useState<Annotation['color']>('yellow');
-  const [annotationSaving, setAnnotationSaving] = useState(false);
-  const articleRef = useRef<HTMLElement | null>(null);
-
-  const loadAnnotations = useCallback(() => {
-    if (!isLoggedIn) return;
-    fetch(`/api/reader/annotations?chapterId=${currentChapter.id}`).then(r => r.json()).then(j => {
-      if (Array.isArray(j.annotations)) setAnnotations(j.annotations);
-    }).catch(() => {});
-  }, [currentChapter.id, isLoggedIn]);
-
-  useEffect(() => { loadAnnotations(); }, [loadAnnotations]);
-
-  const captureSelection = useCallback(() => {
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || !articleRef.current) return;
-    const range = selection.getRangeAt(0);
-    if (!articleRef.current.contains(range.commonAncestorContainer)) return;
-    const quote = selection.toString().replace(/\s+/g, ' ').trim().slice(0, 2000);
-    if (quote.length >= 2) { setSelectedQuote(quote); setShowAnnotations(true); }
-  }, []);
-
-  const saveAnnotation = async () => {
-    if (!isLoggedIn) { router.push(`/kirish?returnUrl=${encodeURIComponent(location.pathname + location.search)}`); return; }
-    if (!selectedQuote || annotationSaving) return;
-    setAnnotationSaving(true);
-    try {
-      const res = await fetch('/api/reader/annotations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        workId: work.id, chapterId: currentChapter.id, pageNumber: currentPage,
-        quote: selectedQuote, note: annotationNote, color: annotationColor,
-      }) });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Qayd saqlanmadi');
-      setAnnotations(prev => [json.annotation, ...prev]); setSelectedQuote(''); setAnnotationNote('');
-      window.getSelection()?.removeAllRanges(); showReaderToast('Highlight va qayd saqlandi');
-    } catch (error) { showReaderToast(error instanceof Error ? error.message : 'Qayd saqlanmadi', 'error'); }
-    finally { setAnnotationSaving(false); }
-  };
-
-  const deleteAnnotation = async (id: string) => {
-    const res = await fetch(`/api/reader/annotations?id=${id}`, { method: 'DELETE' });
-    if (res.ok) setAnnotations(prev => prev.filter(a => a.id !== id));
-  };
-
-  // Bookmark state (strictly 1 bookmark per work per reader)
-  const [bookmark, setBookmark] = useState<{ id: string; chapterId: string; pageNumber: number } | null>(null);
-  const [bookmarkLoading, setBookmarkLoading] = useState(false);
+  // ===== Toast =====
   const [readerToast, setReaderToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -405,77 +365,305 @@ export function ReaderView({
     };
   }, []);
 
+  const goLogin = useCallback(() => {
+    router.push(`/kirish?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+  }, [router]);
+
+  // ===== Ajratishlar (highlight) va qaydlar =====
+  const [marks, setMarks] = useState<ReaderMark[]>([]);
+  const [marksPanel, setMarksPanel] = useState<null | 'notes' | 'bookmarks'>(null);
+  const [selectionUi, setSelectionUi] = useState<{ quote: string; x: number; y: number; below: boolean } | null>(null);
+  const [noteSheet, setNoteSheet] = useState<
+    null | { mode: 'new'; quote: string; color: MarkColor } | { mode: 'edit'; mark: ReaderMark }
+  >(null);
+  const [markSaving, setMarkSaving] = useState(false);
+  const [showMarksHint, setShowMarksHint] = useState(false);
+  const articleRef = useRef<HTMLElement | null>(null);
+  const pageMarkRangesRef = useRef<{ mark: ReaderMark; range: Range }[]>([]);
+  const isTextProtected = !(isWorkFullyFree(work) || currentChapter.is_free);
+  const pageHtml = paginated.pages[currentPage - 1] || '';
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('manbora_marks_hint')) setShowMarksHint(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+  const dismissMarksHint = () => {
+    setShowMarksHint(false);
+    try {
+      localStorage.setItem('manbora_marks_hint', '1');
+    } catch {
+      // ignore
+    }
+  };
+
+  const loadMarks = useCallback(() => {
+    if (!isLoggedIn) return;
+    fetch(`/api/reader/annotations?workId=${work.id}`)
+      .then((r) => r.json())
+      .then((j) => {
+        if (Array.isArray(j.annotations)) setMarks(j.annotations);
+      })
+      .catch(() => {});
+  }, [work.id, isLoggedIn]);
+  useEffect(() => {
+    loadMarks();
+  }, [loadMarks]);
+
+  const pageMarks = useMemo(
+    () => marks.filter((m) => m.chapter_id === currentChapter.id && m.page_number === currentPage),
+    [marks, currentChapter.id, currentPage],
+  );
+
+  // Ajratilgan jumlalarni matnning o'zida rang bilan ko'rsatish
+  useEffect(() => {
+    const root = articleRef.current;
+    if (!root || !hasAccess) return;
+    const occupied = new Set<number>();
+    const list: { mark: ReaderMark; range: Range }[] = [];
+    for (const m of pageMarks) {
+      const r = findQuoteRange(root, m.quote, occupied);
+      if (r) list.push({ mark: m, range: r });
+    }
+    pageMarkRangesRef.current = list;
+    if (!supportsCssHighlights()) return;
+    const HighlightCtor = (window as any).Highlight;
+    const registry = (CSS as any).highlights;
+    for (const c of MARK_COLORS) {
+      const ranges = list.filter((x) => x.mark.color === c.id).map((x) => x.range);
+      if (ranges.length) registry.set(`mb-${c.id}`, new HighlightCtor(...ranges));
+      else registry.delete(`mb-${c.id}`);
+    }
+    return () => {
+      for (const c of MARK_COLORS) registry.delete(`mb-${c.id}`);
+    };
+  }, [pageMarks, pageHtml, hasAccess]);
+
+  // Matn belgilanganda yonida panel chiqarish
+  const updateSelectionUi = useCallback(() => {
+    const sel = window.getSelection();
+    const root = articleRef.current;
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0 || !root) {
+      setSelectionUi(null);
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!root.contains(range.commonAncestorContainer)) {
+      setSelectionUi(null);
+      return;
+    }
+    const quote = sel.toString().replace(/\s+/g, ' ').trim().slice(0, 2000);
+    if (quote.length < 2) {
+      setSelectionUi(null);
+      return;
+    }
+    const rect = range.getBoundingClientRect();
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const below = touch || rect.top < 110;
+    const half = Math.min(170, window.innerWidth / 2 - 8);
+    const x = Math.min(window.innerWidth - half, Math.max(half, rect.left + rect.width / 2));
+    const y = below ? Math.min(window.innerHeight - 70, rect.bottom + 14) : rect.top - 60;
+    setSelectionUi({ quote, x, y, below });
+  }, []);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let frame = 0;
+    const onChange = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(updateSelectionUi, 220);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updateSelectionUi);
+    };
+    document.addEventListener('selectionchange', onChange);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (timer) clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      document.removeEventListener('selectionchange', onChange);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [updateSelectionUi]);
+
+  // Pullik matnni nusxalab olishdan himoya (belgilash va ajratish ishlayveradi)
+  useEffect(() => {
+    if (!isTextProtected) return;
+    const block = (e: Event) => {
+      const sel = window.getSelection();
+      const root = articleRef.current;
+      if (!sel || sel.rangeCount === 0 || !root) return;
+      if (sel.getRangeAt(0).intersectsNode(root)) {
+        e.preventDefault();
+        showReaderToast('Pullik kitob matnini nusxalab bo‘lmaydi', 'error');
+      }
+    };
+    document.addEventListener('copy', block);
+    document.addEventListener('cut', block);
+    return () => {
+      document.removeEventListener('copy', block);
+      document.removeEventListener('cut', block);
+    };
+  }, [isTextProtected, showReaderToast]);
+
+  const clearSelection = () => {
+    window.getSelection()?.removeAllRanges();
+    setSelectionUi(null);
+  };
+
+  const createMark = async (quote: string, color: MarkColor, note = '') => {
+    if (!isLoggedIn) {
+      goLogin();
+      return;
+    }
+    if (markSaving) return;
+    setMarkSaving(true);
+    try {
+      const res = await fetch('/api/reader/annotations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workId: work.id, chapterId: currentChapter.id, pageNumber: currentPage, quote, note, color }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Saqlab bo‘lmadi');
+      const created: ReaderMark = {
+        ...json.annotation,
+        chapter: { title: currentChapter.title, slug: currentChapter.slug, chapter_number: currentChapter.chapter_number },
+      };
+      setMarks((prev) => [created, ...prev]);
+      clearSelection();
+      setNoteSheet(null);
+      showReaderToast(note.trim() ? 'Qayd saqlandi' : 'Ajratib qo‘yildi');
+    } catch (error) {
+      showReaderToast(error instanceof Error ? error.message : 'Saqlab bo‘lmadi', 'error');
+    } finally {
+      setMarkSaving(false);
+    }
+  };
+
+  const updateMark = async (mark: ReaderMark, note: string, color: MarkColor) => {
+    if (markSaving) return;
+    setMarkSaving(true);
+    try {
+      const res = await fetch('/api/reader/annotations', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: mark.id, note, color }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Saqlab bo‘lmadi');
+      setMarks((prev) => prev.map((m) => (m.id === mark.id ? { ...m, note: note.trim() || null, color } : m)));
+      setNoteSheet(null);
+      showReaderToast('Qayd yangilandi');
+    } catch (error) {
+      showReaderToast(error instanceof Error ? error.message : 'Saqlab bo‘lmadi', 'error');
+    } finally {
+      setMarkSaving(false);
+    }
+  };
+
+  const deleteMark = async (mark: ReaderMark) => {
+    const res = await fetch(`/api/reader/annotations?id=${mark.id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setMarks((prev) => prev.filter((m) => m.id !== mark.id));
+      setNoteSheet(null);
+      showReaderToast('Qayd o‘chirildi');
+    } else {
+      showReaderToast('O‘chirib bo‘lmadi', 'error');
+    }
+  };
+
+  // Ajratilgan jumla bosilsa — qaydni ochish
+  const handleArticleClick = (e: React.MouseEvent) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    const list = pageMarkRangesRef.current;
+    if (!list.length) return;
+    let node: Node | null = null;
+    let offset = 0;
+    const d = document as any;
+    if (typeof d.caretPositionFromPoint === 'function') {
+      const p = d.caretPositionFromPoint(e.clientX, e.clientY);
+      if (p) {
+        node = p.offsetNode;
+        offset = p.offset;
+      }
+    } else if (typeof d.caretRangeFromPoint === 'function') {
+      const r = d.caretRangeFromPoint(e.clientX, e.clientY);
+      if (r) {
+        node = r.startContainer;
+        offset = r.startOffset;
+      }
+    }
+    if (!node) return;
+    const hit = list.find(({ range }) => {
+      try {
+        return range.isPointInRange(node as Node, offset);
+      } catch {
+        return false;
+      }
+    });
+    if (hit) setNoteSheet({ mode: 'edit', mark: hit.mark });
+  };
+
+  // ===== Xatcho'plar (bir kitobda bir nechta, har sahifaga bittadan) =====
+  const [bookmarks, setBookmarks] = useState<ReaderBookmarkItem[]>([]);
+  const [bookmarkLoading, setBookmarkLoading] = useState(false);
+
   useEffect(() => {
     if (!isLoggedIn) return;
     let isMounted = true;
-    const fetchBookmark = () => {
+    const fetchBookmarks = () => {
       fetch(`/api/bookmarks?workId=${work.id}`)
         .then((res) => res.json())
         .then((data) => {
-          if (isMounted && data.success && data.bookmark) {
-            setBookmark({
-              id: data.bookmark.id,
-              chapterId: data.bookmark.chapter_id,
-              pageNumber: data.bookmark.page_number,
-            });
-          }
+          if (isMounted && data.success && Array.isArray(data.bookmarks)) setBookmarks(data.bookmarks);
         })
         .catch(() => {});
     };
-
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      const handle = (window as any).requestIdleCallback(fetchBookmark, { timeout: 2000 });
-      return () => {
-        isMounted = false;
-        (window as any).cancelIdleCallback(handle);
-      };
-    } else {
-      const timer = setTimeout(fetchBookmark, 500);
-      return () => {
-        isMounted = false;
-        clearTimeout(timer);
-      };
-    }
+    const timer = setTimeout(fetchBookmarks, 300);
+    return () => {
+      isMounted = false;
+      clearTimeout(timer);
+    };
   }, [isLoggedIn, work.id]);
 
-  const isCurrentPageBookmarked =
-    bookmark !== null &&
-    bookmark.chapterId === currentChapter.id &&
-    bookmark.pageNumber === currentPage;
+  const currentBookmark =
+    bookmarks.find((b) => b.chapter_id === currentChapter.id && b.page_number === currentPage) || null;
+  const isCurrentPageBookmarked = currentBookmark !== null;
+
+  const deleteBookmark = async (b: ReaderBookmarkItem) => {
+    const res = await fetch(`/api/bookmarks?id=${b.id}`, { method: 'DELETE' });
+    const json = await res.json().catch(() => ({}));
+    if (json.success) {
+      setBookmarks((prev) => prev.filter((x) => x.id !== b.id));
+      showReaderToast('Xatcho‘p olib tashlandi');
+    } else {
+      showReaderToast(json.error || 'Xatcho‘pni o‘chirib bo‘lmadi', 'error');
+    }
+  };
 
   const handleToggleBookmark = async () => {
     if (!isLoggedIn) {
-      const currentUrl =
-        typeof window !== 'undefined'
-          ? window.location.pathname + window.location.search
-          : `/asarlar/${work.slug}`;
-      router.push(`/kirish?returnUrl=${encodeURIComponent(currentUrl)}`);
+      goLogin();
       return;
     }
     if (bookmarkLoading) return;
-
     setBookmarkLoading(true);
     try {
-      if (isCurrentPageBookmarked) {
-        // Remove bookmark
-        const res = await fetch(`/api/bookmarks?workId=${work.id}`, { method: 'DELETE' });
-        const json = await res.json();
-        if (json.success) {
-          setBookmark(null);
-          showReaderToast('Xatcho‘p o‘chirildi', 'success');
-        } else {
-          showReaderToast(json.error || 'Xatcho‘pni saqlab bo‘lmadi. Qayta urinib ko‘ring.', 'error');
-        }
+      if (currentBookmark) {
+        await deleteBookmark(currentBookmark);
       } else {
-        const isMoved = bookmark !== null;
-        // Save / update bookmark to current page
         const totalWorkChapters = Math.max(1, allChapters.length);
         const chapterFraction = paginated.totalPages > 0 ? currentPage / paginated.totalPages : 0;
         const percentage = Math.min(
           100,
           Math.max(0, Math.round(((currentIndex + chapterFraction) / totalWorkChapters) * 100)),
         );
-
+        const textAnchor = (articleRef.current?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160);
         const res = await fetch('/api/bookmarks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -484,19 +672,17 @@ export function ReaderView({
             chapterId: currentChapter.id,
             pageNumber: currentPage,
             progressPercent: percentage,
+            textAnchor,
           }),
         });
         const json = await res.json();
         if (json.success && json.bookmark) {
-          setBookmark({
-            id: json.bookmark.id,
-            chapterId: json.bookmark.chapter_id,
-            pageNumber: json.bookmark.page_number,
-          });
-          showReaderToast(
-            isMoved ? 'Xatcho‘p yangi joyga ko‘chirildi' : 'Xatcho‘p saqlandi',
-            'success',
-          );
+          const created: ReaderBookmarkItem = {
+            ...json.bookmark,
+            chapter: { title: currentChapter.title, slug: currentChapter.slug, chapter_number: currentChapter.chapter_number },
+          };
+          setBookmarks((prev) => [created, ...prev.filter((x) => x.id !== created.id)]);
+          showReaderToast('Xatcho‘p qo‘yildi — «Kutubxonam»da ham ko‘rinadi');
         } else {
           showReaderToast(json.error || 'Xatcho‘pni saqlab bo‘lmadi. Qayta urinib ko‘ring.', 'error');
         }
@@ -507,6 +693,17 @@ export function ReaderView({
     } finally {
       setBookmarkLoading(false);
     }
+  };
+
+  const goToMark = (chapterSlug: string | undefined, chapterId: string, page: number) => {
+    setMarksPanel(null);
+    if (chapterId === currentChapter.id) {
+      setCurrentPage(page);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const slug = chapterSlug || allChapters.find((c) => c.id === chapterId)?.slug;
+    if (slug) router.push(`/asarlar/${work.slug}/${slug}?page=${page}`);
   };
 
   // Refs to always keep freshest values for callbacks and event handlers without stale closures
@@ -887,11 +1084,20 @@ export function ReaderView({
 
           {/* Reader Controls */}
           <div className="flex items-center gap-1 sm:gap-2">
-            <button type="button" onClick={() => setShowAnnotations(v => !v)}
-              className="p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 opacity-85 hover:text-amber-700"
-              title="Highlight va qaydlar">
+            <button
+              type="button"
+              onClick={() => (isLoggedIn ? setMarksPanel('notes') : goLogin())}
+              className="relative p-2 rounded-xl text-xs font-bold flex items-center gap-1.5 opacity-85 hover:opacity-100 hover:text-amber-700"
+              title="Mening qayd va xatcho‘plarim"
+              aria-label="Qaydlar va xatcho‘plar"
+            >
               <Highlighter className="w-4 h-4" />
-              <span className="hidden sm:inline">Qaydlar</span>
+              <span className="hidden sm:inline">Qaydlarim</span>
+              {marks.length + bookmarks.length > 0 && (
+                <span className="min-w-[1.1rem] rounded-full bg-amber-500 px-1 text-[10px] leading-4 text-white">
+                  {marks.length + bookmarks.length}
+                </span>
+              )}
             </button>
             {/* Bookmark Button */}
             <button
@@ -1444,57 +1650,43 @@ export function ReaderView({
         {/* Chapter Body (Paginated ~300 words) or Paywall Unlock Card */}
         {hasAccess ? (
           <div className="space-y-8">
-            <article
-              ref={articleRef}
-              onMouseUp={captureSelection}
-              // Pullik matnni nusxalab tarqatishdan himoya (belgilash va qaydlar ishlayveradi)
-              onCopy={isWorkFullyFree(work) || currentChapter.is_free ? undefined : (e) => e.preventDefault()}
-              onCut={isWorkFullyFree(work) || currentChapter.is_free ? undefined : (e) => e.preventDefault()}
-              onTouchEnd={(e) => {
-                captureSelection();
-                handleTouchEnd(e);
-              }}
-              style={{
-                fontSize: `${fontSize}px`,
-                lineHeight:
-                  lineHeight === 'normal' ? 1.55 : lineHeight === 'relaxed' ? 1.85 : 2.15,
-                fontFamily:
-                  fontFamily === 'inter'
-                    ? 'var(--font-sans-family)'
-                    : 'Arial, Helvetica, system-ui, sans-serif',
-              }}
-              onTouchStart={handleTouchStart}
-              className="reader-article selection:bg-amber-200 selection:text-amber-950 font-normal leading-relaxed min-h-[300px]"
-              dangerouslySetInnerHTML={{ __html: paginated.pages[currentPage - 1] || '' }}
-            />
-
-            {showAnnotations && (
-              <aside className="rounded-2xl border border-amber-200 bg-white/90 p-4 text-stone-900 shadow-lg dark:border-amber-900 dark:bg-stone-900 dark:text-stone-100">
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-sm font-black"><StickyNote className="h-4 w-4 text-amber-600" /> Highlight va shaxsiy qaydlar</h2>
-                  <Link href="/qaydlar" className="text-xs font-bold text-amber-700">Barchasi</Link>
-                </div>
-                {selectedQuote && (
-                  <div className="mb-4 space-y-3 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
-                    <p className="line-clamp-3 border-l-4 border-amber-400 pl-3 text-sm italic">“{selectedQuote}”</p>
-                    <div className="flex gap-2">
-                      {(['yellow','green','blue','pink'] as const).map(color => <button key={color} type="button" aria-label={color} onClick={() => setAnnotationColor(color)} className={clsx('h-7 w-7 rounded-full border-2', color === 'yellow' && 'bg-yellow-300', color === 'green' && 'bg-emerald-300', color === 'blue' && 'bg-sky-300', color === 'pink' && 'bg-pink-300', annotationColor === color ? 'border-stone-900 dark:border-white' : 'border-transparent')} />)}
-                    </div>
-                    <textarea value={annotationNote} onChange={e => setAnnotationNote(e.target.value)} maxLength={4000} placeholder="Shaxsiy izoh (ixtiyoriy)" className="min-h-20 w-full rounded-xl border border-stone-200 bg-white p-3 text-sm dark:border-stone-700 dark:bg-stone-950" />
-                    <button type="button" disabled={annotationSaving} onClick={saveAnnotation} className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-black text-stone-950 disabled:opacity-50">{annotationSaving ? 'Saqlanmoqda…' : 'Saqlash'}</button>
-                  </div>
+            <div className="relative">
+              {isCurrentPageBookmarked && (
+                <button
+                  type="button"
+                  onClick={handleToggleBookmark}
+                  title="Bu sahifada xatcho‘p bor (bosilsa olib tashlanadi)"
+                  aria-label="Xatcho‘pni olib tashlash"
+                  className="absolute -top-6 right-0 z-10 flex h-11 w-7 items-start justify-center rounded-b-md bg-amber-500 pt-1.5 text-white shadow-md transition hover:bg-amber-600 sm:-right-2"
+                  style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%)' }}
+                >
+                  <Bookmark className="h-3.5 w-3.5 fill-current" />
+                </button>
+              )}
+              <article
+                ref={articleRef}
+                onClick={handleArticleClick}
+                onDragStart={isTextProtected ? (e) => e.preventDefault() : undefined}
+                onTouchEnd={handleTouchEnd}
+                style={{
+                  fontSize: `${fontSize}px`,
+                  lineHeight:
+                    lineHeight === 'normal' ? 1.55 : lineHeight === 'relaxed' ? 1.85 : 2.15,
+                  fontFamily:
+                    fontFamily === 'inter'
+                      ? 'var(--font-sans-family)'
+                      : 'Arial, Helvetica, system-ui, sans-serif',
+                }}
+                onTouchStart={handleTouchStart}
+                className={clsx(
+                  'reader-article selection:bg-amber-200 selection:text-amber-950 font-normal leading-relaxed min-h-[300px]',
+                  isTextProtected && 'reader-protected',
                 )}
-                <div className="max-h-72 space-y-2 overflow-y-auto">
-                  {annotations.filter(a => a.page_number === currentPage).map(a => (
-                    <div key={a.id} className={clsx('rounded-xl border-l-4 bg-stone-50 p-3 dark:bg-stone-800', a.color === 'yellow' && 'border-yellow-400', a.color === 'green' && 'border-emerald-400', a.color === 'blue' && 'border-sky-400', a.color === 'pink' && 'border-pink-400')}>
-                      <div className="flex justify-between gap-3"><p className="text-sm italic">“{a.quote}”</p><button type="button" onClick={() => deleteAnnotation(a.id)} aria-label="Qaydni o‘chirish"><Trash2 className="h-4 w-4 text-stone-400 hover:text-red-600" /></button></div>
-                      {a.note && <p className="mt-2 text-xs text-stone-600 dark:text-stone-300">{a.note}</p>}
-                    </div>
-                  ))}
-                  {!selectedQuote && annotations.filter(a => a.page_number === currentPage).length === 0 && <p className="py-4 text-center text-xs text-stone-500">Matndan parcha belgilang — highlight oynasi ochiladi.</p>}
-                </div>
-              </aside>
-            )}
+                dangerouslySetInnerHTML={{ __html: pageHtml }}
+              />
+            </div>
+
+            {isLoggedIn && showMarksHint && <MarksHint onClose={dismissMarksHint} />}
             {!nextChapter && currentPage >= paginated.totalPages && (
               <CompletionCard workTitle={work.title} authorName={getPublicWorkAuthorName(work)} coverUrl={work.cover_url} />
             )}
@@ -1635,6 +1827,57 @@ export function ReaderView({
       </div>
 
       {/* Visual Toast Feedback */}
+      {selectionUi && hasAccess && !noteSheet && (
+        <SelectionToolbar
+          x={selectionUi.x}
+          y={selectionUi.y}
+          below={selectionUi.below}
+          onColor={(c) => createMark(selectionUi.quote, c)}
+          onNote={() => {
+            if (!isLoggedIn) {
+              goLogin();
+              return;
+            }
+            setNoteSheet({ mode: 'new', quote: selectionUi.quote, color: 'yellow' });
+            setSelectionUi(null);
+          }}
+          onClose={clearSelection}
+        />
+      )}
+
+      <NoteSheet
+        open={noteSheet !== null}
+        mode={noteSheet?.mode ?? 'new'}
+        quote={noteSheet ? (noteSheet.mode === 'new' ? noteSheet.quote : noteSheet.mark.quote) : ''}
+        initialNote={noteSheet?.mode === 'edit' ? noteSheet.mark.note : ''}
+        initialColor={noteSheet ? (noteSheet.mode === 'new' ? noteSheet.color : noteSheet.mark.color) : 'yellow'}
+        saving={markSaving}
+        onSave={(note, color) => {
+          if (!noteSheet) return;
+          if (noteSheet.mode === 'new') createMark(noteSheet.quote, color, note);
+          else updateMark(noteSheet.mark, note, color);
+        }}
+        onDelete={noteSheet?.mode === 'edit' ? () => deleteMark(noteSheet.mark) : undefined}
+        onClose={() => setNoteSheet(null)}
+      />
+
+      <MarksPanel
+        open={marksPanel !== null}
+        initialTab={marksPanel ?? 'notes'}
+        marks={marks}
+        bookmarks={bookmarks}
+        currentChapterId={currentChapter.id}
+        currentPage={currentPage}
+        showChapterNumbers={!selfNumberedTitles}
+        onGo={goToMark}
+        onOpenMark={(m) => {
+          setMarksPanel(null);
+          setNoteSheet({ mode: 'edit', mark: m });
+        }}
+        onDeleteBookmark={deleteBookmark}
+        onClose={() => setMarksPanel(null)}
+      />
+
       {readerToast && (
         <div
           role="status"

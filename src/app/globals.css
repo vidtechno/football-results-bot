@@ -687,3 +687,20 @@ h6 {
     display: none;
   }
 }
+
+/* O'quvchi ajratgan jumlalar (CSS Custom Highlight API) */
+::highlight(mb-yellow) { background-color: rgb(253 224 71 / 0.55); color: inherit; }
+::highlight(mb-green) { background-color: rgb(110 231 183 / 0.5); color: inherit; }
+::highlight(mb-blue) { background-color: rgb(125 211 252 / 0.5); color: inherit; }
+::highlight(mb-pink) { background-color: rgb(249 168 212 / 0.55); color: inherit; }
+.dark ::highlight(mb-yellow) { background-color: rgb(202 138 4 / 0.45); }
+.dark ::highlight(mb-green) { background-color: rgb(5 150 105 / 0.45); }
+.dark ::highlight(mb-blue) { background-color: rgb(2 132 199 / 0.45); }
+.dark ::highlight(mb-pink) { background-color: rgb(219 39 119 / 0.45); }
+
+/* Pullik matn: sudrab olish va chop etishdan himoya */
+.reader-protected { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.reader-protected img { pointer-events: none; }
+@media print {
+  .reader-protected { display: none !important; }
+}

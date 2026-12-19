@@ -15,7 +15,9 @@ export async function GET(request: Request) {
     id, work_id, chapter_id, page_number, quote, note, color, start_offset, end_offset, created_at, updated_at,
     work:works(title, slug), chapter:chapters(title, slug, chapter_number)
   `).eq('user_id', profile.id).order('updated_at', { ascending: false }).limit(200);
+  const workId = url.searchParams.get('workId');
   if (chapterId) query = query.eq('chapter_id', chapterId);
+  if (workId) query = query.eq('work_id', workId);
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ annotations: data || [] });

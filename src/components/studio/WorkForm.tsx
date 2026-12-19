@@ -2,7 +2,8 @@
 
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import React, { useEffect, useState } from 'react';
-import { Info } from 'lucide-react';
+import { Info, Lock } from 'lucide-react';
+import { api } from '@/lib/client/api';
 import { supabase } from '@/lib/supabase/client';
 import { ImageUploadDropzone } from '@/components/ui/ImageUploadDropzone';
 import { PLATFORM_RULES, formatSom, splitSale } from '@/lib/config/platform';
@@ -68,6 +69,27 @@ export function WorkForm({
   };
   const share = splitSale(value.price || 0);
 
+  // Bepul kitoblar kvotasi (bitta yozuvchiga ko‘pi bilan 3 ta)
+  const [quota, setQuota] = useState<{ used: number; limit: number; exempt: boolean; canAddFree: boolean } | null>(null);
+  useEffect(() => {
+    if (section === 'content') return;
+    api<{ quota: { used: number; limit: number; exempt: boolean; canAddFree: boolean } }>(
+      `/api/studio/free-quota${workId ? `?workId=${workId}` : ''}`,
+    ).then((r) => {
+      if (r.ok) setQuota(r.data.quota);
+    });
+  }, [workId, section]);
+  const [initialAccess] = useState(value.accessType);
+  // Allaqachon bepul bo‘lgan kitob bepulligicha qolaveradi; yangi bepul kitob esa kvota tugasa qo‘yilmaydi.
+  const freeLocked = Boolean(quota && !quota.canAddFree && !(workId && initialAccess === 'free'));
+  useEffect(() => {
+    if (freeLocked && value.accessType === 'free') onChange({ ...value, accessType: 'paid' });
+  }, [freeLocked]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const priceTooLow = value.price > 0 && value.price < PLATFORM_RULES.priceMin;
+  const priceTooHigh = value.price > PLATFORM_RULES.priceMax;
+  const priceEmpty = !value.price;
+
   return (
     <div className="space-y-6">
       {section !== 'pricing' && (
@@ -119,45 +141,92 @@ export function WorkForm({
 
       {section !== 'content' && (
         <div className="space-y-4">
-          <Field label="Narx">
+          <Field label="Kitob bepulmi yoki pullikmi?">
             <div className="grid grid-cols-2 gap-2">
-              {(['free', 'paid'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => set('accessType', t)}
-                  className={`rounded-2xl border-2 p-3 text-left transition ${value.accessType === t ? 'border-emerald-700 bg-emerald-50' : 'border-stone-200 bg-white hover:border-stone-300'}`}
-                >
-                  <span className="block font-semibold">{t === 'free' ? 'Butunlay bepul' : 'Pullik kitob'}</span>
-                  <span className="text-xs text-stone-500">{t === 'free' ? 'Hamma bepul o‘qiydi' : 'Kitobxon bir marta sotib oladi'}</span>
-                </button>
-              ))}
+              {(['free', 'paid'] as const).map((t) => {
+                const disabled = t === 'free' && freeLocked;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => set('accessType', t)}
+                    className={`rounded-2xl border-2 p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-55 ${value.accessType === t ? 'border-emerald-700 bg-emerald-50' : 'border-stone-200 bg-white hover:border-stone-300'}`}
+                  >
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      {disabled && <Lock className="h-3.5 w-3.5" />}
+                      {t === 'free' ? 'Butunlay bepul' : 'Pullik kitob'}
+                    </span>
+                    <span className="text-xs text-stone-500">{t === 'free' ? 'Hamma bepul o‘qiydi' : 'Kitobxon bir marta sotib oladi'}</span>
+                  </button>
+                );
+              })}
             </div>
           </Field>
+          {quota && !quota.exempt && (
+            <p className={`flex items-start gap-1.5 rounded-xl px-3 py-2 text-xs ${freeLocked ? 'bg-amber-50 text-amber-900' : 'bg-stone-50 text-stone-600'}`}>
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {freeLocked
+                ? `Siz ${quota.limit} ta bepul kitob joylab bo‘lgansiz — bu eng ko‘p miqdor. Keyingi kitoblaringiz pullik bo‘ladi. Bepul joy kerak bo‘lsa, eski bepul kitoblardan birini pullik qiling yoki arxivga oling.`
+                : `Har bir yozuvchi ko‘pi bilan ${quota.limit} ta bepul kitob joylay oladi. Hozir sizda: ${quota.used} ta, yana ${quota.limit - quota.used} ta joylashingiz mumkin.`}
+            </p>
+          )}
           {value.accessType === 'paid' && (
             <>
-              <Field label="Kitob narxi (so‘m)" htmlFor="w-price" hint={`${formatSom(PLATFORM_RULES.priceMin)} dan ${formatSom(PLATFORM_RULES.priceMax)} gacha`}>
-                <MoneyInput
-                  id="w-price"
-                  className="input"
-                  value={value.price || ''}
-                  onDigitsChange={(d) => set('price', Number(d) || 0)}
-                />
-              </Field>
-              {value.price > 0 && (
-                <p className="rounded-xl bg-stone-50 px-3 py-2 text-sm text-stone-600">
-                  Har sotuvdan sizga <strong className="text-emerald-800">{formatSom(share.authorNet)}</strong> (70%), sayt komissiyasi {formatSom(share.commission)} (30%).
+              <Field label="Kitob narxi" htmlFor="w-price">
+                <div className="relative">
+                  <MoneyInput
+                    id="w-price"
+                    className={`input pr-16 text-lg font-semibold tabular-nums tracking-wide ${priceTooLow || priceTooHigh ? 'border-rose-400 focus:border-rose-500' : ''}`}
+                    placeholder="Masalan: 20 000"
+                    aria-describedby="w-price-help"
+                    value={value.price || ''}
+                    onDigitsChange={(d) => set('price', Number(d) || 0)}
+                  />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-stone-500">so‘m</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[10_000, 15_000, 20_000, 30_000, 50_000].map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => set('price', p)}
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold tabular-nums transition ${value.price === p ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-stone-200 bg-white text-stone-700 hover:border-emerald-600'}`}
+                    >
+                      {formatSom(p)}
+                    </button>
+                  ))}
+                </div>
+                <p id="w-price-help" className={`mt-2 text-xs ${priceTooLow || priceTooHigh ? 'font-semibold text-rose-700' : 'text-stone-500'}`}>
+                  {priceTooLow
+                    ? `Narx juda past: eng kami ${formatSom(PLATFORM_RULES.priceMin)}.`
+                    : priceTooHigh
+                      ? `Narx juda baland: eng ko‘pi ${formatSom(PLATFORM_RULES.priceMax)}.`
+                      : priceEmpty
+                        ? `Narxni yozing yoki yuqoridan tanlang. Eng kami ${formatSom(PLATFORM_RULES.priceMin)}, eng ko‘pi ${formatSom(PLATFORM_RULES.priceMax)}.`
+                        : `Ruxsat etilgan oraliq: ${formatSom(PLATFORM_RULES.priceMin)} — ${formatSom(PLATFORM_RULES.priceMax)}.`}
                 </p>
+              </Field>
+              {value.price >= PLATFORM_RULES.priceMin && !priceTooHigh && (
+                <div className="grid grid-cols-3 gap-2 rounded-2xl border border-stone-200 bg-stone-50 p-3 text-center">
+                  <div>
+                    <p className="text-[11px] text-stone-500">Kitobxon to‘laydi</p>
+                    <p className="mt-0.5 text-sm font-bold tabular-nums text-stone-900">{formatSom(value.price)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-stone-500">Sizga (70%)</p>
+                    <p className="mt-0.5 text-sm font-bold tabular-nums text-emerald-800">{formatSom(share.authorNet)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-stone-500">Platforma (30%)</p>
+                    <p className="mt-0.5 text-sm font-bold tabular-nums text-stone-600">{formatSom(share.commission)}</p>
+                  </div>
+                </div>
               )}
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white p-3">
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-emerald-700" checked={value.firstChapterFree} onChange={(e) => set('firstChapterFree', e.target.checked)} />
-                <span>
-                  <span className="block font-semibold">1-bobni bepul qilish</span>
-                  <span className="flex items-start gap-1 text-xs text-amber-800">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Bepul birinchi bob ko‘proq o‘quvchini jalb qiladi: kitobxon boshlab ko‘radi va yoqsa sotib oladi.
-                  </span>
-                </span>
-              </label>
+              <p className="flex items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                Kitobxon sotib olishdan oldin kitob boshidan kichik qismini (taxminan 5%) bepul o‘qib ko‘radi — qolgani to‘lovdan keyin ochiladi.
+              </p>
             </>
           )}
           <Field label="Holati" htmlFor="w-comp">

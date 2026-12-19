@@ -11,6 +11,7 @@ interface BookmarkItemCardProps {
     id: string;
     page_number: number;
     progress_percent: number;
+    text_anchor?: string | null;
     updated_at: string;
     work: {
       id: string;
@@ -95,6 +96,12 @@ export function BookmarkItemCard({ bookmark }: BookmarkItemCardProps) {
         {ch && (
           <p className="text-[11px] text-emerald-800 font-semibold truncate">
             {ch.chapter_number}-bob: {ch.title}
+          </p>
+        )}
+
+        {bookmark.text_anchor && (
+          <p className="line-clamp-2 border-l-2 border-amber-300 pl-2 text-[11px] italic leading-snug text-stone-500">
+            “{bookmark.text_anchor}…”
           </p>
         )}
 

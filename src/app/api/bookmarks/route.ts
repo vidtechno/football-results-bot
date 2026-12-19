@@ -57,12 +57,12 @@ export async function GET(request: Request) {
       .order('updated_at', { ascending: false });
 
     if (workId) {
-      query = query.eq('work_id', workId);
-      const { data, error } = await query.maybeSingle();
+      // Bitta kitobda bir nechta xatcho'p bo'lishi mumkin (har bir sahifaga bittadan)
+      const { data, error } = await query.eq('work_id', workId).limit(200);
       if (error) {
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
       }
-      return NextResponse.json({ success: true, bookmark: data });
+      return NextResponse.json({ success: true, bookmarks: data || [], bookmark: data?.[0] ?? null });
     }
 
     if (limit) query = query.limit(limit);
@@ -135,7 +135,7 @@ export async function POST(request: Request) {
           updated_at: nowIso,
         },
         {
-          onConflict: 'user_id,work_id',
+          onConflict: 'user_id,chapter_id,page_number',
         }
       )
       .select()
@@ -162,9 +162,11 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const workId = searchParams.get('workId');
     const bookmarkId = searchParams.get('id');
+    const chapterId = searchParams.get('chapterId');
+    const pageNumber = Number(searchParams.get('page'));
 
-    if (!workId && !bookmarkId) {
-      return NextResponse.json({ success: false, error: 'workId yoki id talab qilinadi' }, { status: 400 });
+    if (!workId && !bookmarkId && !(chapterId && pageNumber >= 1)) {
+      return NextResponse.json({ success: false, error: 'id, workId yoki chapterId+page talab qilinadi' }, { status: 400 });
     }
 
     const adminClient = createAdminClient();
@@ -176,6 +178,8 @@ export async function DELETE(request: Request) {
 
     if (bookmarkId) {
       query = query.eq('id', bookmarkId);
+    } else if (chapterId && pageNumber >= 1) {
+      query = query.eq('chapter_id', chapterId).eq('page_number', Math.floor(pageNumber));
     } else if (workId) {
       query = query.eq('work_id', workId);
     }

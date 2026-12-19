@@ -11,8 +11,10 @@ export const PLATFORM_RULES = {
   topupMin: 5_000,
   topupMax: 1_000_000,
   /** Pullik kitob narxi chegaralari (so'm). */
-  priceMin: 1_000,
-  priceMax: 10_000_000,
+  priceMin: 7_000,
+  priceMax: 1_000_000,
+  /** Bitta yozuvchi joylay oladigan bepul kitoblar soni (keyingilari pullik bo'lishi shart). */
+  maxFreeWorks: 3,
   /** Pul yechish so'rovidagi ixtiyoriy xabar uchun so'z chegarasi. */
   payoutNoteMaxWords: 50,
   /** Admin rad etish sababi: so'z chegarasi. */
@@ -122,7 +124,9 @@ export function normalizeUzPhone(raw: string | null | undefined): string | null 
 
 export function formatSom(amount: number | string | null | undefined): string {
   const n = Math.round(Number(amount || 0));
-  return `${n.toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m`;
+  // Oddiy bo‘sh joy kengligidagi bo‘linmas bo‘shliq: raqamlar yopishib qolmaydi va qatorga bo‘linmaydi.
+  const grouped = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  return `${n < 0 ? '−' : ''}${grouped}\u00A0so‘m`;
 }
 
 /** Human labels for wallet_transactions.transaction_type (amounts are signed). */

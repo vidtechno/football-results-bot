@@ -13,11 +13,13 @@ import {
   Lock,
   ArrowRight,
   Sparkles,
+  Highlighter,
 } from 'lucide-react';
 import { getCurrentProfile, createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { WorkCard } from '@/components/work/WorkCard';
 import { CataloguePagination } from '@/components/catalogue/CataloguePagination';
 import { BookmarkItemCard } from '@/components/library/BookmarkItemCard';
+import { NoteItemCard } from '@/components/library/NoteItemCard';
 import type { Work } from '@/lib/types/platform';
 
 export const revalidate = 0; // Dynamic personal data
@@ -34,6 +36,7 @@ export const metadata: Metadata = {
 type LibraryTab =
   | 'reading'
   | 'bookmarks'
+  | 'notes'
   | 'purchased'
   | 'read_later'
   | 'favorite'
@@ -51,6 +54,7 @@ const TABS: Array<{ id: LibraryTab; label: string; icon: any }> = [
   { id: 'purchased', label: 'Sotib olingan kitoblar', icon: Lock },
   { id: 'reading', label: 'Mutolaada', icon: Clock },
   { id: 'bookmarks', label: 'Xatcho‘plar', icon: Bookmark },
+  { id: 'notes', label: 'Qaydlar', icon: Highlighter },
   { id: 'read_later', label: 'Keyinroq o‘qish', icon: BookOpen },
   { id: 'favorite', label: 'Sevimlilar', icon: Heart },
   { id: 'completed', label: 'Tugallangan', icon: CheckCircle2 },
@@ -137,6 +141,22 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
       items = [];
       totalCount = 0;
     }
+  } else if (activeTab === 'notes') {
+    const [countRes, dataRes] = await Promise.all([
+      admin.from('reading_annotations').select('id', { count: 'exact', head: true }).eq('user_id', profile.id),
+      admin
+        .from('reading_annotations')
+        .select(`
+          id, quote, note, color, page_number, updated_at,
+          work:works (title, slug),
+          chapter:chapters (title, slug, chapter_number)
+        `)
+        .eq('user_id', profile.id)
+        .order('updated_at', { ascending: false })
+        .range(offset, offset + pageSize - 1),
+    ]);
+    totalCount = countRes.count || 0;
+    items = (dataRes.data || []).filter((i: any) => i.work);
   } else if (activeTab === 'purchased') {
     const [countRes, dataRes] = await Promise.all([
       admin.from('purchases').select('id', { count: 'exact', head: true }).eq('buyer_id', profile.id).in('status', ['active', 'completed', 'paid']),
@@ -258,7 +278,14 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
             bookmarks: {
               icon: Bookmark,
               title: "Xatcho‘plar mavjud emas",
-              description: "Mutolaa paytida muhim sahifa va jumlalarga xatcho‘p qo‘ying, ular shu yerda jamlanadi.",
+              description: "O‘qiyotganda yuqoridagi xatcho‘p belgisini bosing — sahifa shu yerga saqlanadi va keyin aynan o‘sha joydan davom etasiz.",
+              ctaText: "Mutolaani boshlash",
+              ctaLink: "/asarlar",
+            },
+            notes: {
+              icon: Highlighter,
+              title: "Hali qayd yo‘q",
+              description: "Kitob o‘qiyotganda istalgan jumlani barmoq yoki sichqoncha bilan belgilang — rang tanlang yoki o‘z fikringizni yozing. Barchasi shu yerda jamlanadi.",
               ctaText: "Mutolaani boshlash",
               ctaLink: "/asarlar",
             },
@@ -403,6 +430,22 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {items.map((item: any) => (
               <BookmarkItemCard key={item.id} bookmark={item} />
+            ))}
+          </div>
+
+          <CataloguePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalCount}
+            pageSize={pageSize}
+            scrollTargetId="library-results-top"
+          />
+        </div>
+      ) : activeTab === 'notes' ? (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {items.map((item: any) => (
+              <NoteItemCard key={item.id} note={item} />
             ))}
           </div>
 

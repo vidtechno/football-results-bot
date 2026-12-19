@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Loader2, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRight, ImageDown, Loader2, StickyNote, Trash2 } from 'lucide-react';
+import { shareQuoteCard } from '@/lib/reader/quoteCard';
+import { getPublicWorkAuthorName } from '@/lib/utils/workAttribution';
 import { clsx } from 'clsx';
 
 const COLORS: Record<string, string> = {
@@ -20,7 +22,7 @@ interface NoteItemCardProps {
     color: string;
     page_number: number;
     updated_at: string;
-    work?: { title: string; slug: string } | null;
+    work?: { title: string; slug: string; original_author_name?: string | null; credited_author_name?: string | null; author?: { pen_name?: string } | null } | null;
     chapter?: { title: string; slug: string; chapter_number: number } | null;
   };
 }
@@ -79,13 +81,27 @@ export function NoteItemCard({ note }: NoteItemCardProps) {
         </p>
       )}
 
-      <Link
-        href={readUrl}
-        className="mt-auto inline-flex w-fit items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950"
-      >
-        <span>O‘qishga qaytish</span>
-        <ArrowRight className="h-3.5 w-3.5" />
-      </Link>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <Link href={readUrl} className="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950">
+          <span>O‘qishga qaytish</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+        <button
+          type="button"
+          onClick={() =>
+            shareQuoteCard({
+              quote: note.quote,
+              color: note.color,
+              bookTitle: note.work?.title || 'Manbora',
+              author: note.work ? getPublicWorkAuthorName(note.work as any) : null,
+            }).catch(() => undefined)
+          }
+          className="inline-flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold text-stone-800 shadow-xs hover:bg-white"
+          title="Instagram Story yoki Telegram uchun rasm"
+        >
+          <ImageDown className="h-3.5 w-3.5" /> Rasm qilib ulashish
+        </button>
+      </div>
     </article>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
-import { Bookmark, Highlighter, Loader2, PenLine, StickyNote, Trash2, X } from 'lucide-react';
+import { Bookmark, Highlighter, ImageDown, Loader2, PenLine, StickyNote, Trash2, X } from 'lucide-react';
 
 export type MarkColor = 'yellow' | 'green' | 'blue' | 'pink';
 
@@ -40,6 +40,7 @@ export function SelectionToolbar({
   below,
   onColor,
   onNote,
+  onShare,
   onClose,
 }: {
   x: number;
@@ -47,6 +48,7 @@ export function SelectionToolbar({
   below: boolean;
   onColor: (c: MarkColor) => void;
   onNote: () => void;
+  onShare?: () => void;
   onClose: () => void;
 }) {
   return (
@@ -79,6 +81,17 @@ export function SelectionToolbar({
         >
           <PenLine className="h-4 w-4" /> Qayd yozish
         </button>
+        {onShare && (
+          <button
+            type="button"
+            onClick={onShare}
+            title="Iqtibosni rasm qilib ulashish (Story, Telegram)"
+            aria-label="Iqtibosni rasm qilib ulashish"
+            className="grid h-9 w-9 place-items-center rounded-xl hover:bg-white/10"
+          >
+            <ImageDown className="h-4 w-4" />
+          </button>
+        )}
         <button type="button" onClick={onClose} aria-label="Yopish" className="grid h-9 w-8 place-items-center rounded-xl text-white/60 hover:bg-white/10">
           <X className="h-4 w-4" />
         </button>
@@ -103,9 +116,11 @@ export function NoteSheet({
   saving,
   onSave,
   onDelete,
+  onShare,
   onClose,
 }: {
   open: boolean;
+  onShare?: (color: MarkColor) => void;
   mode: 'new' | 'edit';
   quote: string;
   initialNote?: string | null;
@@ -169,6 +184,17 @@ export function NoteSheet({
           ) : (
             <span />
           )}
+          <div className="flex items-center gap-2">
+          {onShare && (
+            <button
+              type="button"
+              onClick={() => onShare(color)}
+              className="flex items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-2.5 text-sm font-bold text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+              title="Story yoki Telegram uchun rasm"
+            >
+              <ImageDown className="h-4 w-4" /> Rasm
+            </button>
+          )}
           <button
             type="button"
             disabled={saving}
@@ -177,6 +203,7 @@ export function NoteSheet({
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />} Saqlash
           </button>
+          </div>
         </div>
       </div>
     </div>
@@ -195,9 +222,11 @@ export function MarksPanel({
   onGo,
   onOpenMark,
   onDeleteBookmark,
+  onShareMark,
   onClose,
 }: {
   open: boolean;
+  onShareMark?: (m: ReaderMark) => void;
   initialTab: 'notes' | 'bookmarks';
   marks: ReaderMark[];
   bookmarks: ReaderBookmarkItem[];
@@ -268,6 +297,7 @@ export function MarksPanel({
                     <div className="mt-3 flex items-center justify-between gap-2 text-xs">
                       <span className="truncate text-stone-500">{where(m.chapter, m.page_number)}</span>
                       <div className="flex shrink-0 gap-1">
+                        {onShareMark && <button type="button" onClick={() => onShareMark(m)} title="Rasm qilib ulashish" aria-label="Rasm qilib ulashish" className="rounded-lg px-2 py-1 font-bold text-stone-600 hover:bg-white/70 dark:text-stone-300 dark:hover:bg-white/10"><ImageDown className="h-3.5 w-3.5" /></button>}
                         <button type="button" onClick={() => onOpenMark(m)} className="rounded-lg px-2 py-1 font-bold text-stone-600 hover:bg-white/70 dark:text-stone-300 dark:hover:bg-white/10">Tahrirlash</button>
                         {!here && (
                           <button type="button" onClick={() => onGo(m.chapter?.slug, m.chapter_id, m.page_number)} className="rounded-lg bg-stone-900 px-2.5 py-1 font-bold text-white dark:bg-white dark:text-stone-900">O‘tish</button>

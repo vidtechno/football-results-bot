@@ -148,7 +148,7 @@ export default async function KutubxonaPage({ searchParams: searchParamsPromise 
         .from('reading_annotations')
         .select(`
           id, quote, note, color, page_number, updated_at,
-          work:works (title, slug),
+          work:works (title, slug, original_author_name, credited_author_name, author:author_profiles (pen_name)),
           chapter:chapters (title, slug, chapter_number)
         `)
         .eq('user_id', profile.id)

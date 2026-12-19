@@ -40,6 +40,7 @@ import { getPublicWorkAuthorName } from '@/lib/utils/workAttribution';
 import { isWorkFullyFree } from '@/lib/utils/workAccess';
 import { hasSelfNumberedTitles } from '@/lib/utils/chapterTitles';
 import { findQuoteRange, supportsCssHighlights } from '@/lib/reader/highlightRange';
+import { shareQuoteCard } from '@/lib/reader/quoteCard';
 import {
   MARK_COLORS,
   MarksHint,
@@ -702,6 +703,15 @@ export function ReaderView({
       showReaderToast('Xatcho‘pni saqlab bo‘lmadi. Qayta urinib ko‘ring.', 'error');
     } finally {
       setBookmarkLoading(false);
+    }
+  };
+
+  const shareQuote = async (quote: string, color: MarkColor = 'yellow') => {
+    try {
+      const r = await shareQuoteCard({ quote, color, bookTitle: work.title, author: getPublicWorkAuthorName(work) });
+      if (r === 'downloaded') showReaderToast('Iqtibos rasmi yuklab olindi — Story yoki Telegram’ga joylang');
+    } catch {
+      showReaderToast('Rasmni yaratib bo‘lmadi', 'error');
     }
   };
 
@@ -1711,7 +1721,7 @@ export function ReaderView({
               />
             </div>
 
-            {isLoggedIn && showMarksHint && <MarksHint onClose={dismissMarksHint} />}
+            {isLoggedIn && hasAccess && showMarksHint && <MarksHint onClose={dismissMarksHint} />}
             {isPreviewMode && currentPage >= paginated.totalPages && (
               <LockedContinuation>{paywallCard}</LockedContinuation>
             )}
@@ -1859,6 +1869,7 @@ export function ReaderView({
             setNoteSheet({ mode: 'new', quote: selectionUi.quote, color: 'yellow' });
             setSelectionUi(null);
           }}
+          onShare={() => shareQuote(selectionUi.quote)}
           onClose={clearSelection}
         />
       )}
@@ -1876,6 +1887,7 @@ export function ReaderView({
           else updateMark(noteSheet.mark, note, color);
         }}
         onDelete={noteSheet?.mode === 'edit' ? () => deleteMark(noteSheet.mark) : undefined}
+        onShare={(color) => noteSheet && shareQuote(noteSheet.mode === 'new' ? noteSheet.quote : noteSheet.mark.quote, color)}
         onClose={() => setNoteSheet(null)}
       />
 
@@ -1893,6 +1905,7 @@ export function ReaderView({
           setNoteSheet({ mode: 'edit', mark: m });
         }}
         onDeleteBookmark={deleteBookmark}
+        onShareMark={(m) => shareQuote(m.quote, m.color)}
         onClose={() => setMarksPanel(null)}
       />
 

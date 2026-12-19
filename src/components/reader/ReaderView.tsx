@@ -24,6 +24,7 @@ import {
   Highlighter,
   StickyNote,
   Trash2,
+  Smartphone,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { Work, Chapter } from '@/lib/types/platform';
@@ -618,6 +619,63 @@ export function ReaderView({
       }
     });
     if (hit) setNoteSheet({ mode: 'edit', mark: hit.mark });
+  };
+
+  // ===== Qurilmalararo sinxron (telefonda to'xtagan joy noutbukda ham) =====
+  const [remoteSpot, setRemoteSpot] = useState<{ chapterId: string; pageIndex: number } | null>(null);
+  const lastLocalActivityRef = useRef<number>(Date.now());
+  useEffect(() => {
+    lastLocalActivityRef.current = Date.now();
+    setRemoteSpot(null);
+  }, [currentChapter.id, currentPage]);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    // Sahifa ochilganda: boshqa qurilmada boshqa bobda keyinroq o'qilgan bo'lsa, taklif qilamiz.
+    if (
+      initialPage === undefined &&
+      savedProgress &&
+      savedProgress.chapterId !== currentChapter.id &&
+      allChapters.some((c) => c.id === savedProgress.chapterId)
+    ) {
+      const local = getStoredLocalProgress(work.id);
+      const serverTime = savedProgress.lastReadAt ? new Date(savedProgress.lastReadAt).getTime() : 0;
+      if (serverTime > Number(local?.timestamp || 0) + 5000) {
+        setRemoteSpot({ chapterId: savedProgress.chapterId, pageIndex: savedProgress.pageIndex });
+      }
+    }
+    // Ilovaga/oynaga qaytilganda: serverdagi joyni tekshiramiz (bir marta, yengil so'rov).
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      fetch(`/api/library/progress?workId=${work.id}`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => {
+          const p = j?.progress;
+          if (!p?.chapterId || !p.lastReadAt) return;
+          const serverTime = new Date(p.lastReadAt).getTime();
+          const samePlace = p.chapterId === currentChapterRef.current.id && p.pageIndex === currentPageRef.current;
+          if (!samePlace && serverTime > lastLocalActivityRef.current + 5000 && allChaptersRef.current.some((c) => c.id === p.chapterId)) {
+            setRemoteSpot({ chapterId: p.chapterId, pageIndex: p.pageIndex });
+          }
+        })
+        .catch(() => {});
+    };
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, work.id]);
+
+  const jumpToRemoteSpot = () => {
+    if (!remoteSpot) return;
+    const target = allChapters.find((c) => c.id === remoteSpot.chapterId);
+    setRemoteSpot(null);
+    if (!target) return;
+    if (target.id === currentChapter.id) {
+      setCurrentPage(Math.min(remoteSpot.pageIndex, paginated.totalPages));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      router.push(`/asarlar/${work.slug}/${target.slug}?page=${remoteSpot.pageIndex}`);
+    }
   };
 
   // ===== Xatcho'plar (bir kitobda bir nechta, har sahifaga bittadan) =====
@@ -1908,6 +1966,22 @@ export function ReaderView({
         onShareMark={(m) => shareQuote(m.quote, m.color)}
         onClose={() => setMarksPanel(null)}
       />
+
+      {remoteSpot && (
+        <div className="fixed inset-x-3 bottom-20 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-stone-900 p-3 pl-4 text-white shadow-2xl ring-1 ring-white/10 sm:bottom-6">
+          <Smartphone className="h-5 w-5 shrink-0 text-amber-400" />
+          <p className="min-w-0 flex-1 text-[13px] leading-snug">
+            Boshqa qurilmada{' '}
+            <b>{allChapters.find((c) => c.id === remoteSpot.chapterId)?.title || 'boshqa bob'}</b>, {remoteSpot.pageIndex}-sahifagacha o‘qigansiz
+          </p>
+          <button type="button" onClick={jumpToRemoteSpot} className="shrink-0 rounded-xl bg-amber-500 px-3 py-2 text-xs font-black text-stone-950 hover:bg-amber-400">
+            O‘tish
+          </button>
+          <button type="button" onClick={() => setRemoteSpot(null)} aria-label="Yopish" className="shrink-0 rounded-lg p-1 text-white/60 hover:text-white">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {readerToast && (
         <div

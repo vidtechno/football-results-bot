@@ -5,7 +5,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { BookOpen, Lock, ChevronRight, ChevronDown } from 'lucide-react';
 import { getWorkBySlug, getWorkMetadataBySlug } from '@/lib/db/queries';
-import { getCurrentProfile, createServerClient } from '@/lib/supabase/server';
+import { getCurrentProfile, createServerClient, createAdminClient } from '@/lib/supabase/server';
 import { formatUZS } from '@/lib/utils/currency';
 import { WorkSocialToolbar } from '@/components/social/WorkSocialToolbar';
 import { WorkReviewsSection } from '@/components/reviews/WorkReviewsSection';
@@ -153,10 +153,25 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
           : Promise.resolve({ data: null }),
       ])
     : Promise.resolve([{ count: 0 }, { data: null }] as any);
+  // Qurilmalararo sinxron: o'quvchi qayerda to'xtagan bo'lsa, shu joydan davom etadi.
+  const progressPromise = profile
+    ? createAdminClient()
+        .from('reading_progress')
+        .select('chapter_id, page_index, percentage')
+        .eq('user_id', profile.id)
+        .eq('work_id', work.id)
+        .maybeSingle()
+        .then((r) => r) // so'rovni darhol boshlaydi (Supabase builder o'zi kechiktiriladi)
+    : Promise.resolve({ data: null as null | { chapter_id: string; page_index: number; percentage: number } });
   const [chapterAccessMap, [{ count }, followCheck]] = await Promise.all([
     accessPromise,
     followPromise,
   ]);
+  // progressPromise yuqorida boshlangan — boshqa so'rovlar bilan parallel ishlaydi.
+  const { data: progressRow } = await progressPromise;
+  const resumeChapter = progressRow ? chapters.find((c) => c.id === progressRow.chapter_id) || null : null;
+  const resumePage = Math.max(1, Number(progressRow?.page_index || 1));
+  const canResume = Boolean(resumeChapter) && !(resumeChapter === firstChapter && resumePage <= 1);
   if (work.is_archived) {
     const canSeeArchived =
       Boolean(profile) &&
@@ -397,10 +412,18 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
                       Boshidan bepul o‘qib ko‘rish
                     </Link>
                   )}
-                  <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-primary px-6">
-                    {needsPurchase ? <Lock className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
-                    {needsPurchase ? 'Sotib olish' : 'O‘qishni boshlash'}
-                  </Link>
+                  {canResume && resumeChapter && !needsPurchase ? (
+                    <Link href={`/asarlar/${work.slug}/${resumeChapter.slug}?page=${resumePage}`} className="btn btn-primary px-6">
+                      <BookOpen className="h-4 w-4" />
+                      Davom ettirish
+                      <span className="font-normal opacity-80">· {resumePage}-sahifa</span>
+                    </Link>
+                  ) : (
+                    <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-primary px-6">
+                      {needsPurchase ? <Lock className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
+                      {needsPurchase ? 'Sotib olish' : 'O‘qishni boshlash'}
+                    </Link>
+                  )}
                 </div>
               ) : (
                 <p className="text-sm text-stone-500">Boblar hali e’lon qilinmagan</p>

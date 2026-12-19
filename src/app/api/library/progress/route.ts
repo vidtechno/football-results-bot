@@ -155,3 +155,24 @@ export async function POST(request: Request) {
     );
   }
 }
+
+/** Qurilmalararo sinxron: shu kitob bo'yicha serverdagi eng so'nggi o'qish joyi. */
+export async function GET(request: Request) {
+  const profile = await getCurrentProfile(request.headers.get('Authorization'));
+  if (!profile) return NextResponse.json({ success: false, error: 'Avtorizatsiya talab etiladi' }, { status: 401 });
+  const workId = new URL(request.url).searchParams.get('workId') || '';
+  if (!workId) return NextResponse.json({ success: false, error: 'workId kerak' }, { status: 400 });
+  const { data } = await createAdminClient()
+    .from('reading_progress')
+    .select('chapter_id, page_index, last_read_at')
+    .eq('user_id', profile.id)
+    .eq('work_id', workId)
+    .maybeSingle();
+  return NextResponse.json(
+    {
+      success: true,
+      progress: data ? { chapterId: data.chapter_id, pageIndex: Number(data.page_index || 1), lastReadAt: data.last_read_at } : null,
+    },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}

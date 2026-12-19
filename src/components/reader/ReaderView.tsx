@@ -1447,6 +1447,9 @@ export function ReaderView({
             <article
               ref={articleRef}
               onMouseUp={captureSelection}
+              // Pullik matnni nusxalab tarqatishdan himoya (belgilash va qaydlar ishlayveradi)
+              onCopy={isWorkFullyFree(work) || currentChapter.is_free ? undefined : (e) => e.preventDefault()}
+              onCut={isWorkFullyFree(work) || currentChapter.is_free ? undefined : (e) => e.preventDefault()}
               onTouchEnd={(e) => {
                 captureSelection();
                 handleTouchEnd(e);

@@ -19,6 +19,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: 'Yozuvchi bo‘lish', href: '/yozuvchi-bolish' },
       { label: 'Yozuvchi studiyasi', href: '/muallif' },
       { label: 'Daromad: 70% sizga', href: '/yozuvchi-bolish#daromad' },
+      { label: 'Manbora taqdimoti', href: '/taqdimot' },
     ],
   },
   {

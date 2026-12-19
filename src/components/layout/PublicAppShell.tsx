@@ -23,6 +23,11 @@ export function PublicAppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // Taqdimot sahifasi: o'zining to'liq ekranli dizayni bor
+  if (pathname === '/taqdimot') {
+    return <>{children}</>;
+  }
+
   // 2. Admin Panel: /diyoration/* has its own dedicated AdminLayout
   const isAdminPage = pathname.startsWith('/diyoration');
   if (isAdminPage) {

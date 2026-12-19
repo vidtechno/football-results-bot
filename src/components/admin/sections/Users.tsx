@@ -128,13 +128,13 @@ export function UsersSection(_: SectionProps) {
                     </p>
                   </div>
                 </button>
-                <div className="grid grid-cols-4 gap-3 text-sm lg:w-[22rem]">
+                <div className="grid shrink-0 grid-cols-2 gap-3 whitespace-nowrap text-sm sm:grid-cols-4 lg:w-[25rem]">
                   <div><p className="text-xs text-stone-500">Balans</p><p className="font-bold">{formatSom(u.balance)}</p></div>
                   <div><p className="text-xs text-stone-500">To‘ldirgan</p><p className="font-bold">{formatSom(u.topup_total)}</p></div>
                   <div><p className="text-xs text-stone-500">Xarid</p><p className="font-bold">{u.purchases_count}</p></div>
                   <div><p className="text-xs text-stone-500">O‘qiyapti</p><p className="font-bold">{u.reading_count}</p></div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2 lg:max-w-[13rem] lg:justify-end">
                   <button className="btn btn-primary btn-sm" onClick={() => setDetail(u.id)}><Eye className="h-4 w-4" /> Batafsil</button>
                   <button className="btn btn-secondary btn-sm" onClick={() => setAdj(u)}><Wallet className="h-4 w-4" /> Balans</button>
                   <button className="btn btn-secondary btn-sm" onClick={() => setPw(u)}><KeyRound className="h-4 w-4" /> Parol</button>

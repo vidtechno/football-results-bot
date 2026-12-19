@@ -79,7 +79,7 @@ export function FilterChips<T extends string>({ value, onChange, items }: { valu
   return (
     <div className="scroll-x gap-2">
       {items.map((it) => (
-        <button key={it.value} type="button" onClick={() => onChange(it.value)} className={`chip ${value === it.value ? 'chip-on' : 'chip-off'}`}>
+        <button key={it.value} type="button" onClick={() => onChange(it.value)} className={`chip shrink-0 whitespace-nowrap ${value === it.value ? "chip-on" : "chip-off"}`}>
           {it.label}
         </button>
       ))}

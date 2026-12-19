@@ -28,6 +28,9 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: 'Yordam markazi', href: '/yordam' },
       { label: 'Kabinet va hamyon', href: '/kabinet' },
       { label: 'Telegram: @manbora_admin', href: 'https://t.me/manbora_admin' },
+      { label: 'Foydalanish shartlari', href: '/foydalanish-shartlari' },
+      { label: 'Maxfiylik siyosati', href: '/maxfiylik' },
+      { label: 'Yozuvchilar uchun qoidalar', href: '/yozuvchilar-qoidalari' },
     ],
   },
 ];

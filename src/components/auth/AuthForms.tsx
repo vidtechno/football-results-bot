@@ -264,6 +264,8 @@ export function RegisterForm({ initialRole = 'reader', redirectTo }: { initialRo
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
   const [writer, setWriter] = useState<WriterForm>(EMPTY_WRITER_FORM);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -277,6 +279,10 @@ export function RegisterForm({ initialRole = 'reader', redirectTo }: { initialRo
     if (displayName.trim().length < 2) return setError('Ismingizni yozing');
     if (password.length < 8) return setError('Parol kamida 8 ta belgidan iborat bo‘lsin');
     if (password !== password2) return setError('Parollar bir xil emas');
+    if (!acceptTerms) {
+      setTermsError(true);
+      return setError('Ro‘yxatdan o‘tish uchun Foydalanish shartlari va Maxfiylik siyosatiga roziligingizni belgilang');
+    }
 
     setBusy(true);
     try {
@@ -285,6 +291,7 @@ export function RegisterForm({ initialRole = 'reader', redirectTo }: { initialRo
         displayName,
         password,
         passwordConfirm: password2,
+        acceptTerms,
         asWriter: role === 'writer',
         writer: role === 'writer' ? writer : undefined,
       });
@@ -387,6 +394,33 @@ export function RegisterForm({ initialRole = 'reader', redirectTo }: { initialRo
             <WriterApplicationFields value={writer} onChange={setWriter} />
           </div>
         )}
+
+        <label
+          className={clsx(
+            'flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 text-sm leading-relaxed transition-colors',
+            acceptTerms ? 'border-emerald-600 bg-emerald-50' : termsError ? 'border-rose-400 bg-rose-50' : 'border-stone-200 bg-white hover:border-stone-300',
+          )}
+        >
+          <input
+            type="checkbox"
+            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-emerald-700"
+            checked={acceptTerms}
+            onChange={(e) => {
+              setAcceptTerms(e.target.checked);
+              if (e.target.checked) setTermsError(false);
+            }}
+          />
+          <span className="text-stone-700">
+            <Link href="/foydalanish-shartlari" target="_blank" className="font-semibold text-emerald-800 underline">
+              Foydalanish shartlari
+            </Link>{' '}
+            va{' '}
+            <Link href="/maxfiylik" target="_blank" className="font-semibold text-emerald-800 underline">
+              Maxfiylik siyosati
+            </Link>
+            ni o‘qidim va roziman.
+          </span>
+        </label>
 
         <button type="submit" disabled={busy} className="btn btn-primary w-full">
           {busy ? <Spinner /> : null}

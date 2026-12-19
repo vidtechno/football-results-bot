@@ -179,8 +179,8 @@ export function WriterApplicationFields({
           <span className="block font-semibold text-stone-900">Shartlarga roziman</span>
           <span className="mt-1 block">
             Kitoblar o‘zimga tegishli ekanini tasdiqlayman va{' '}
-            <Link href="/yordam" target="_blank" className="font-semibold text-emerald-800 underline">
-              platforma qoidalari
+            <Link href="/yozuvchilar-qoidalari" target="_blank" className="font-semibold text-emerald-800 underline">
+              Yozuvchilar uchun qoidalar
             </Link>
             ga roziman. Har bir sotuvdan 70% menga, 30% platformaga tegishli bo‘lishini bilaman.
           </span>

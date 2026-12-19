@@ -26,6 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/yozuvchi-bolish`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/taqdimot`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/yordam`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${baseUrl}/foydalanish-shartlari`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/maxfiylik`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/yozuvchilar-qoidalari`, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
   const workRoutes: MetadataRoute.Sitemap = works.map((w) => ({

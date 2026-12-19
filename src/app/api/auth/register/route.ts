@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/server';
+import { TERMS_VERSION } from '@/lib/legal/version';
 import { handle, ok, fail, readJson } from '@/lib/server/guard';
 import { signInWithEmailPassword } from '@/lib/server/auth';
 import { enforceDeviceLimit } from '@/lib/server/devices';
@@ -12,6 +13,7 @@ type Body = {
   passwordConfirm?: string;
   asWriter?: boolean;
   writer?: WriterApplicationInput;
+  acceptTerms?: boolean;
 };
 
 export const POST = handle(async (request: Request) => {
@@ -27,6 +29,7 @@ export const POST = handle(async (request: Request) => {
   if (password.length < 8) return fail('Parol kamida 8 ta belgidan iborat bo‘lsin');
   if (password.length > 72) return fail('Parol juda uzun');
   if (password !== String(body.passwordConfirm || '')) return fail('Parollar bir xil emas');
+  if (body.acceptTerms !== true) return fail('Foydalanish shartlari va Maxfiylik siyosatiga roziligingizni belgilang');
 
   let writerRow: Record<string, unknown> | null = null;
   if (body.asWriter) {
@@ -55,7 +58,10 @@ export const POST = handle(async (request: Request) => {
 
   const userId = created.user.id;
   // Trigger profilni yaratadi; username/display_name aniq bo'lishini ta'minlaymiz.
-  await db.from('profiles').update({ username, display_name: displayName }).eq('id', userId);
+  await db
+    .from('profiles')
+    .update({ username, display_name: displayName, terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION })
+    .eq('id', userId);
 
   if (writerRow) {
     await db.from('author_profiles').upsert({ user_id: userId, ...writerRow }, { onConflict: 'user_id' });

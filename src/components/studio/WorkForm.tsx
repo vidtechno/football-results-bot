@@ -32,7 +32,7 @@ export const EMPTY_WORK: WorkFormValue = {
   completion_status: 'ongoing',
   accessType: 'free',
   price: 20000,
-  firstChapterFree: true,
+  firstChapterFree: false,
 };
 
 type Genre = { id: string; name: string };

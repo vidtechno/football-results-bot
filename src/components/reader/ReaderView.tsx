@@ -31,6 +31,7 @@ import type { ChapterAccessReason, ChapterAccessStatus } from '@/lib/security/ac
 import { formatUZS } from '@/lib/utils/currency';
 import { paginateChapterContent } from '@/lib/reader/pagination';
 import { PaywallUnlockCard } from './PaywallUnlockCard';
+import { LockedContinuation, ReaderWatermark } from './ReaderProtection';
 import { ChapterReactionsBar } from './ChapterReactionsBar';
 import { ChapterCommentsSection } from './ChapterCommentsSection';
 import { trackAnalytics } from '@/lib/analytics/client';
@@ -68,6 +69,10 @@ interface ReaderViewProps {
     timestamp?: number;
   } | null;
   initialPage?: number;
+  /** Pullik kitobning bepul namunasi (server kesib yuborgan). */
+  preview?: { words: number; truncated: boolean } | null;
+  /** Watermark uchun o'quvchi ma'lumoti. */
+  viewer?: { username: string | null; id: string } | null;
 }
 
 /**
@@ -177,6 +182,8 @@ export function ReaderView({
   chapterAccessMap = {},
   savedProgress = null,
   initialPage,
+  preview = null,
+  viewer = null,
 }: ReaderViewProps) {
   const router = useRouter();
 
@@ -232,12 +239,15 @@ export function ReaderView({
       Number(work.full_work_price || 0) > 0);
 
   // ~300-Word Deterministic Pagination Engine
+  // Namuna rejimi: to'liq kirish yo'q, lekin server kitob boshidan ~5% matn yuborgan.
+  const isPreviewMode = !hasAccess && Boolean(preview && currentChapter.content);
+  const showText = hasAccess || isPreviewMode;
   const paginated = useMemo(() => {
-    if (!hasAccess || !currentChapter.content) {
+    if (!showText || !currentChapter.content) {
       return { pages: [''], totalWords: 0, totalPages: 1 };
     }
     return paginateChapterContent(currentChapter.content, 300);
-  }, [hasAccess, currentChapter.content]);
+  }, [showText, currentChapter.content]);
 
   // Current page state (1-indexed) initialized using freshest progress
   const [currentPage, setCurrentPage] = useState<number>(() => {
@@ -420,7 +430,7 @@ export function ReaderView({
   // Ajratilgan jumlalarni matnning o'zida rang bilan ko'rsatish
   useEffect(() => {
     const root = articleRef.current;
-    if (!root || !hasAccess) return;
+    if (!root || !showText) return;
     const occupied = new Set<number>();
     const list: { mark: ReaderMark; range: Range }[] = [];
     for (const m of pageMarks) {
@@ -439,7 +449,7 @@ export function ReaderView({
     return () => {
       for (const c of MARK_COLORS) registry.delete(`mb-${c.id}`);
     };
-  }, [pageMarks, pageHtml, hasAccess]);
+  }, [pageMarks, pageHtml, showText]);
 
   // Matn belgilanganda yonida panel chiqarish
   const updateSelectionUi = useCallback(() => {
@@ -1054,6 +1064,20 @@ export function ReaderView({
 
   const themeClass = `reader-theme-${theme}`;
 
+
+  const paywallCard = (
+    <PaywallUnlockCard
+      workId={work.id}
+      chapterId={null}
+      chapterTitle={currentChapter.title}
+      price={Number(work.full_work_price || 0)}
+      userBalance={userBalance}
+      isLoggedIn={isLoggedIn}
+      isFullWork
+      workTitle={work.title}
+      currentPath={`/asarlar/${work.slug}/${currentChapter.slug}`}
+    />
+  );
   return (
     <div
       className={clsx(
@@ -1636,7 +1660,7 @@ export function ReaderView({
           </h1>
 
           {/* Sub-header with pagination info if multi-page */}
-          {hasAccess && paginated.totalPages > 1 && (
+          {showText && paginated.totalPages > 1 && (
             <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800/80 text-[11px] font-mono text-stone-500 dark:text-stone-400">
               <span>
                 Sahifa: {currentPage} / {paginated.totalPages}
@@ -1648,9 +1672,10 @@ export function ReaderView({
         </header>
 
         {/* Chapter Body (Paginated ~300 words) or Paywall Unlock Card */}
-        {hasAccess ? (
+        {showText ? (
           <div className="space-y-8">
             <div className="relative">
+              {isTextProtected && viewer && <ReaderWatermark username={viewer.username} id={viewer.id} dark={theme === 'dark'} />}
               {isCurrentPageBookmarked && (
                 <button
                   type="button"
@@ -1687,7 +1712,10 @@ export function ReaderView({
             </div>
 
             {isLoggedIn && showMarksHint && <MarksHint onClose={dismissMarksHint} />}
-            {!nextChapter && currentPage >= paginated.totalPages && (
+            {isPreviewMode && currentPage >= paginated.totalPages && (
+              <LockedContinuation>{paywallCard}</LockedContinuation>
+            )}
+            {hasAccess && !nextChapter && currentPage >= paginated.totalPages && (
               <CompletionCard workTitle={work.title} authorName={getPublicWorkAuthorName(work)} coverUrl={work.cover_url} />
             )}
 
@@ -1724,17 +1752,7 @@ export function ReaderView({
             )}
           </div>
         ) : (
-          <PaywallUnlockCard
-            workId={work.id}
-            chapterId={isPaidFullWork ? null : currentChapter.id}
-            chapterTitle={currentChapter.title}
-            price={isPaidFullWork ? Number(work.full_work_price || 0) : currentChapter.price}
-            userBalance={userBalance}
-            isLoggedIn={isLoggedIn}
-            isFullWork={isPaidFullWork}
-            workTitle={work.title}
-            currentPath={`/asarlar/${work.slug}/${currentChapter.slug}`}
-          />
+          <LockedContinuation>{paywallCard}</LockedContinuation>
         )}
 
         {/* Bottom Navigation Buttons between chapters */}
@@ -1827,7 +1845,7 @@ export function ReaderView({
       </div>
 
       {/* Visual Toast Feedback */}
-      {selectionUi && hasAccess && !noteSheet && (
+      {selectionUi && showText && !noteSheet && (
         <SelectionToolbar
           x={selectionUi.x}
           y={selectionUi.y}

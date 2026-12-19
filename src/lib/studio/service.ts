@@ -10,7 +10,7 @@ import { sanitizeRichText, getRichTextStats } from '@/lib/utils/sanitizer';
  *  - Yangi kitob/bob: qoralama → "Tekshiruvga yuborish" → admin tasdiqlaydi.
  *  - E’lon qilingan kitob/bobni tahrirlash: o‘zgarish tahrir so‘rovi (revision) sifatida
  *    adminga boradi, sahifada eski matn qoladi.
- *  - Narx, bepul/pullik, 1-bob bepul, tugallanganlik holati — darhol, admin tasdig‘isiz.
+ *  - Narx, bepul/pullik, tugallanganlik holati — darhol, admin tasdig‘isiz.
  *  - Kitobni arxivlash/qaytarish va o‘chirish, bobni o‘chirish — admin tasdig‘isiz.
  *    Sotib olingan kitobni o‘chirib bo‘lmaydi (xaridorlar huquqi) — arxivlash taklif qilinadi.
  */

@@ -217,7 +217,7 @@ function PreviewModal({ target, queue, onClose }: { target: { kind: Kind; id: st
             <div className="space-y-1 text-sm">
               <h3 className="font-display text-xl font-bold">{data.work.title}</h3>
               <p>Janrlar: {data.genres.join(', ') || '—'}</p>
-              <p>Narx: {data.work.access_type === 'free' ? 'Bepul' : `${formatSom(data.work.full_work_price)}${data.work.first_chapter_free ? ' · 1-bob bepul' : ''}`}</p>
+              <p>Narx: {data.work.access_type === 'free' ? 'Bepul' : formatSom(data.work.full_work_price)}</p>
               <p>Yosh chegarasi: {data.work.age_rating || '—'}</p>
             </div>
           </div>

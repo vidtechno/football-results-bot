@@ -257,7 +257,7 @@ export default function TaqdimotPage() {
         <div className="mt-14 grid gap-5 md:grid-cols-3">
           {[
             { n: '1', icon: PenLine, t: 'Kitobni joylaysiz', d: 'Ro‘yxatdan o‘tib, kitobingizni bob-bob joylaysiz. Muqova, tavsif, janr — bir necha daqiqada. Mutlaqo bepul.' },
-            { n: '2', icon: Gift, t: 'Narxni tanlaysiz', d: 'Butun kitobni yoki har bir bobni alohida sotasiz. Xohlasangiz birinchi boblarni yoki butun kitobni bepul qo‘yasiz.' },
+            { n: '2', icon: Gift, t: 'Narxni tanlaysiz', d: 'Kitobni pullik qilib narxini o‘zingiz belgilaysiz (7 000 — 1 000 000 so‘m) yoki bepul joylaysiz. O‘quvchi sotib olishdan oldin kitob boshidan kichik qismini bepul o‘qib ko‘radi.' },
             { n: '3', icon: Wallet, t: 'Daromad olasiz', d: 'O‘quvchi Payme, Uzcard, Humo yoki Paynet orqali to‘laydi va darhol o‘qiydi. Har bir sotuvdan 70% sizning hisobingizga tushadi.' },
           ].map(({ n, icon: Icon, t, d }, i) => (
             <Reveal key={n} delay={i * 120}>
@@ -365,7 +365,7 @@ export default function TaqdimotPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               { icon: Zap, t: 'Kutmasdan o‘qish', d: 'To‘lov bir necha soniyada o‘tadi, kitob darhol ochiladi.' },
-              { icon: BookOpenCheck, t: 'Bepul kitoblar', d: 'Ko‘plab kitoblar va birinchi boblar bepul o‘qiladi.' },
+              { icon: BookOpenCheck, t: 'Bepul kitoblar', d: 'Ko‘plab kitoblar bepul, pullik kitobning esa boshini sotib olishdan oldin o‘qib ko‘rasiz.' },
               { icon: Moon, t: 'Qulay o‘qish', d: 'Tungi rejim, shrift o‘lchami, qatorlar oralig‘i — o‘zingizga moslaysiz.' },
               { icon: Bookmark, t: 'Qolgan joydan davom', d: 'Kutubxona, xatcho‘plar va qaydlar. Qayerda to‘xtaganingiz saqlanadi.' },
               { icon: Heart, t: 'Yozuvchini qo‘llab-quvvatlash', d: 'Har bir xarid to‘g‘ridan-to‘g‘ri yozuvchining mehnatiga haq bo‘ladi.' },

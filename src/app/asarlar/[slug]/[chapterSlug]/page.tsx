@@ -37,7 +37,7 @@ export async function generateMetadata({
   const description = `«${work.title}» (${authorName}) — ${chapterLabel}. Kitobni Manbora’da onlayn o‘qing.`;
   const publiclyIndexable =
     chapter.isFirstPublished &&
-    (work.access_type === 'free' || Boolean(chapter.is_free) || Boolean(chapter.is_preview_free));
+    work.access_type === 'free';
   return {
     title: `${work.title}, ${chapterLabel} — ${authorName}`,
     description,
@@ -90,6 +90,7 @@ export default async function ReadingPage({
     allChapters,
     chapterAccessMap,
     savedProgress,
+    preview,
   } = await getChapterForReading(params.slug, params.chapterSlug, userId, {
     isAdmin: Boolean(profile?.is_admin),
   });
@@ -164,6 +165,8 @@ export default async function ReadingPage({
         chapterAccessMap={chapterAccessMap}
         savedProgress={savedProgress}
         initialPage={initialPage}
+        preview={preview ?? null}
+        viewer={profile ? { username: profile.username ?? null, id: profile.id } : null}
       />
     </>
   );

@@ -167,7 +167,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
   }
   const followerCount = count || 0;
   const initialIsFollowing = Boolean(followCheck.data);
-  // Kitob ochiq: sotib olingan, muallif yoki admin. Bepul 1-bob kitobni "ochiq" qilmaydi.
+  // Kitob ochiq: sotib olingan, muallif yoki admin.
   const isWorkUnlocked = chapters.some((ch) => {
     const access = chapterAccessMap[ch.id];
     return Boolean(access && !access.isLocked && access.accessReason !== 'free');
@@ -261,9 +261,6 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
   const viewCount = Number(work.view_count || 0);
   const priceLabel = isFree ? 'Bepul' : formatUZS(work.full_work_price || 0);
   const needsPurchase = isPaidFullWork && !isWorkUnlocked;
-  const hasFreeFirstChapter = Boolean(
-    needsPurchase && firstChapter && chapterAccessMap[firstChapter.id] && !chapterAccessMap[firstChapter.id].isLocked,
-  );
   const metaItems = [
     ratingCount > 0 ? `★ ${ratingValue.toFixed(1)} (${ratingCount})` : null,
     `${chapters.length} ta bob`,
@@ -395,9 +392,9 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
               </div>
               {firstChapter ? (
                 <div className="flex flex-wrap gap-2">
-                  {hasFreeFirstChapter && (
+                  {needsPurchase && (
                     <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-secondary">
-                      1-bobni bepul o‘qish
+                      Boshidan bepul o‘qib ko‘rish
                     </Link>
                   )}
                   <Link href={`/asarlar/${work.slug}/${firstChapter.slug}`} className="btn btn-primary px-6">
@@ -411,7 +408,7 @@ export default async function WorkDetailPage({ params: paramsPromise }: WorkDeta
             </div>
             {needsPurchase && (
               <p className="mt-3 border-t border-stone-100 pt-3 text-xs text-stone-500">
-                Bir marta to‘laysiz — kitob kutubxonangizda doim qoladi. To‘lov hisobingiz balansidan yechiladi.
+                Sotib olishdan oldin kitob boshidan kichik qismini bepul o‘qib ko‘rishingiz mumkin. Bir marta to‘laysiz — kitob kutubxonangizda doim qoladi.
               </p>
             )}
           </div>

@@ -74,17 +74,19 @@ export function normalizePricing(input: PricingInput):
     ok: true,
     access_type: 'paid_full_work',
     full_work_price: price,
-    first_chapter_free: Boolean(input.firstChapterFree),
+    // "1-bob bepul" modeli bekor qilingan: pullik kitobda kitob boshidan ~5% namuna ochiq turadi.
+    first_chapter_free: false,
   };
 }
 
-/** Bob bepulmi: bepul kitobda hammasi, pullik kitobda faqat (belgilansa) 1-bob. */
+/** Bob to'liq bepulmi: faqat bepul kitobda. Pullik kitobda hech bir bob to'liq bepul emas (~5% namuna alohida). */
 export function isChapterFree(
   work: { access_type?: string | null; first_chapter_free?: boolean | null },
   chapterNumber: number | string | null | undefined,
 ): boolean {
   if (work.access_type === 'free') return true;
-  return Boolean(work.first_chapter_free) && Number(chapterNumber) === 1;
+  void chapterNumber;
+  return false;
 }
 
 /** Username qoidasi: 3–24 belgi, lotin harflari, raqam, _ va . */

@@ -85,6 +85,7 @@ export interface ChapterRevision {
   content: string;
   is_free: boolean;
   is_preview_free?: boolean;
+  word_count?: number | null;
   price: number;
   status: RevisionStatus;
   moderator_id?: string | null;

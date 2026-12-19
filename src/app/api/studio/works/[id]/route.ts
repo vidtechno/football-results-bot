@@ -44,7 +44,7 @@ export const GET = handle(async (request: Request, { params }: Ctx) => {
 
 /**
  * Kitobni yangilash.
- *  - Narx / bepul-pullik / 1-bob bepul / tugallanganlik — darhol.
+ *  - Narx / bepul-pullik / tugallanganlik — darhol.
  *  - Nom, tavsif, muqova, janr, tur, yosh: e’lon qilinmagan bo‘lsa darhol,
  *    e’lon qilingan bo‘lsa — admin tekshiruviga tahrir so‘rovi.
  */

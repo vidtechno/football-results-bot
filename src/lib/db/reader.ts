@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/server';
 import { evaluateCanonicalChapterAccess, type ChapterAccessReason, type ChapterAccessStatus } from '@/lib/security/access';
 import type { Work, Chapter } from '@/lib/types/platform';
 import { requestCache } from './shared';
+import { chapterPreviewWords, truncateHtmlWords } from '@/lib/reader/preview';
 
 export interface ChapterReadingData {
   work: Work | null;
@@ -20,6 +21,8 @@ export interface ChapterReadingData {
     last_read_at?: string | null;
     timestamp?: number;
   } | null;
+  /** Pullik kitob bepul namunasi: chapter.content shu namunadan iborat (qolgani yuborilmaydi). */
+  preview?: { words: number; truncated: boolean } | null;
 }
 
 /**
@@ -50,6 +53,7 @@ const getReaderWorkAndChapters = requestCache(async function getReaderWorkAndCha
         slug,
         is_free,
         is_preview_free,
+        word_count,
         price,
         status,
         published_at,
@@ -286,15 +290,29 @@ export async function getChapterForReading(
   // 7. CRITICAL CONTENT AUTHORIZATION SECURITY:
   // ONLY query chapter_contents.content IF accessEval.canRead evaluates to true.
   // Locked paid chapter content is NEVER selected, serialized in HTML or returned in RSC props!
+  //    Pullik kitobning bepul namunasi (kitob boshidan ~5%): matn SERVERDA kesiladi,
+  //    qolgan qismi brauzerga umuman yuborilmaydi.
   let content = '';
-  if (accessEval.canRead) {
+  let preview: ChapterReadingData['preview'] = null;
+  const previewWords =
+    !accessEval.canRead && isWorkPublished && isCurrentChapterPublished && work.access_type !== 'free'
+      ? chapterPreviewWords(allChapters as any, currentChapter.id)
+      : 0;
+  if (accessEval.canRead || previewWords > 0) {
     const { data: contentData } = await supabase
       .from('chapter_contents')
       .select('content')
       .eq('chapter_id', currentChapter.id)
       .maybeSingle();
 
-    content = superscriptDigitsToSup(contentData?.content || '');
+    const full = superscriptDigitsToSup(contentData?.content || '');
+    if (accessEval.canRead) {
+      content = full;
+    } else {
+      const cut = truncateHtmlWords(full, previewWords);
+      content = cut.html;
+      preview = { words: previewWords, truncated: cut.truncated };
+    }
   }
 
   const sanitizedChapter: Chapter = {
@@ -311,5 +329,6 @@ export async function getChapterForReading(
     allChapters,
     chapterAccessMap,
     savedProgress,
+    preview,
   };
 }

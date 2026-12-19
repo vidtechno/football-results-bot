@@ -143,7 +143,7 @@ export function evaluateCanonicalChapterAccess({
     };
   }
 
-  // Pullik kitobda faqat “bepul namuna” (1-bob) belgisi ochadi; is_free bu yerda hisobga olinmaydi.
+  // Eski "bepul namuna bob" belgisi (hozir hamma joyda false). Pullik kitob namunasi ~5% matn bo'lib, reader.ts da kesiladi.
   if (chapterIsPreviewFree) {
     return {
       canRead: true,

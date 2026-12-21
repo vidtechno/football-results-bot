@@ -54,7 +54,7 @@ export default async function HomePage() {
     getActiveGenres(),
     supabase
       .from('author_profiles')
-      .select('user_id, pen_name, full_name, profile:profiles(id, display_name, username, avatar_url)')
+      .select('user_id, pen_name, profile:profiles(id, display_name, username, avatar_url)')
       .eq('status', 'approved')
       .eq('hidden_from_directory', false)
       .limit(12),
@@ -168,7 +168,7 @@ export default async function HomePage() {
           <SectionHead id="yozuvchilar" title="Yozuvchilar" href="/mualliflar" />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {authors.slice(0, 8).map((a) => {
-              const name = a.pen_name || a.full_name || a.profile.display_name;
+              const name = a.pen_name || a.profile.display_name;
               const count = booksByAuthor[a.user_id] || 0;
               return (
                 <Link key={a.user_id} href={`/mualliflar/${a.profile.username}`} className="group flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 transition hover:border-stone-300">

@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { createCatalogueClient } from '@/lib/supabase/catalogue';
 import { createServerClient, createAdminClient } from '@/lib/supabase/server';
 import type { Work, AuthorProfile } from '@/lib/types/platform';
+import { PUBLIC_AUTHOR_COLUMNS } from './publicAuthor';
 import { requestCache } from './shared';
 
 /**
@@ -25,7 +26,7 @@ export async function getAuthorByUsername(username: string): Promise<{
 
   const { data: author } = await supabase
     .from('author_profiles')
-    .select('*')
+    .select(PUBLIC_AUTHOR_COLUMNS)
     .eq('user_id', profile.id)
     .single();
 
@@ -45,7 +46,7 @@ export async function getAuthorByUsername(username: string): Promise<{
   return {
     author: {
       ...author,
-      profile,
+      profile: profile as unknown as AuthorProfile['profile'],
     },
     works: (works as Work[]) || [],
   };
@@ -61,7 +62,7 @@ export async function getApprovedAuthors(limit = 40): Promise<AuthorProfile[]> {
     .from('author_profiles')
     .select(
       `
-      *,
+      ${PUBLIC_AUTHOR_COLUMNS},
       profile:profiles(id, display_name, username, avatar_url)
     `,
     )
@@ -70,7 +71,7 @@ export async function getApprovedAuthors(limit = 40): Promise<AuthorProfile[]> {
     .order('created_at', { ascending: false })
     .limit(limit);
 
-  return (data as AuthorProfile[]) || [];
+  return (data as unknown as AuthorProfile[]) || [];
 }
 
 /**
@@ -89,7 +90,7 @@ const getCachedPublicAuthorIdentity = unstable_cache(
           .from('author_profiles')
           .select(
             `
-      *,
+      ${PUBLIC_AUTHOR_COLUMNS},
       profile:profiles(id, display_name, username, avatar_url, bio, social_links)
     `,
           )
@@ -100,7 +101,7 @@ const getCachedPublicAuthorIdentity = unstable_cache(
           .from('author_profiles')
           .select(
             `
-          *,
+          ${PUBLIC_AUTHOR_COLUMNS},
           profile:profiles!inner(id, display_name, username, avatar_url, bio, social_links)
         `,
           )
@@ -108,9 +109,10 @@ const getCachedPublicAuthorIdentity = unstable_cache(
           .eq('status', 'approved')
           .maybeSingle();
     if (authorError) throw authorError;
-    return author;
+    // supabase-js birga-bir bog'lanishni massiv deb taxmin qiladi, aslida bitta obyekt keladi.
+    return author as any;
   },
-  ['public-author-identity-v3'],
+  ['public-author-identity-v4'],
   { revalidate: 60, tags: ['public-catalogue', 'public-authors'] },
 );
 
@@ -185,7 +187,7 @@ const getCachedPublicAuthor = unstable_cache(
       followingCount,
     };
   },
-  ['public-author-profile-v2'],
+  ['public-author-profile-v3'],
   { revalidate: 60, tags: ['public-catalogue', 'public-authors'] },
 );
 

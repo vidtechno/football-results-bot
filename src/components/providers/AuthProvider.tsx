@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase/client';
+import { PUBLIC_AUTHOR_COLUMNS } from '@/lib/db/publicAuthor';
 import type { Profile, AuthorProfile } from '@/lib/types/platform';
 
 interface AuthContextValue {
@@ -94,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const authorPromise = supabase
         .from('author_profiles')
-        .select('*')
+        .select(PUBLIC_AUTHOR_COLUMNS)
         .eq('user_id', sessionUser.id)
         .maybeSingle();
 

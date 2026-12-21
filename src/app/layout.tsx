@@ -5,6 +5,7 @@ import { PublicAppShell } from '@/components/layout/PublicAppShell';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { NotificationProvider } from '@/components/providers/NotificationProvider';
 import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker';
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { ServiceWorkerRegistration } from '@/components/providers/ServiceWorkerRegistration';
 import { SITE_KEYWORDS, ORGANIZATION_JSON_LD, SITE_URL, serializeJsonLd } from '@/lib/seo/jsonLd';
 
@@ -123,6 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <PublicAppShell>{children}</PublicAppShell>
           </NotificationProvider>
         </AuthProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   );

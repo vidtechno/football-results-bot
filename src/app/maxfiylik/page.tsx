@@ -69,7 +69,8 @@ const sections: LegalSection[] = [
         <Ul>
           <li>
             <b>Xizmat ko‘rsatuvchi hamkorlarga</b> — sayt ishlashi uchun zarur bo‘lgan hajmda: ma’lumotlar bazasi (Supabase), sayt joylashgan
-            server (Vercel), to‘lov xizmati (checkout.uz) va zaxira nusxalar saqlanadigan bulutli xotira (Google Drive).
+            server (Vercel), to‘lov xizmati (checkout.uz), zaxira nusxalar saqlanadigan bulutli xotira (Google Drive) va saytga tashriflar statistikasi
+            xizmati (Google Analytics).
           </li>
           <li>
             <b>Yozuvchilarga</b> — faqat umumlashgan statistika: kitobini nechta odam o‘qigani va sotib olgani. Yozuvchi o‘quvchilarning ismi
@@ -89,8 +90,10 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Sayt akkauntingizga kirgan holatda qolishingiz va o‘qish sozlamalaringiz (shrift o‘lchami, tungi rejim) saqlanishi uchun brauzeringiz
-        xotirasidan (cookie va localStorage) foydalanadi. Biz uchinchi tomon reklama cookie’laridan foydalanmaymiz. Brauzer xotirasini
-        tozalasangiz, akkauntdan chiqib ketasiz.
+        xotirasidan (cookie va localStorage) foydalanadi. Saytga tashriflarni umumiy hisoblash (nechta odam kirgani, qaysi sahifalar
+        ko‘p ochilgani, qaysi qurilma va shahardan kirilgani) uchun Google Analytics cookie’laridan foydalanamiz — u sizning ismingiz,
+        username’ingiz yoki o‘qigan matningizni olmaydi, IP manzil esa qisqartirilgan holda yuboriladi. Biz reklama cookie’laridan
+        foydalanmaymiz. Brauzer xotirasini tozalasangiz, akkauntdan chiqib ketasiz.
       </p>
     ),
   },
